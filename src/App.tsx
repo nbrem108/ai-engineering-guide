@@ -77,6 +77,7 @@ function App() {
             <div className="cardMeta"><span>{selectedTerm.category}</span><span>{selectedTerm.difficulty}</span></div>
             <h2>{selectedTerm.title}</h2>
             <p className="definition">{selectedTerm.definition}</p>
+            {selectedTerm.visual && <VisualExplanation visual={selectedTerm.visual} />}
             <div className="detailGrid">
               <InfoBlock title="Example" body={selectedTerm.example} />
               <InfoBlock title="Why it matters" body={selectedTerm.whyItMatters} />
@@ -120,6 +121,26 @@ function App() {
 
 function InfoBlock({ title, body }: { title: string; body: string }) {
   return <section className="infoBlock"><h3>{title}</h3><p>{body}</p></section>;
+}
+
+function VisualExplanation({ visual }: { visual: { title: string; steps: string[]; caption: string } }) {
+  return (
+    <section className="visualCard" aria-label={`Visual explanation: ${visual.title}`}>
+      <div className="visualHeader">
+        <span className="visualBadge">Visual explanation</span>
+        <h3>{visual.title}</h3>
+      </div>
+      <div className="visualFlow">
+        {visual.steps.map((step, index) => (
+          <div className="visualStep" key={`${step}-${index}`}>
+            <span className="stepNumber">{index + 1}</span>
+            <span>{step}</span>
+          </div>
+        ))}
+      </div>
+      <p>{visual.caption}</p>
+    </section>
+  );
 }
 
 export default App;
