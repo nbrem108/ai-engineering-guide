@@ -16,5 +16,20 @@ describe('terms catalog', () => {
     expect(categories).toContain('FDE Practice & Delivery');
     expect(categories).toContain('Systems & Architecture');
     expect(categories).toContain('AI Systems');
+    expect(categories).toContain('Microservice Infrastructure');
+  });
+
+  it('covers microservice infrastructure concepts for FDEs', () => {
+    const microserviceTerms = fdeTerms.filter((term) => term.fdeTrack === 'Microservices');
+    expect(microserviceTerms.length).toBeGreaterThanOrEqual(35);
+    expect(microserviceTerms.map((term) => term.id)).toEqual(expect.arrayContaining([
+      'microservice',
+      'api-gateway',
+      'event-bus',
+      'saga',
+      'distributed-tracing',
+      'tenant-boundary',
+      'policy-decision-point',
+    ]));
   });
 });

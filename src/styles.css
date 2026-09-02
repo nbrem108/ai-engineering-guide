@@ -25,7 +25,7 @@ input, select { width: 100%; border: 1px solid rgba(148, 163, 184, .28); border-
 .pathBanner span { color: #67e8f9; font-weight: 950; text-transform: uppercase; letter-spacing: .1em; font-size: .76rem; }
 .pathBanner p, .scenarioCard p { margin: 8px 0 0; color: #cbd5e1; line-height: 1.55; }
 .scenarioCard { margin: 18px 0 0; background: rgba(14, 116, 144, .14); }
-.trackStats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.trackStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 16px; }
 .trackStats button { border: 1px solid rgba(148, 163, 184, .22); border-radius: 14px; background: rgba(2, 6, 23, .28); color: #dbeafe; padding: 10px; display: grid; gap: 4px; text-align: left; }
 .trackStats button strong { color: #67e8f9; font-size: 1.18rem; }
 .trackStats .activeTrack { border-color: #67e8f9; background: rgba(14, 116, 144, .3); }
