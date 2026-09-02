@@ -1,14 +1,33 @@
 import { useMemo, useState } from 'react';
 import { categories, difficulties, fdeTerms, fdeTracks, fdeTrackStats, terms, type Category, type Difficulty, type FdeTrack } from './data/terms';
-import { buildQuestions, scoreQuiz } from './lib/quiz';
+import { buildQuestions, buildRedFlagQuestions, buildScenarioQuestions, scoreConfidenceQuiz, type Confidence, type QuizMode } from './lib/quiz';
 
 type Mode = 'study' | 'quiz';
 const allCategories = 'All categories';
 const allDifficulties = 'All levels';
 const allFdeTracks = 'All FDE tracks';
 
+const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
+  definition: {
+    label: 'Definition',
+    title: 'Match each definition to the right term.',
+    description: 'Build vocabulary recall from precise definitions.',
+  },
+  scenario: {
+    label: 'Scenario',
+    title: 'Translate field situations into engineering concepts.',
+    description: 'Practice the FDE move: messy customer language → technical diagnosis.',
+  },
+  'red-flag': {
+    label: 'Red flag',
+    title: 'Spot the risky assumption before it becomes a bug.',
+    description: 'Identify the concept behind common implementation, reliability, and UX pitfalls.',
+  },
+};
+
 function App() {
   const [mode, setMode] = useState<Mode>('study');
+  const [quizMode, setQuizMode] = useState<QuizMode>('definition');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | typeof allCategories>(allCategories);
   const [difficulty, setDifficulty] = useState<Difficulty | typeof allDifficulties>(allDifficulties);
@@ -16,12 +35,13 @@ function App() {
   const [fdeTrack, setFdeTrack] = useState<FdeTrack | typeof allFdeTracks>(allFdeTracks);
   const [selectedTermId, setSelectedTermId] = useState(terms[0]?.id ?? '');
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [confidence, setConfidence] = useState<Record<string, Confidence>>({});
   const [submitted, setSubmitted] = useState(false);
 
   const filteredTerms = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return terms.filter((term) => {
-      const matchesQuery = !normalized || [term.title, term.definition, term.example, term.whyItMatters, ...term.tags]
+      const matchesQuery = !normalized || [term.title, term.definition, term.example, term.whyItMatters, term.pitfall, term.scenario ?? '', ...term.tags]
         .join(' ')
         .toLowerCase()
         .includes(normalized);
@@ -34,12 +54,26 @@ function App() {
   }, [query, category, difficulty, fdeOnly, fdeTrack]);
 
   const selectedTerm = filteredTerms.find((term) => term.id === selectedTermId) ?? filteredTerms[0] ?? terms[0];
-  const questions = useMemo(() => buildQuestions(filteredTerms.length >= 4 ? filteredTerms : terms, 8), [filteredTerms]);
-  const score = scoreQuiz(answers, questions);
+  const questions = useMemo(() => {
+    const quizTerms = filteredTerms.length >= 4 ? filteredTerms : terms;
+    if (quizMode === 'scenario') return buildScenarioQuestions(quizTerms, 8);
+    if (quizMode === 'red-flag') return buildRedFlagQuestions(quizTerms, 8);
+    return buildQuestions(quizTerms, 8);
+  }, [filteredTerms, quizMode]);
+  const score = scoreConfidenceQuiz(answers, confidence, questions);
+  const answeredCount = questions.filter((question) => answers[question.term.id]).length;
+  const confidenceCount = questions.filter((question) => confidence[question.term.id]).length;
+  const readyToSubmit = answeredCount === questions.length && confidenceCount === questions.length;
 
   function resetQuiz() {
     setAnswers({});
+    setConfidence({});
     setSubmitted(false);
+  }
+
+  function switchQuizMode(nextMode: QuizMode) {
+    setQuizMode(nextMode);
+    resetQuiz();
   }
 
   return (
@@ -49,14 +83,22 @@ function App() {
         <h1>AI Engineering Field Guide</h1>
         <p>
           Study practical engineering terminology across APIs, hooks, LLMs, RAG, context engineering,
-          evals, deployment, and agentic systems. Then quiz yourself until the concepts stick.
+          evals, deployment, and agentic systems. Then use simulator-style quizzes to practice applying concepts in realistic FDE situations.
         </p>
         <div className="heroStats" aria-label="Content stats">
           <span><strong>{terms.length}</strong> terms</span>
           <span><strong>{fdeTerms.length}</strong> FDE terms</span>
           <span><strong>{categories.length}</strong> categories</span>
-          <span><strong>8</strong> question quiz</span>
+          <span><strong>3</strong> quiz modes</span>
         </div>
+      </section>
+
+      <section className="simulatorBanner" aria-label="Field simulator learning modes">
+        <div>
+          <p className="eyebrow">FDE field simulator</p>
+          <h2>Practice recognition, diagnosis, and red-flag detection.</h2>
+        </div>
+        <p>Instead of memorizing terms in isolation, use scenario and red-flag modes to translate ambiguous product situations into engineering language.</p>
       </section>
 
       <section className="toolbar" aria-label="Guide filters">
@@ -74,7 +116,7 @@ function App() {
       {fdeOnly && (
         <section className="pathBanner">
           <span>FDE readiness path</span>
-          <p>Focus on discovery, architecture, integration, data trust, AI system safety, security, and delivery language needed to operate in the field.</p>
+          <p>Focus on discovery, architecture, integration, data trust, AI system safety, security, delivery, microservices, and frontend language needed to operate in the field.</p>
           <div className="trackStats" aria-label="FDE track coverage">
             {fdeTrackStats.map((item) => <button key={item.track} className={fdeTrack === item.track ? 'activeTrack' : ''} onClick={() => setFdeTrack(item.track)}>{item.track}<strong>{item.count}</strong></button>)}
           </div>
@@ -100,7 +142,7 @@ function App() {
             <div className="detailGrid">
               <InfoBlock title="Example" body={selectedTerm.example} />
               <InfoBlock title="Why it matters" body={selectedTerm.whyItMatters} />
-              <InfoBlock title="Common pitfall" body={selectedTerm.pitfall} />
+              <InfoBlock title="Common pitfall / red flag" body={selectedTerm.pitfall} />
               <InfoBlock title="Related" body={selectedTerm.related.join(', ')} />
             </div>
             <div className="tagRow">{selectedTerm.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
@@ -109,11 +151,20 @@ function App() {
       ) : (
         <section className="quizPanel">
           <div className="quizHeader">
-            <div><p className="eyebrow">Quiz mode</p><h2>Match each definition to the right term.</h2></div>
-            <div className="scoreBox"><strong>{submitted ? `${score.percent}%` : `${Object.keys(answers).length}/${questions.length}`}</strong><span>{submitted ? `${score.correct} correct` : 'answered'}</span></div>
+            <div><p className="eyebrow">Quiz mode</p><h2>{quizModeCopy[quizMode].title}</h2><p>{quizModeCopy[quizMode].description}</p></div>
+            <div className="scoreBox"><strong>{submitted ? `${score.percent}%` : `${answeredCount}/${questions.length}`}</strong><span>{submitted ? `${score.correct} correct` : 'answered'}</span></div>
           </div>
+          <div className="quizModeGrid" aria-label="Quiz type selector">
+            {(Object.keys(quizModeCopy) as QuizMode[]).map((item) => (
+              <button key={item} className={quizMode === item ? 'activeQuizMode' : ''} onClick={() => switchQuizMode(item)}>
+                <strong>{quizModeCopy[item].label}</strong>
+                <span>{quizModeCopy[item].description}</span>
+              </button>
+            ))}
+          </div>
+          {submitted && <ConfidenceSummary score={score} />}
           {questions.map((question, index) => (
-            <fieldset key={question.term.id} className="questionCard">
+            <fieldset key={`${question.mode}-${question.term.id}`} className="questionCard">
               <legend>{index + 1}. {question.prompt}</legend>
               <div className="optionGrid">
                 {question.options.map((option) => {
@@ -128,10 +179,18 @@ function App() {
                   );
                 })}
               </div>
+              <div className="confidenceGrid" aria-label={`Confidence for ${question.term.title}`}>
+                {(['low', 'medium', 'high'] as Confidence[]).map((level) => (
+                  <label key={level} className={`confidenceOption ${confidence[question.term.id] === level ? 'chosen' : ''}`}>
+                    <input type="radio" name={`${question.term.id}-confidence`} checked={confidence[question.term.id] === level} disabled={submitted} onChange={() => setConfidence((current) => ({ ...current, [question.term.id]: level }))} />
+                    {level === 'low' ? 'Guessing' : level === 'medium' ? 'Somewhat sure' : 'Very sure'}
+                  </label>
+                ))}
+              </div>
               {submitted && <p className="feedback">Answer: <strong>{question.answer}</strong>. {question.term.whyItMatters}</p>}
             </fieldset>
           ))}
-          <div className="quizActions"><button onClick={() => setSubmitted(true)} disabled={Object.keys(answers).length !== questions.length || submitted}>Submit quiz</button><button className="secondary" onClick={resetQuiz}>Reset</button></div>
+          <div className="quizActions"><button onClick={() => setSubmitted(true)} disabled={!readyToSubmit || submitted}>Submit quiz</button><button className="secondary" onClick={resetQuiz}>Reset</button></div>
         </section>
       )}
     </main>
@@ -140,6 +199,17 @@ function App() {
 
 function InfoBlock({ title, body }: { title: string; body: string }) {
   return <section className="infoBlock"><h3>{title}</h3><p>{body}</p></section>;
+}
+
+function ConfidenceSummary({ score }: { score: ReturnType<typeof scoreConfidenceQuiz> }) {
+  return (
+    <section className="confidenceSummary" aria-label="Confidence summary">
+      <div><strong>{score.mastered}</strong><span>mastered</span></div>
+      <div><strong>{score.needsReinforcement}</strong><span>correct but unsure</span></div>
+      <div><strong>{score.learningGaps}</strong><span>learning gaps</span></div>
+      <div><strong>{score.dangerousMisconceptions}</strong><span>overconfident misses</span></div>
+    </section>
+  );
 }
 
 function VisualExplanation({ visual }: { visual: { title: string; steps: string[]; caption: string } }) {
