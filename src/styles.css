@@ -439,11 +439,11 @@ button:focus-visible {
   padding: 10px;
 }
 
-.questionStack { display: grid; gap: 12px; }
+.questionStack { display: grid; gap: 10px; }
 
 .questionCard {
   margin: 0;
-  padding: 18px;
+  padding: 14px;
 }
 
 legend {
@@ -452,7 +452,7 @@ legend {
   padding: 0 0 4px;
   color: #e5e7eb;
   font-weight: 760;
-  line-height: 1.55;
+  line-height: 1.45;
 }
 
 legend span {
@@ -471,21 +471,60 @@ legend span {
 .optionGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
+  gap: 7px;
+  margin-top: 12px;
 }
 
 .option,
 .confidenceOption {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   border: 1px solid #263244;
   border-radius: 12px;
   background: #0b1220;
   color: #cbd5e1;
-  padding: 10px 11px;
+  padding: 10px 12px;
   line-height: 1.35;
+}
+
+.option input,
+.confidenceOption input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choiceMark {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #475569;
+  border-radius: 999px;
+  background: #111827;
+}
+
+.choiceText {
+  min-width: 0;
+  color: inherit;
+  font-weight: 700;
+}
+
+.option:hover,
+.confidenceOption:hover {
+  border-color: #475569;
+  background: #111827;
+}
+
+.option:has(input:focus-visible),
+.confidenceOption:has(input:focus-visible) {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, .16);
 }
 
 .option.chosen,
@@ -495,15 +534,41 @@ legend span {
   color: #f8fafc;
 }
 
+.option.chosen .choiceMark {
+  border-color: #7dd3fc;
+  background: radial-gradient(circle at center, #7dd3fc 0 4px, transparent 5px);
+}
+
 .option.correct { border-color: #22c55e; background: rgba(34, 197, 94, .12); }
 .option.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, .12); }
+.option.correct .choiceMark { border-color: #22c55e; background: radial-gradient(circle at center, #22c55e 0 4px, transparent 5px); }
+.option.wrong .choiceMark { border-color: #f43f5e; background: radial-gradient(circle at center, #f43f5e 0 4px, transparent 5px); }
 
 .confidenceGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 0;
   margin-top: 10px;
+  overflow: hidden;
+  border: 1px solid #263244;
+  border-radius: 12px;
+  background: #0b1220;
 }
+
+.confidenceOption {
+  justify-content: center;
+  border: 0;
+  border-right: 1px solid #263244;
+  border-radius: 0;
+  background: transparent;
+  padding: 9px 10px;
+  color: #94a3b8;
+  font-size: .82rem;
+  font-weight: 760;
+}
+
+.confidenceOption:last-child { border-right: 0; }
+.confidenceOption.chosen { background: #172033; color: #f8fafc; }
 
 .feedback {
   margin-top: 12px;

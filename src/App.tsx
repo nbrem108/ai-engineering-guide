@@ -210,7 +210,8 @@ function App() {
                     return (
                       <label key={option} className={`option ${isChosen ? 'chosen' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`}>
                         <input type="radio" name={question.term.id} checked={isChosen} disabled={submitted} onChange={() => setAnswers((current) => ({ ...current, [question.term.id]: option }))} />
-                        {option}
+                        <span className="choiceMark" aria-hidden="true" />
+                        <span className="choiceText">{option}</span>
                       </label>
                     );
                   })}
@@ -219,7 +220,7 @@ function App() {
                   {(['low', 'medium', 'high'] as Confidence[]).map((level) => (
                     <label key={level} className={`confidenceOption ${confidence[question.term.id] === level ? 'chosen' : ''}`}>
                       <input type="radio" name={`${question.term.id}-confidence`} checked={confidence[question.term.id] === level} disabled={submitted} onChange={() => setConfidence((current) => ({ ...current, [question.term.id]: level }))} />
-                      {confidenceLabels[level]}
+                      <span>{confidenceLabels[level]}</span>
                     </label>
                   ))}
                 </div>
