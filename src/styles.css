@@ -21,10 +21,12 @@ label { display: grid; gap: 7px; color: #94a3b8; font-size: .83rem; font-weight:
 input, select { width: 100%; border: 1px solid rgba(148, 163, 184, .28); border-radius: 14px; color: #e2e8f0; background: rgba(15, 23, 42, .92); padding: 12px 13px; }
 .toggleLabel { align-self: end; display: flex; align-items: center; gap: 9px; min-height: 46px; border: 1px solid rgba(103, 232, 249, .24); border-radius: 14px; background: rgba(8, 145, 178, .12); padding: 0 12px; color: #dffbff; white-space: nowrap; }
 .toggleLabel input { width: auto; }
-.pathBanner, .scenarioCard { border: 1px solid rgba(103, 232, 249, .28); border-radius: 20px; background: linear-gradient(135deg, rgba(8, 145, 178, .16), rgba(15, 23, 42, .78)); padding: 16px 18px; margin: 0 0 20px; }
+.pathBanner, .scenarioCard, .simulatorBanner { border: 1px solid rgba(103, 232, 249, .28); border-radius: 20px; background: linear-gradient(135deg, rgba(8, 145, 178, .16), rgba(15, 23, 42, .78)); padding: 16px 18px; margin: 0 0 20px; }
 .pathBanner span { color: #67e8f9; font-weight: 950; text-transform: uppercase; letter-spacing: .1em; font-size: .76rem; }
 .pathBanner p, .scenarioCard p { margin: 8px 0 0; color: #cbd5e1; line-height: 1.55; }
 .scenarioCard { margin: 18px 0 0; background: rgba(14, 116, 144, .14); }
+.simulatorBanner { display: grid; grid-template-columns: minmax(280px, .85fr) 1fr; gap: 18px; align-items: center; margin-top: 22px; }
+.simulatorBanner p:not(.eyebrow) { margin: 0; color: #cbd5e1; line-height: 1.6; }
 .trackStats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin-top: 16px; }
 .trackStats button { border: 1px solid rgba(148, 163, 184, .22); border-radius: 14px; background: rgba(2, 6, 23, .28); color: #dbeafe; padding: 10px; display: grid; gap: 4px; text-align: left; }
 .trackStats button strong { color: #67e8f9; font-size: 1.18rem; }
@@ -53,8 +55,15 @@ input, select { width: 100%; border: 1px solid rgba(148, 163, 184, .28); border-
 .stepNumber { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 999px; background: #67e8f9; color: #04212d; font-size: .78rem; font-weight: 950; }
 .quizPanel { padding: clamp(20px, 4vw, 34px); }
 .quizHeader { display: flex; justify-content: space-between; gap: 20px; align-items: start; margin-bottom: 22px; }
+.quizHeader p:not(.eyebrow) { color: #cbd5e1; margin: 10px 0 0; line-height: 1.55; }
 .scoreBox { min-width: 120px; border-radius: 20px; background: #67e8f9; color: #04212d; padding: 16px; text-align: center; }
 .scoreBox strong { display: block; font-size: 1.8rem; }
+.quizModeGrid, .confidenceSummary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.quizModeGrid button, .confidenceSummary div { border: 1px solid rgba(148, 163, 184, .22); border-radius: 16px; background: rgba(2, 6, 23, .34); color: #dbeafe; padding: 14px; text-align: left; display: grid; gap: 6px; }
+.quizModeGrid button span, .confidenceSummary span { color: #94a3b8; font-size: .86rem; line-height: 1.45; }
+.quizModeGrid .activeQuizMode { border-color: #67e8f9; background: rgba(14, 116, 144, .28); }
+.confidenceSummary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.confidenceSummary strong { color: #67e8f9; font-size: 1.5rem; }
 .questionCard { border: 1px solid rgba(148, 163, 184, .2); border-radius: 20px; padding: 18px; margin: 0 0 14px; }
 legend { padding: 0 8px; color: #e0f2fe; font-weight: 800; line-height: 1.5; }
 .optionGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
@@ -62,9 +71,12 @@ legend { padding: 0 8px; color: #e0f2fe; font-weight: 800; line-height: 1.5; }
 .option.chosen { border-color: #67e8f9; background: rgba(14, 116, 144, .22); }
 .option.correct { border-color: #34d399; background: rgba(5, 150, 105, .2); }
 .option.wrong { border-color: #fb7185; background: rgba(190, 18, 60, .2); }
+.confidenceGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.confidenceOption { border: 1px solid rgba(148, 163, 184, .18); background: rgba(15, 23, 42, .6); border-radius: 14px; color: #cbd5e1; padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+.confidenceOption.chosen { border-color: rgba(103, 232, 249, .7); color: #e0f2fe; background: rgba(14, 116, 144, .18); }
 .feedback { margin-top: 12px; }
 .quizActions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
 .quizActions button { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 850; color: #031321; background: #67e8f9; }
 .quizActions button:disabled { opacity: .45; cursor: not-allowed; }
 .quizActions .secondary { color: #e2e8f0; background: rgba(148, 163, 184, .18); }
-@media (max-width: 860px) { .toolbar, .studyGrid, .detailGrid, .optionGrid, .trackStats { grid-template-columns: 1fr; } .termList { position: static; max-height: 360px; } .quizHeader { flex-direction: column; } .visualFlow { grid-template-columns: 1fr; } .visualStep:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); } }
+@media (max-width: 860px) { .toolbar, .studyGrid, .detailGrid, .optionGrid, .trackStats, .simulatorBanner, .quizModeGrid, .confidenceSummary, .confidenceGrid { grid-template-columns: 1fr; } .termList { position: static; max-height: 360px; } .quizHeader { flex-direction: column; } .visualFlow { grid-template-columns: 1fr; } .visualStep:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); } }
