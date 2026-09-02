@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react';
-import { categories, difficulties, terms, type Category, type Difficulty } from './data/terms';
+import { categories, difficulties, fdeTerms, fdeTracks, fdeTrackStats, terms, type Category, type Difficulty, type FdeTrack } from './data/terms';
 import { buildQuestions, scoreQuiz } from './lib/quiz';
 
 type Mode = 'study' | 'quiz';
 const allCategories = 'All categories';
 const allDifficulties = 'All levels';
+const allFdeTracks = 'All FDE tracks';
 
 function App() {
   const [mode, setMode] = useState<Mode>('study');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | typeof allCategories>(allCategories);
   const [difficulty, setDifficulty] = useState<Difficulty | typeof allDifficulties>(allDifficulties);
+  const [fdeOnly, setFdeOnly] = useState(false);
+  const [fdeTrack, setFdeTrack] = useState<FdeTrack | typeof allFdeTracks>(allFdeTracks);
   const [selectedTermId, setSelectedTermId] = useState(terms[0]?.id ?? '');
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -24,11 +27,13 @@ function App() {
         .includes(normalized);
       const matchesCategory = category === allCategories || term.category === category;
       const matchesDifficulty = difficulty === allDifficulties || term.difficulty === difficulty;
-      return matchesQuery && matchesCategory && matchesDifficulty;
+      const matchesFdeOnly = !fdeOnly || term.fdeTrack || term.tags.includes('fde');
+      const matchesFdeTrack = fdeTrack === allFdeTracks || term.fdeTrack === fdeTrack;
+      return matchesQuery && matchesCategory && matchesDifficulty && matchesFdeOnly && matchesFdeTrack;
     });
-  }, [query, category, difficulty]);
+  }, [query, category, difficulty, fdeOnly, fdeTrack]);
 
-  const selectedTerm = terms.find((term) => term.id === selectedTermId) ?? filteredTerms[0] ?? terms[0];
+  const selectedTerm = filteredTerms.find((term) => term.id === selectedTermId) ?? filteredTerms[0] ?? terms[0];
   const questions = useMemo(() => buildQuestions(filteredTerms.length >= 4 ? filteredTerms : terms, 8), [filteredTerms]);
   const score = scoreQuiz(answers, questions);
 
@@ -48,6 +53,7 @@ function App() {
         </p>
         <div className="heroStats" aria-label="Content stats">
           <span><strong>{terms.length}</strong> terms</span>
+          <span><strong>{fdeTerms.length}</strong> FDE terms</span>
           <span><strong>{categories.length}</strong> categories</span>
           <span><strong>8</strong> question quiz</span>
         </div>
@@ -61,7 +67,19 @@ function App() {
         <label>Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try RAG, hooks, latency…" /></label>
         <label>Category<select value={category} onChange={(event) => setCategory(event.target.value as Category | typeof allCategories)}><option>{allCategories}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>Level<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty | typeof allDifficulties)}><option>{allDifficulties}</option>{difficulties.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label>FDE Track<select value={fdeTrack} onChange={(event) => { setFdeTrack(event.target.value as FdeTrack | typeof allFdeTracks); setFdeOnly(event.target.value !== allFdeTracks || fdeOnly); }}><option>{allFdeTracks}</option>{fdeTracks.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label className="toggleLabel"><input type="checkbox" checked={fdeOnly} onChange={(event) => setFdeOnly(event.target.checked)} /> FDE catalog only</label>
       </section>
+
+      {fdeOnly && (
+        <section className="pathBanner">
+          <span>FDE readiness path</span>
+          <p>Focus on discovery, architecture, integration, data trust, AI system safety, security, and delivery language needed to operate in the field.</p>
+          <div className="trackStats" aria-label="FDE track coverage">
+            {fdeTrackStats.map((item) => <button key={item.track} className={fdeTrack === item.track ? 'activeTrack' : ''} onClick={() => setFdeTrack(item.track)}>{item.track}<strong>{item.count}</strong></button>)}
+          </div>
+        </section>
+      )}
 
       {mode === 'study' ? (
         <section className="studyGrid">
@@ -69,7 +87,7 @@ function App() {
             <div className="listHeader">{filteredTerms.length} matching terms</div>
             {filteredTerms.map((term) => (
               <button key={term.id} className={term.id === selectedTerm.id ? 'termButton selected' : 'termButton'} onClick={() => setSelectedTermId(term.id)}>
-                <span>{term.title}</span><small>{term.category} · {term.difficulty}</small>
+                <span>{term.title}</span><small>{term.category} · {term.fdeTrack ? `${term.fdeTrack} · ` : ''}{term.difficulty}</small>
               </button>
             ))}
           </aside>
@@ -77,6 +95,7 @@ function App() {
             <div className="cardMeta"><span>{selectedTerm.category}</span><span>{selectedTerm.difficulty}</span></div>
             <h2>{selectedTerm.title}</h2>
             <p className="definition">{selectedTerm.definition}</p>
+            {selectedTerm.fdeTrack && <div className="scenarioCard"><h3>FDE track</h3><p><strong>{selectedTerm.fdeTrack}</strong>{selectedTerm.scenario ? ` · ${selectedTerm.scenario}` : ''}</p></div>}
             {selectedTerm.visual && <VisualExplanation visual={selectedTerm.visual} />}
             <div className="detailGrid">
               <InfoBlock title="Example" body={selectedTerm.example} />

@@ -13,12 +13,22 @@ h3 { margin: 0 0 8px; color: #bfdbfe; font-size: .86rem; text-transform: upperca
 .heroStats, .cardMeta, .tagRow { display: flex; flex-wrap: wrap; gap: 10px; }
 .heroStats { margin-top: 28px; }
 .heroStats span, .cardMeta span, .tagRow span { border: 1px solid rgba(103, 232, 249, .25); background: rgba(8, 145, 178, .12); color: #dffbff; border-radius: 999px; padding: 8px 12px; }
-.toolbar { display: grid; grid-template-columns: auto minmax(220px, 1fr) minmax(180px, 240px) minmax(160px, 210px); gap: 14px; align-items: end; margin: 22px 0; }
+.toolbar { display: grid; grid-template-columns: auto minmax(220px, 1fr) minmax(180px, 240px) minmax(160px, 210px) minmax(160px, 210px) auto; gap: 14px; align-items: end; margin: 22px 0; }
 .modeToggle { display: flex; padding: 5px; border-radius: 999px; background: rgba(15, 23, 42, .86); border: 1px solid rgba(148, 163, 184, .24); }
 .modeToggle button { border: 0; border-radius: 999px; color: #cbd5e1; background: transparent; padding: 11px 16px; }
 .modeToggle .active { color: #031321; background: #67e8f9; font-weight: 800; }
 label { display: grid; gap: 7px; color: #94a3b8; font-size: .83rem; font-weight: 700; }
 input, select { width: 100%; border: 1px solid rgba(148, 163, 184, .28); border-radius: 14px; color: #e2e8f0; background: rgba(15, 23, 42, .92); padding: 12px 13px; }
+.toggleLabel { align-self: end; display: flex; align-items: center; gap: 9px; min-height: 46px; border: 1px solid rgba(103, 232, 249, .24); border-radius: 14px; background: rgba(8, 145, 178, .12); padding: 0 12px; color: #dffbff; white-space: nowrap; }
+.toggleLabel input { width: auto; }
+.pathBanner, .scenarioCard { border: 1px solid rgba(103, 232, 249, .28); border-radius: 20px; background: linear-gradient(135deg, rgba(8, 145, 178, .16), rgba(15, 23, 42, .78)); padding: 16px 18px; margin: 0 0 20px; }
+.pathBanner span { color: #67e8f9; font-weight: 950; text-transform: uppercase; letter-spacing: .1em; font-size: .76rem; }
+.pathBanner p, .scenarioCard p { margin: 8px 0 0; color: #cbd5e1; line-height: 1.55; }
+.scenarioCard { margin: 18px 0 0; background: rgba(14, 116, 144, .14); }
+.trackStats { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.trackStats button { border: 1px solid rgba(148, 163, 184, .22); border-radius: 14px; background: rgba(2, 6, 23, .28); color: #dbeafe; padding: 10px; display: grid; gap: 4px; text-align: left; }
+.trackStats button strong { color: #67e8f9; font-size: 1.18rem; }
+.trackStats .activeTrack { border-color: #67e8f9; background: rgba(14, 116, 144, .3); }
 .studyGrid { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 20px; align-items: start; }
 .termList, .termCard, .quizPanel { border: 1px solid rgba(148, 163, 184, .22); background: rgba(15, 23, 42, .78); border-radius: 24px; box-shadow: 0 16px 60px rgba(0,0,0,.22); }
 .termList { max-height: 720px; overflow: auto; padding: 10px; position: sticky; top: 16px; }
@@ -57,4 +67,4 @@ legend { padding: 0 8px; color: #e0f2fe; font-weight: 800; line-height: 1.5; }
 .quizActions button { border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 850; color: #031321; background: #67e8f9; }
 .quizActions button:disabled { opacity: .45; cursor: not-allowed; }
 .quizActions .secondary { color: #e2e8f0; background: rgba(148, 163, 184, .18); }
-@media (max-width: 860px) { .toolbar, .studyGrid, .detailGrid, .optionGrid { grid-template-columns: 1fr; } .termList { position: static; max-height: 360px; } .quizHeader { flex-direction: column; } .visualFlow { grid-template-columns: 1fr; } .visualStep:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); } }
+@media (max-width: 860px) { .toolbar, .studyGrid, .detailGrid, .optionGrid, .trackStats { grid-template-columns: 1fr; } .termList { position: static; max-height: 360px; } .quizHeader { flex-direction: column; } .visualFlow { grid-template-columns: 1fr; } .visualStep:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -18px; transform: translateX(50%); } }
