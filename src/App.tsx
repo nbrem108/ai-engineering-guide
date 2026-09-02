@@ -1,6 +1,23 @@
 import { useMemo, useState } from 'react';
-import { categories, difficulties, fdeTerms, fdeTracks, fdeTrackStats, terms, type Category, type Difficulty, type FdeTrack } from './data/terms';
-import { buildQuestions, buildRedFlagQuestions, buildScenarioQuestions, scoreConfidenceQuiz, type Confidence, type QuizMode } from './lib/quiz';
+import {
+  categories,
+  difficulties,
+  fdeTerms,
+  fdeTracks,
+  fdeTrackStats,
+  terms,
+  type Category,
+  type Difficulty,
+  type FdeTrack,
+} from './data/terms';
+import {
+  buildQuestions,
+  buildRedFlagQuestions,
+  buildScenarioQuestions,
+  scoreConfidenceQuiz,
+  type Confidence,
+  type QuizMode,
+} from './lib/quiz';
 
 type Mode = 'study' | 'quiz';
 const allCategories = 'All categories';
@@ -10,19 +27,25 @@ const allFdeTracks = 'All FDE tracks';
 const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
   definition: {
     label: 'Definition',
-    title: 'Match each definition to the right term.',
-    description: 'Build vocabulary recall from precise definitions.',
+    title: 'Definition recall',
+    description: 'Match precise definitions to the right engineering term.',
   },
   scenario: {
     label: 'Scenario',
-    title: 'Translate field situations into engineering concepts.',
-    description: 'Practice the FDE move: messy customer language → technical diagnosis.',
+    title: 'Field diagnosis',
+    description: 'Translate ambiguous customer and product situations into engineering concepts.',
   },
   'red-flag': {
     label: 'Red flag',
-    title: 'Spot the risky assumption before it becomes a bug.',
-    description: 'Identify the concept behind common implementation, reliability, and UX pitfalls.',
+    title: 'Risk detection',
+    description: 'Spot the implementation pitfall before it becomes a production issue.',
   },
+};
+
+const confidenceLabels: Record<Confidence, string> = {
+  low: 'Guessing',
+  medium: 'Somewhat sure',
+  high: 'Very sure',
 };
 
 function App() {
@@ -78,47 +101,44 @@ function App() {
 
   return (
     <main className="shell">
-      <section className="hero">
-        <p className="eyebrow">Interactive learning repo</p>
-        <h1>AI Engineering Field Guide</h1>
-        <p>
-          Study practical engineering terminology across APIs, hooks, LLMs, RAG, context engineering,
-          evals, deployment, and agentic systems. Then use simulator-style quizzes to practice applying concepts in realistic FDE situations.
-        </p>
-        <div className="heroStats" aria-label="Content stats">
-          <span><strong>{terms.length}</strong> terms</span>
-          <span><strong>{fdeTerms.length}</strong> FDE terms</span>
-          <span><strong>{categories.length}</strong> categories</span>
-          <span><strong>3</strong> quiz modes</span>
-        </div>
-      </section>
-
-      <section className="simulatorBanner" aria-label="Field simulator learning modes">
+      <header className="topBar">
         <div>
-          <p className="eyebrow">FDE field simulator</p>
-          <h2>Practice recognition, diagnosis, and red-flag detection.</h2>
+          <p className="eyebrow">FDE readiness trainer</p>
+          <h1>AI Engineering Field Guide</h1>
+          <p className="lede">A focused study workbench for engineering terms, field scenarios, and red-flag recognition.</p>
         </div>
-        <p>Instead of memorizing terms in isolation, use scenario and red-flag modes to translate ambiguous product situations into engineering language.</p>
-      </section>
+        <div className="topStats" aria-label="Content stats">
+          <Stat label="terms" value={terms.length} />
+          <Stat label="FDE" value={fdeTerms.length} />
+          <Stat label="tracks" value={fdeTracks.length} />
+        </div>
+      </header>
 
-      <section className="toolbar" aria-label="Guide filters">
-        <div className="modeToggle" role="tablist" aria-label="Study or quiz mode">
-          <button className={mode === 'study' ? 'active' : ''} onClick={() => setMode('study')}>Study guide</button>
-          <button className={mode === 'quiz' ? 'active' : ''} onClick={() => { setMode('quiz'); resetQuiz(); }}>Quiz me</button>
+      <section className="controlPanel" aria-label="Guide controls">
+        <div className="viewTabs" role="tablist" aria-label="Study or quiz mode">
+          <button type="button" className={mode === 'study' ? 'active' : ''} onClick={() => setMode('study')}>Study</button>
+          <button type="button" className={mode === 'quiz' ? 'active' : ''} onClick={() => { setMode('quiz'); resetQuiz(); }}>Simulator</button>
         </div>
-        <label>Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try RAG, hooks, latency…" /></label>
+        <label className="searchField">Search<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search RAG, cascade, tracing…" /></label>
         <label>Category<select value={category} onChange={(event) => setCategory(event.target.value as Category | typeof allCategories)}><option>{allCategories}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
         <label>Level<select value={difficulty} onChange={(event) => setDifficulty(event.target.value as Difficulty | typeof allDifficulties)}><option>{allDifficulties}</option>{difficulties.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label>FDE Track<select value={fdeTrack} onChange={(event) => { setFdeTrack(event.target.value as FdeTrack | typeof allFdeTracks); setFdeOnly(event.target.value !== allFdeTracks || fdeOnly); }}><option>{allFdeTracks}</option>{fdeTracks.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label className="toggleLabel"><input type="checkbox" checked={fdeOnly} onChange={(event) => setFdeOnly(event.target.checked)} /> FDE catalog only</label>
+        <label>Track<select value={fdeTrack} onChange={(event) => { setFdeTrack(event.target.value as FdeTrack | typeof allFdeTracks); setFdeOnly(event.target.value !== allFdeTracks || fdeOnly); }}><option>{allFdeTracks}</option>{fdeTracks.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <label className="toggleLabel"><input type="checkbox" checked={fdeOnly} onChange={(event) => setFdeOnly(event.target.checked)} /> FDE only</label>
       </section>
 
       {fdeOnly && (
-        <section className="pathBanner">
-          <span>FDE readiness path</span>
-          <p>Focus on discovery, architecture, integration, data trust, AI system safety, security, delivery, microservices, and frontend language needed to operate in the field.</p>
+        <section className="trackPanel">
+          <div>
+            <p className="eyebrow">Readiness path</p>
+            <p>Filter by the language FDEs use to discover, design, integrate, debug, secure, and ship real systems.</p>
+          </div>
           <div className="trackStats" aria-label="FDE track coverage">
-            {fdeTrackStats.map((item) => <button key={item.track} className={fdeTrack === item.track ? 'activeTrack' : ''} onClick={() => setFdeTrack(item.track)}>{item.track}<strong>{item.count}</strong></button>)}
+            {fdeTrackStats.map((item) => (
+              <button key={item.track} type="button" className={fdeTrack === item.track ? 'activeTrack' : ''} onClick={() => setFdeTrack(item.track)}>
+                <span>{item.track}</span>
+                <strong>{item.count}</strong>
+              </button>
+            ))}
           </div>
         </section>
       )}
@@ -126,75 +146,99 @@ function App() {
       {mode === 'study' ? (
         <section className="studyGrid">
           <aside className="termList" aria-label="Terminology list">
-            <div className="listHeader">{filteredTerms.length} matching terms</div>
+            <div className="listHeader">
+              <strong>{filteredTerms.length}</strong>
+              <span>matching terms</span>
+            </div>
             {filteredTerms.map((term) => (
-              <button key={term.id} className={term.id === selectedTerm.id ? 'termButton selected' : 'termButton'} onClick={() => setSelectedTermId(term.id)}>
-                <span>{term.title}</span><small>{term.category} · {term.fdeTrack ? `${term.fdeTrack} · ` : ''}{term.difficulty}</small>
+              <button key={term.id} type="button" className={term.id === selectedTerm.id ? 'termButton selected' : 'termButton'} onClick={() => setSelectedTermId(term.id)}>
+                <span>{term.title}</span>
+                <small>{term.fdeTrack ? `${term.fdeTrack} · ` : ''}{term.category}</small>
               </button>
             ))}
           </aside>
+
           <article className="termCard">
-            <div className="cardMeta"><span>{selectedTerm.category}</span><span>{selectedTerm.difficulty}</span></div>
+            <div className="cardMeta"><span>{selectedTerm.category}</span><span>{selectedTerm.difficulty}</span>{selectedTerm.fdeTrack && <span>{selectedTerm.fdeTrack}</span>}</div>
             <h2>{selectedTerm.title}</h2>
             <p className="definition">{selectedTerm.definition}</p>
-            {selectedTerm.fdeTrack && <div className="scenarioCard"><h3>FDE track</h3><p><strong>{selectedTerm.fdeTrack}</strong>{selectedTerm.scenario ? ` · ${selectedTerm.scenario}` : ''}</p></div>}
+            {selectedTerm.fdeTrack && <FieldNote track={selectedTerm.fdeTrack} scenario={selectedTerm.scenario} />}
             {selectedTerm.visual && <VisualExplanation visual={selectedTerm.visual} />}
             <div className="detailGrid">
               <InfoBlock title="Example" body={selectedTerm.example} />
               <InfoBlock title="Why it matters" body={selectedTerm.whyItMatters} />
-              <InfoBlock title="Common pitfall / red flag" body={selectedTerm.pitfall} />
+              <InfoBlock title="Red flag" body={selectedTerm.pitfall} />
               <InfoBlock title="Related" body={selectedTerm.related.join(', ')} />
             </div>
             <div className="tagRow">{selectedTerm.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
           </article>
         </section>
       ) : (
-        <section className="quizPanel">
-          <div className="quizHeader">
-            <div><p className="eyebrow">Quiz mode</p><h2>{quizModeCopy[quizMode].title}</h2><p>{quizModeCopy[quizMode].description}</p></div>
-            <div className="scoreBox"><strong>{submitted ? `${score.percent}%` : `${answeredCount}/${questions.length}`}</strong><span>{submitted ? `${score.correct} correct` : 'answered'}</span></div>
-          </div>
-          <div className="quizModeGrid" aria-label="Quiz type selector">
-            {(Object.keys(quizModeCopy) as QuizMode[]).map((item) => (
-              <button key={item} className={quizMode === item ? 'activeQuizMode' : ''} onClick={() => switchQuizMode(item)}>
-                <strong>{quizModeCopy[item].label}</strong>
-                <span>{quizModeCopy[item].description}</span>
-              </button>
+        <section className="quizShell">
+          <aside className="quizSidebar" aria-label="Simulator settings">
+            <div>
+              <p className="eyebrow">Simulator</p>
+              <h2>{quizModeCopy[quizMode].title}</h2>
+              <p>{quizModeCopy[quizMode].description}</p>
+            </div>
+            <div className="quizModeGrid" aria-label="Quiz type selector">
+              {(Object.keys(quizModeCopy) as QuizMode[]).map((item) => (
+                <button key={item} type="button" className={quizMode === item ? 'activeQuizMode' : ''} onClick={() => switchQuizMode(item)}>
+                  <strong>{quizModeCopy[item].label}</strong>
+                  <span>{quizModeCopy[item].description}</span>
+                </button>
+              ))}
+            </div>
+            <div className="scoreCard">
+              <span>{submitted ? 'Score' : 'Progress'}</span>
+              <strong>{submitted ? `${score.percent}%` : `${answeredCount}/${questions.length}`}</strong>
+              <small>{submitted ? `${score.correct} correct answers` : `${confidenceCount}/${questions.length} confidence ratings`}</small>
+            </div>
+            {submitted && <ConfidenceSummary score={score} />}
+            <div className="quizActions"><button type="button" onClick={() => setSubmitted(true)} disabled={!readyToSubmit || submitted}>Submit</button><button type="button" className="secondary" onClick={resetQuiz}>Reset</button></div>
+          </aside>
+
+          <div className="questionStack">
+            {questions.map((question, index) => (
+              <fieldset key={`${question.mode}-${question.term.id}`} className="questionCard">
+                <legend><span>{index + 1}</span>{question.prompt}</legend>
+                <div className="optionGrid">
+                  {question.options.map((option) => {
+                    const isChosen = answers[question.term.id] === option;
+                    const isCorrect = submitted && option === question.answer;
+                    const isWrong = submitted && isChosen && option !== question.answer;
+                    return (
+                      <label key={option} className={`option ${isChosen ? 'chosen' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`}>
+                        <input type="radio" name={question.term.id} checked={isChosen} disabled={submitted} onChange={() => setAnswers((current) => ({ ...current, [question.term.id]: option }))} />
+                        {option}
+                      </label>
+                    );
+                  })}
+                </div>
+                <div className="confidenceGrid" aria-label={`Confidence for ${question.term.title}`}>
+                  {(['low', 'medium', 'high'] as Confidence[]).map((level) => (
+                    <label key={level} className={`confidenceOption ${confidence[question.term.id] === level ? 'chosen' : ''}`}>
+                      <input type="radio" name={`${question.term.id}-confidence`} checked={confidence[question.term.id] === level} disabled={submitted} onChange={() => setConfidence((current) => ({ ...current, [question.term.id]: level }))} />
+                      {confidenceLabels[level]}
+                    </label>
+                  ))}
+                </div>
+                {submitted && <p className="feedback">Answer: <strong>{question.answer}</strong>. {question.term.whyItMatters}</p>}
+              </fieldset>
             ))}
           </div>
-          {submitted && <ConfidenceSummary score={score} />}
-          {questions.map((question, index) => (
-            <fieldset key={`${question.mode}-${question.term.id}`} className="questionCard">
-              <legend>{index + 1}. {question.prompt}</legend>
-              <div className="optionGrid">
-                {question.options.map((option) => {
-                  const isChosen = answers[question.term.id] === option;
-                  const isCorrect = submitted && option === question.answer;
-                  const isWrong = submitted && isChosen && option !== question.answer;
-                  return (
-                    <label key={option} className={`option ${isChosen ? 'chosen' : ''} ${isCorrect ? 'correct' : ''} ${isWrong ? 'wrong' : ''}`}>
-                      <input type="radio" name={question.term.id} checked={isChosen} disabled={submitted} onChange={() => setAnswers((current) => ({ ...current, [question.term.id]: option }))} />
-                      {option}
-                    </label>
-                  );
-                })}
-              </div>
-              <div className="confidenceGrid" aria-label={`Confidence for ${question.term.title}`}>
-                {(['low', 'medium', 'high'] as Confidence[]).map((level) => (
-                  <label key={level} className={`confidenceOption ${confidence[question.term.id] === level ? 'chosen' : ''}`}>
-                    <input type="radio" name={`${question.term.id}-confidence`} checked={confidence[question.term.id] === level} disabled={submitted} onChange={() => setConfidence((current) => ({ ...current, [question.term.id]: level }))} />
-                    {level === 'low' ? 'Guessing' : level === 'medium' ? 'Somewhat sure' : 'Very sure'}
-                  </label>
-                ))}
-              </div>
-              {submitted && <p className="feedback">Answer: <strong>{question.answer}</strong>. {question.term.whyItMatters}</p>}
-            </fieldset>
-          ))}
-          <div className="quizActions"><button onClick={() => setSubmitted(true)} disabled={!readyToSubmit || submitted}>Submit quiz</button><button className="secondary" onClick={resetQuiz}>Reset</button></div>
         </section>
       )}
     </main>
   );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return <div><strong>{value}</strong><span>{label}</span></div>;
+}
+
+function FieldNote({ track, scenario }: { track: FdeTrack; scenario?: string }) {
+  return <section className="fieldNote"><strong>{track} field note</strong><p>{scenario ?? 'Use this concept to connect technical decisions to customer-facing outcomes.'}</p></section>;
 }
 
 function InfoBlock({ title, body }: { title: string; body: string }) {
@@ -205,7 +249,7 @@ function ConfidenceSummary({ score }: { score: ReturnType<typeof scoreConfidence
   return (
     <section className="confidenceSummary" aria-label="Confidence summary">
       <div><strong>{score.mastered}</strong><span>mastered</span></div>
-      <div><strong>{score.needsReinforcement}</strong><span>correct but unsure</span></div>
+      <div><strong>{score.needsReinforcement}</strong><span>unsure wins</span></div>
       <div><strong>{score.learningGaps}</strong><span>learning gaps</span></div>
       <div><strong>{score.dangerousMisconceptions}</strong><span>overconfident misses</span></div>
     </section>
@@ -216,14 +260,14 @@ function VisualExplanation({ visual }: { visual: { title: string; steps: string[
   return (
     <section className="visualCard" aria-label={`Visual explanation: ${visual.title}`}>
       <div className="visualHeader">
-        <span className="visualBadge">Visual explanation</span>
+        <span>Visual</span>
         <h3>{visual.title}</h3>
       </div>
       <div className="visualFlow">
         {visual.steps.map((step, index) => (
           <div className="visualStep" key={`${step}-${index}`}>
-            <span className="stepNumber">{index + 1}</span>
-            <span>{step}</span>
+            <span>{index + 1}</span>
+            <p>{step}</p>
           </div>
         ))}
       </div>
