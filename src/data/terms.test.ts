@@ -17,6 +17,24 @@ describe('terms catalog', () => {
     expect(categories).toContain('Systems & Architecture');
     expect(categories).toContain('AI Systems');
     expect(categories).toContain('Microservice Infrastructure');
+    expect(categories).toContain('CSS & Styling');
+    expect(categories).toContain('TypeScript');
+  });
+
+  it('covers frontend, CSS, and TypeScript concepts for FDEs', () => {
+    const frontendTerms = fdeTerms.filter((term) => term.fdeTrack === 'Frontend');
+    expect(frontendTerms.length).toBeGreaterThanOrEqual(40);
+    expect(frontendTerms.map((term) => term.id)).toEqual(expect.arrayContaining([
+      'cascade',
+      'css-grid',
+      'accessibility-tree',
+      'event-bubbling',
+      'reconciliation',
+      'query-cache',
+      'discriminated-union',
+      'type-guard',
+      'exhaustive-check',
+    ]));
   });
 
   it('covers microservice infrastructure concepts for FDEs', () => {
