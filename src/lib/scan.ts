@@ -64,8 +64,38 @@ const AMBIENT = new Set([
 ]);
 
 /**
+ * Short single words that are unmistakable in engineering prose. Without this
+ * the length rule below demotes them, and "webhook" is not an ambiguous word.
+ */
+const DISTINCTIVE = new Set([
+  'webhook',
+  'sidecar',
+  'saga',
+  'mtls',
+  'cors',
+  'rbac',
+  'cssom',
+  'shebang',
+  'reflog',
+  'rebase',
+  'bisect',
+  'stash',
+  'glob',
+  'aria',
+  'dom',
+  'flexbox',
+  'keyof',
+  'tmux',
+  'ssh',
+]);
+
+/**
  * Surface forms real writing uses that no title spells out. Kept small and
  * hand-checked: a wrong alias here is a wrong concept in somebody's drill.
+ *
+ * Because each one is a hand-asserted claim that this surface form means this
+ * concept, a curated match is always strong — "p95" and "n+1" are far more
+ * specific than their length suggests.
  */
 const CURATED: Record<string, string> = {
   idempotent: 'idempotency',
@@ -139,11 +169,13 @@ export function tokenize(text: string): { value: string; start: number; end: num
 
 const keyOf = (text: string): string => tokenize(text).map((token) => token.value).join(' ');
 
-function strengthOf(key: string, fromAcronym: boolean): AliasStrength {
+function strengthOf(key: string, fromAcronym: boolean, curated: boolean): AliasStrength {
+  if (curated) return 'strong';
   const words = key.split(' ');
   if (words.length >= 2) return 'strong';
-  if (fromAcronym && key.length >= 3) return 'strong';
   if (AMBIENT.has(key)) return 'possible';
+  if (fromAcronym && key.length >= 3) return 'strong';
+  if (DISTINCTIVE.has(key)) return 'strong';
   return key.length >= 8 ? 'strong' : 'possible';
 }
 
@@ -157,10 +189,10 @@ export function buildAliasIndex(terms: Term[]): Map<string, Alias> {
   const claims = new Map<string, Set<string>>();
   const drafts: Alias[] = [];
 
-  const propose = (text: string, termId: string, fromAcronym = false) => {
+  const propose = (text: string, termId: string, fromAcronym = false, curated = false) => {
     const key = keyOf(text);
     if (key.length < 3) return;
-    drafts.push({ key, termId, words: key.split(' ').length, strength: strengthOf(key, fromAcronym) });
+    drafts.push({ key, termId, words: key.split(' ').length, strength: strengthOf(key, fromAcronym, curated) });
     const owners = claims.get(key) ?? new Set<string>();
     owners.add(termId);
     claims.set(key, owners);
@@ -179,7 +211,7 @@ export function buildAliasIndex(terms: Term[]): Map<string, Alias> {
   }
 
   for (const [surface, termId] of Object.entries(CURATED)) {
-    if (terms.some((term) => term.id === termId)) propose(surface, termId);
+    if (terms.some((term) => term.id === termId)) propose(surface, termId, false, true);
   }
 
   const index = new Map<string, Alias>();

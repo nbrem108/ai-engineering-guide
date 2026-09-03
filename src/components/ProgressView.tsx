@@ -5,6 +5,7 @@ import {
   brierScore,
   calibrationRows,
   calibrationVerdict,
+  MIN_SAMPLE,
   totalAnswered,
   type CalibrationRow,
 } from '../lib/calibration';
@@ -228,8 +229,8 @@ function CalibrationPanel({ state }: { state: StudyState }) {
       </div>
 
       <p className="panelNote calibrationFoot">
-        {brier === null
-          ? 'Brier score appears once you have answered something.'
+        {brier === null || answered < MIN_SAMPLE
+          ? `A Brier score appears after ${MIN_SAMPLE} answers. Before that it says more about the questions you happened to draw than about you.`
           : `Brier score ${brier.toFixed(3)} — squared error between what you claimed and what happened. 0 is perfect, 0.25 is a coin flip.`}
       </p>
     </section>

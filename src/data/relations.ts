@@ -297,3 +297,19 @@ export function relationSentence(item: TypedEdge, rel: RelationKind = item.rel):
   const to = termById.get(item.to)?.title ?? item.to;
   return relationCopy[rel].sentence(from, to);
 }
+
+/**
+ * How a connected concept relates to the one being read, phrased for a chip
+ * sitting on the *neighbour*.
+ *
+ * Direction is the whole content of a typed edge and it is easy to render
+ * backwards, so it lives here with a test rather than inline in a component.
+ * An edge pointing away from the concept on screen reads "this <verb> it"; one
+ * pointing at it reads "<verb> this".
+ */
+export function relationLabelFor(termId: string, neighbourId: string): string | null {
+  const item = relationBetween(termId, neighbourId);
+  if (!item) return null;
+  const verb = relationCopy[item.rel].label;
+  return item.from === termId ? `this ${verb} it` : `${verb} this`;
+}

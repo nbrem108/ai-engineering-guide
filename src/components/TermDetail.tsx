@@ -1,5 +1,5 @@
 import { getTerm, type Term } from '../data/terms';
-import { relationBetween, relationCopy } from '../data/relations';
+import { relationLabelFor } from '../data/relations';
 import { neighboursOf, type ConceptGraph } from '../lib/graph';
 import { bandOf, masteryOf, type ReviewRecord } from '../lib/srs';
 import { BandPill, Meter } from './primitives';
@@ -99,14 +99,9 @@ export function TermDetail({
               const neighbour = getTerm(id);
               if (!neighbour) return null;
               // Where the link has been typed, say what it does rather than
-              // just that it exists. Direction matters, so an inbound edge is
-              // phrased from the neighbour's side.
-              const typed = relationBetween(term.id, id);
-              const verb = typed
-                ? typed.from === term.id
-                  ? `${relationCopy[typed.rel].label} this`
-                  : `this ${relationCopy[typed.rel].label} it`
-                : null;
+              // just that it exists. Direction is easy to render backwards, so
+              // the phrasing lives in `relations.ts` with a test on it.
+              const verb = relationLabelFor(term.id, id);
               return (
                 <button key={id} type="button" className="relatedChip" onClick={() => onNavigate(id)}>
                   {neighbour.title}

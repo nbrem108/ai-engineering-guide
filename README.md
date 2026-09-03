@@ -1,10 +1,13 @@
 # Field Guide
 
 An interactive trainer for the engineering vocabulary you need when you arrive
-from the product side — 277 concepts, eight kinds of drill, and a spaced
-repetition schedule so what you learn actually stays learned.
+from the product side — 335 concepts, twelve kinds of drill, 183 typed links
+between them, and a spaced repetition schedule so what you learn actually
+stays learned.
 
-Everything runs in the browser. No account, no server, no network calls.
+Everything runs in the browser. No account, no server, no network calls. That
+holds for the parts that read your own material and record your voice too:
+nothing you paste or say leaves the tab.
 
 ## What it does
 
@@ -12,12 +15,12 @@ Everything runs in the browser. No account, no server, no network calls.
 for review, which concepts you got wrong while feeling certain, and what you
 have never seen. Plus a streak and a daily goal.
 
-**Browse** — the dictionary. Search and filter 277 concepts by category, level,
+**Browse** — the dictionary. Search and filter 335 concepts by category, level,
 and FDE track. Each card carries a definition, a real example, why it matters,
 how it goes wrong, a step-by-step walkthrough where one helps, and connected
 concepts you can click straight through to.
 
-**Drill** — eight genuinely different question types, mixed and shuffled every
+**Drill** — twelve genuinely different question types, mixed and shuffled every
 session:
 
 | Type | What it asks |
@@ -30,16 +33,35 @@ session:
 | Odd one out | Three concepts share a category; find the outlier |
 | Sequence | Put the steps of a real pipeline back in order |
 | Free recall | No options. Explain it yourself, then grade yourself |
+| Spot the false claim | Four statements about one concept. Three true. Find the fourth |
+| Translate | Given the engineering definition, pick the customer-language version |
+| Relationship | Two concepts and a link. Say what one does to the other |
+| Order of magnitude | Rank four things by latency, cost or blast radius |
+
+The first eight all do the same thing underneath — match one field of a term to
+its title. The last four do not, which is the point of them. Spot the false
+claim trains catching a plausible-but-wrong statement. Relationship questions
+test the edges rather than the nodes, because "idempotency is what makes
+retrying safe" is where understanding actually lives. Order of magnitude cannot
+be memorised at all: it asks whether you know how big things are.
 
 Every question also asks how sure you were, which is what separates a lucky
 guess from real knowledge. For free recall you commit to a confidence before
 the answer is revealed. A term's own name is blanked out of any prose shown
 about it, so "Box Model" cannot be spotted as the only option mentioning a box.
 
+**Scan** — paste something you are actually working on: a pull request
+description, a ticket, an incident write-up, a stack trace, a job posting. The
+app finds the catalog concepts inside it and offers to drill them, so a session
+can be about the thing on your screen this afternoon instead of a generic
+curriculum. Matching is local string work — no network call, nothing uploaded.
+Words that are both concept names and ordinary engineering prose land in a
+separate list you opt into: the scan proposes, you decide.
+
 **Map** — the catalog as territory, two ways. *Around one concept* puts a
 concept at the centre with its direct connections on the inner ring and
 two-hop concepts on the outer ring; every line drawn is a real link. *Whole
-atlas* lays out all 277 concepts at once, clustered by category and coloured
+atlas* lays out all 335 concepts at once, clustered by category and coloured
 by how well you know each one, so gaps are visible at a glance. Pan and zoom,
 route between any two concepts, overlay a learning path, and drill whatever
 neighbourhood you are looking at.
@@ -48,9 +70,21 @@ neighbourhood you are looking at.
 Product to engineering, Ship your first AI feature, Debug alongside engineers,
 Frontend literacy, Enterprise readiness. Each stage can be drilled on its own.
 
+Above them sit *routes out of your own gaps*, built from your record rather than
+an author's plan: the shortest way through the concept graph from something you
+already hold to something you keep missing. Every step is a link the catalog
+actually claims.
+
 **Progress** — average mastery, a 12-week activity grid, your weakest
 categories and tracks ranked worst-first, and a list of confident misses.
 Export or import your progress as JSON.
+
+It also reports **calibration**: how often each stated confidence level turns
+out to be right, with a Brier score. Knowing a concept and knowing whether you
+know it are different skills, and the second one decides whether you speak up in
+a real conversation. The claim and the outcome sit on one track so the gap is a
+shape rather than a subtraction, and overconfidence is called out first because
+it is the failure that costs you in the field.
 
 ## How review scheduling works
 
@@ -69,6 +103,21 @@ queue on Today and their own panel on Progress.
 
 Drill selection is weighted by how weak you are on each concept, so practice
 concentrates where it helps without ever making a concept unreachable.
+
+## Two things that need no server
+
+**Challenge codes.** The drill builder is seeded and deterministic, so a seed
+*is* a drill. `FG1-3K9Z-DFLK-0-A` reproduces the same questions in the same
+order in anyone's browser, with no account and nothing to sync. Selection is
+normally weighted by your review history, so a challenge switches that off —
+otherwise the code would mean something different in every browser.
+
+**Teach-back.** On a free recall question you can record yourself explaining the
+concept. Nothing is transcribed, scored or uploaded. The next time that concept
+comes round, you hear what you actually said last time next to what the
+definition actually says — a harsher referee than grading yourself, and it needs
+no model to work. Clips live in IndexedDB, capped at two per concept, and
+Progress tells you how many are on disk with a button to delete them.
 
 ## Design
 

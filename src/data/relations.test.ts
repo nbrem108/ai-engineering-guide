@@ -4,6 +4,7 @@ import {
   relationBetween,
   relationCopy,
   relationKinds,
+  relationLabelFor,
   relationSentence,
   relationsFor,
   typedEdges,
@@ -93,6 +94,29 @@ describe('sentences', () => {
     for (const item of sample) {
       const other = relationKinds.find((kind) => kind !== item.rel) as (typeof relationKinds)[number];
       expect(relationSentence(item, other)).not.toBe(relationSentence(item));
+    }
+  });
+});
+
+// Regression: both branches were rendered inverted, so the Browse card said
+// "this enables it" on a neighbour that enables the concept being read.
+describe('chip labels', () => {
+  it('phrases an outbound edge from the concept being read', () => {
+    // queue -> enables -> background-job
+    expect(relationLabelFor('queue', 'background-job')).toBe('this enables it');
+  });
+
+  it('phrases an inbound edge from the neighbour', () => {
+    expect(relationLabelFor('background-job', 'queue')).toBe('enables this');
+  });
+
+  it('says nothing at all about an untyped pair', () => {
+    expect(relationLabelFor('llm', 'not-a-term')).toBeNull();
+  });
+
+  it('never gives a pair the same label from both ends', () => {
+    for (const item of typedEdges) {
+      expect(relationLabelFor(item.from, item.to)).not.toBe(relationLabelFor(item.to, item.from));
     }
   });
 });
