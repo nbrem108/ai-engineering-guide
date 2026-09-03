@@ -58,6 +58,24 @@ have written real content, never a placeholder.
 5. The "supports every declared mode" and mode-balance tests will pick it up
    automatically; make sure both still pass.
 
+## Design conventions
+
+The theme is a field manual, defined entirely by tokens at the top of
+`src/styles.css`. If you are adding UI:
+
+- Prose uses `--serif`. Labels, numerals, and controls use `--mono`. There is
+  no third family and no web font — keep it that way, the app works offline.
+- Separate things with a hairline in `--rule`, not a shadow. There are no
+  `box-shadow` drop shadows in the sheet; the one use of `box-shadow` is an
+  inset marker bar on selected rows.
+- Cap prose containers at `--measure` (68ch).
+- `--attention` (vermillion) means exactly one thing: a confident miss. Do not
+  reuse it for general emphasis. `--bad` is for a wrong answer.
+- The five `--band-*` colours are the shared mastery key. Any new surface that
+  shows mastery must use them rather than inventing its own scale.
+- Both themes must be checked. Dark mode is a token override block, so a
+  hardcoded colour anywhere in a rule is a bug.
+
 ## Scope
 
 No auth, database, or backend service. Progress is local and exportable; keep
