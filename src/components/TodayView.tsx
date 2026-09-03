@@ -79,7 +79,7 @@ export function TodayView({
         <div className="heroStats">
           <Stat label="day streak" value={streak} hint="Consecutive days with at least one review" />
           <Stat label="reviewed today" value={todayCount} />
-          <Stat label="of 255 seen" value={overall.studied} />
+          <Stat label={`of ${overall.total} seen`} value={overall.studied} />
           <Stat label="best streak" value={state.longestStreak} />
         </div>
       </section>

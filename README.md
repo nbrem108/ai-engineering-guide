@@ -65,6 +65,30 @@ queue on Today and their own panel on Progress.
 Drill selection is weighted by how weak you are on each concept, so practice
 concentrates where it helps without ever making a concept unreachable.
 
+## Design
+
+The interface is built as a **field manual** rather than a dashboard: warm
+paper, ink, and ruled structure instead of grey cards and drop shadows.
+
+- **Two type families.** A reading serif carries every piece of prose — the
+  definitions, examples, and answer options that make up most of the screen.
+  A monospace carries the technical layer: labels, categories, numerals, and
+  every control. Nothing else.
+- **No web fonts.** Both families are system stacks, so the app renders
+  identically offline and makes no network request of any kind.
+- **Rules, not shadows.** Hierarchy comes from hairlines, measure, and
+  whitespace. Prose is capped at 68 characters so long definitions stay
+  readable.
+- **Colour means something.** Petrol is the primary accent. Vermillion is
+  reserved for one idea — a confident miss — so it never dilutes. The five
+  mastery bands run as a natural progression from warm grey through vermillion
+  and ochre to petrol and green, and the same five colours are used everywhere
+  mastery appears: list markers, path chips, and map nodes.
+- Every concept carries a stable catalog number (`No. 042`), the way a plate
+  in a manual does.
+
+Dark mode is a token swap to warm charcoal and cream, not a second stylesheet.
+
 ## Local development
 
 ```bash
