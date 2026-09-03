@@ -1,4 +1,6 @@
+import { emptyCalibration, normaliseCalibration, tallyAnswer, type CalibrationTally } from './calibration';
 import type { ReviewRecord } from './srs';
+import type { Confidence } from './types';
 
 /**
  * Versioned local persistence.
@@ -20,6 +22,8 @@ export type StudyState = {
   lastStudiedOn: string | null;
   dailyGoal: number;
   bookmarks: string[];
+  /** How often each stated confidence level actually turned out to be right. */
+  calibration: CalibrationTally;
 };
 
 export function emptyState(): StudyState {
@@ -32,7 +36,13 @@ export function emptyState(): StudyState {
     lastStudiedOn: null,
     dailyGoal: 15,
     bookmarks: [],
+    calibration: emptyCalibration(),
   };
+}
+
+/** Fold one graded answer into the running calibration tally. */
+export function registerConfidence(state: StudyState, confidence: Confidence, correct: boolean): StudyState {
+  return { ...state, calibration: tallyAnswer(state.calibration, confidence, correct) };
 }
 
 export function isoDay(at: number = Date.now()): string {
@@ -97,7 +107,7 @@ export function loadState(): StudyState {
     if (!raw) return emptyState();
     const parsed = JSON.parse(raw) as Partial<StudyState>;
     if (parsed?.version !== 1) return emptyState();
-    return { ...emptyState(), ...parsed };
+    return { ...emptyState(), ...parsed, calibration: normaliseCalibration(parsed.calibration) };
   } catch {
     return emptyState();
   }
@@ -127,7 +137,7 @@ export function importState(raw: string): StudyState | null {
   try {
     const parsed = JSON.parse(raw) as Partial<StudyState>;
     if (parsed?.version !== 1 || typeof parsed.records !== 'object' || parsed.records === null) return null;
-    return { ...emptyState(), ...parsed };
+    return { ...emptyState(), ...parsed, calibration: normaliseCalibration(parsed.calibration) };
   } catch {
     return null;
   }
