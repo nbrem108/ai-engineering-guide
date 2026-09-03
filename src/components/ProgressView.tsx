@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { terms } from '../data/terms';
 import type { Term } from '../data/types';
 import {
@@ -9,6 +9,7 @@ import {
   type CalibrationRow,
 } from '../lib/calibration';
 import { activityGrid, misconceptions, overallProgress, progressByCategory, progressByTrack } from '../lib/progress';
+import { clearRecordings, countRecordings, recordingsAvailable } from '../lib/recordings';
 import type { ReviewRecord } from '../lib/srs';
 import type { StudyState } from '../lib/storage';
 import { confidenceLabels } from '../lib/types';
@@ -149,6 +150,7 @@ export function ProgressView({
         <p className="panelNote">
           Progress lives only in this browser. Export it to move to another machine or keep a backup.
         </p>
+        <RecordingsNote />
         <div className="dataActions">
           <button
             type="button"
@@ -272,5 +274,44 @@ function CalibrationBar({ row }: { row: CalibrationRow }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Teach-back clips are the only thing the app puts on disk that a learner
+ * cannot read in an export, so the count and a way to delete them belong next
+ * to everything else about their data rather than buried in the drill.
+ */
+function RecordingsNote() {
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    if (!recordingsAvailable()) return;
+    countRecordings().then((total) => {
+      if (live) setCount(total);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (count === null || count === 0) return null;
+
+  return (
+    <p className="panelNote">
+      {count} spoken explanation{count === 1 ? '' : 's'} are stored in this browser and never uploaded.{' '}
+      <button
+        type="button"
+        className="linkButton"
+        onClick={async () => {
+          if (!window.confirm(`Delete ${count} recorded explanation${count === 1 ? '' : 's'}?`)) return;
+          await clearRecordings();
+          setCount(0);
+        }}
+      >
+        Delete them
+      </button>
+    </p>
   );
 }
