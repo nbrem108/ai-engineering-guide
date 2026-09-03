@@ -25,6 +25,7 @@ export type Category =
   | 'Databases & Data Modeling'
   | 'Testing & Code Quality'
   | 'Version Control'
+  | 'Terminal & Shell'
   | 'LLMs & Prompting'
   | 'RAG & Context Engineering'
   | 'Agents & Tool Use'
