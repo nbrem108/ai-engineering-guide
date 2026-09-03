@@ -42,7 +42,7 @@ export function BrowseView({
       if (track !== ALL_TRACKS && term.fdeTrack !== track) return false;
       if (savedOnly && !bookmarks.includes(term.id)) return false;
       return true;
-    });
+    }).sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
   }, [query, category, difficulty, track, savedOnly, bookmarks]);
 
   const selected = filtered.find((term) => term.id === selectedId) ?? filtered[0];
