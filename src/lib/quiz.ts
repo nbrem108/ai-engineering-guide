@@ -25,7 +25,9 @@ export type QuizMode =
   | 'scenario'
   | 'odd-one-out'
   | 'sequence'
-  | 'recall';
+  | 'recall'
+  | 'false-claim'
+  | 'translate';
 
 export type ChoiceQuestion = {
   kind: 'choice';
@@ -73,6 +75,8 @@ export const quizModes: QuizMode[] = [
   'odd-one-out',
   'sequence',
   'recall',
+  'false-claim',
+  'translate',
 ];
 
 export const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
@@ -116,6 +120,16 @@ export const quizModeCopy: Record<QuizMode, { label: string; title: string; desc
     title: 'Explain it yourself',
     description: 'No options. Explain it in your own words, then grade yourself honestly.',
   },
+  'false-claim': {
+    label: 'Spot the false claim',
+    title: 'Find the statement that is not true',
+    description: 'Four confident statements about one concept. Three are true. Find the one that is not.',
+  },
+  translate: {
+    label: 'Translate',
+    title: 'Say it in customer language',
+    description: 'Given the engineering definition, pick the way a customer would actually describe it.',
+  },
 };
 
 export type BuildOptions = {
@@ -147,8 +161,15 @@ export function buildDrill(options: BuildOptions): Question[] {
   const questions: Question[] = [];
   const used = new Set<string>();
 
+  // Full rounds first, then the remainder handed out at random. Taking the
+  // remainder off the front of the list (`index % enabled.length`) meant that
+  // whenever the question count was not a multiple of the mode count, the same
+  // leading modes got the extra slots every single drill and the tail of the
+  // list was permanently under-represented.
   const slots: QuizMode[] = [];
-  for (let index = 0; index < count; index += 1) slots.push(enabled[index % enabled.length]);
+  for (let round = 0; round < Math.floor(count / enabled.length); round += 1) slots.push(...enabled);
+  const remainder = count - slots.length;
+  if (remainder > 0) slots.push(...sample(enabled, remainder, rng));
 
   // Terms ranked once by how much practice they need, then consumed in order.
   const ranked = weightedSample(terms, terms.length, (term) => urgencyOf(records[term.id], now), rng);
@@ -165,12 +186,18 @@ export function buildDrill(options: BuildOptions): Question[] {
       continue;
     }
 
-    const term = ranked.find((candidate) => !used.has(candidate.id) && canBuild(mode, candidate));
-    if (!term) continue;
-    const question = buildForMode(mode, term, terms, rng);
-    if (!question) continue;
-    questions.push(question);
-    used.add(term.id);
+    // `canBuild` gates on the term alone, but some modes also need something
+    // from the rest of the pool (a distant term to draw a false claim from).
+    // Walk candidates until one actually builds instead of losing the slot.
+    let built: Question | null = null;
+    for (const candidate of ranked) {
+      if (used.has(candidate.id) || !canBuild(mode, candidate)) continue;
+      built = buildForMode(mode, candidate, terms, rng);
+      if (built) break;
+    }
+    if (!built) continue;
+    questions.push(built);
+    used.add(built.term.id);
   }
 
   // A narrow filter or a strict mode can leave slots unfilled; top up with
@@ -224,6 +251,12 @@ export function canBuild(mode: QuizMode, term: Term): boolean {
     case 'reverse':
     case 'definition':
       return term.definition.trim().length > 0;
+    case 'false-claim':
+      return trueStatements(term).length >= 3;
+    case 'translate':
+      // The customer-language option has to stand on its own: if it names the
+      // concept it is describing, matching it to the definition is a word hunt.
+      return typeof term.scenario === 'string' && plainProse(term.scenario, term) !== null;
     case 'recall':
       return true;
     case 'odd-one-out':
@@ -251,9 +284,115 @@ function buildForMode(mode: QuizMode, term: Term, pool: Term[], rng: Rng): Quest
       return buildSequence(term, rng);
     case 'recall':
       return buildRecall(term);
+    case 'false-claim':
+      return buildFalseClaim(term, pool, rng);
+    case 'translate':
+      return buildTranslate(term, pool, rng);
     default:
       return null;
   }
+}
+
+/**
+ * Prose that can be shown next to a concept without giving the game away.
+ *
+ * `hideTitle` blanks a term's own name out of its prose, which is right for a
+ * single prompt but wrong for a list of statements: if the true ones carry
+ * `____` and the false one does not, the blank *is* the answer. So statements
+ * used in a set are the ones that never needed blanking in the first place.
+ */
+function plainProse(text: string, ...against: Term[]): string | null {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return null;
+  for (const term of against) {
+    if (hideTitle(trimmed, term) !== trimmed) return null;
+  }
+  return trimmed;
+}
+
+/** Statements that are true of a term and never name it. Order is stable. */
+export function trueStatements(term: Term): string[] {
+  const candidates = [term.definition, term.whyItMatters, term.example, term.pitfall];
+  const out: string[] = [];
+  for (const candidate of candidates) {
+    const plain = plainProse(candidate, term);
+    if (plain && !out.includes(plain)) out.push(plain);
+  }
+  return out;
+}
+
+/**
+ * Three true statements about a concept and one that is not.
+ *
+ * The false claim is genuine prose about a *different* concept, drawn from
+ * another category and never from a term this one links to. That is what makes
+ * it honestly false rather than merely reworded: it describes something else.
+ * Related terms are excluded because a neighbour's claim is too often true of
+ * both, which would make the question unanswerable rather than hard.
+ */
+function buildFalseClaim(term: Term, pool: Term[], rng: Rng): ChoiceQuestion | null {
+  const truths = sample(trueStatements(term), 3, rng);
+  if (truths.length < 3) return null;
+
+  const linked = new Set(term.related);
+  const distant = pool.filter(
+    (candidate) => candidate.id !== term.id && candidate.category !== term.category && !linked.has(candidate.id),
+  );
+
+  for (const source of shuffle(distant, rng)) {
+    const claims = shuffle([source.definition, source.whyItMatters, source.example], rng);
+    for (const claim of claims) {
+      // Blank-free against both ends: its own name would identify the source,
+      // the subject's name would make a false claim read as a true one.
+      const plain = plainProse(claim, source, term);
+      if (!plain || truths.includes(plain)) continue;
+      return {
+        kind: 'choice',
+        id: `false-claim:${term.id}:${source.id}`,
+        mode: 'false-claim',
+        term,
+        lead: 'Three of these are true of this concept. One is not.',
+        prompt: term.title,
+        options: shuffle([plain, ...truths], rng),
+        answer: plain,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Engineering register in, customer register out.
+ *
+ * The inverse of `scenario`: instead of decoding what a customer said, you have
+ * to produce the sentence they would have said. Options are other terms'
+ * authored scenarios, so every wrong answer is a real thing a customer might
+ * say about something else — which is exactly the mistake worth catching.
+ */
+function buildTranslate(term: Term, pool: Term[], rng: Rng): ChoiceQuestion | null {
+  const answer = term.scenario ? plainProse(term.scenario, term) : null;
+  const definition = plainProse(term.definition, term) ?? hideTitle(term.definition, term);
+  if (!answer) return null;
+
+  const distractors: string[] = [];
+  for (const candidate of pickDistractors(term, pool, rng, 8)) {
+    const scenario = candidate.scenario ? plainProse(candidate.scenario, candidate, term) : null;
+    if (!scenario || scenario === answer || distractors.includes(scenario)) continue;
+    distractors.push(scenario);
+    if (distractors.length === 3) break;
+  }
+  if (distractors.length < 3) return null;
+
+  return {
+    kind: 'choice',
+    id: `translate:${term.id}`,
+    mode: 'translate',
+    term,
+    lead: 'You would say this to an engineer. Which version says it to a customer?',
+    prompt: definition,
+    options: shuffle([answer, ...distractors], rng),
+    answer,
+  };
 }
 
 /** Options are term titles; the prompt is prose about the answer term. */

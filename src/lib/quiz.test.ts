@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { terms } from '../data/terms';
-import { buildDrill, hideTitle, canBuild, isCorrect, quizModes, scoreDrill, type ChoiceQuestion, type Question, type SequenceQuestion } from './quiz';
+import {
+  buildDrill,
+  hideTitle,
+  canBuild,
+  isCorrect,
+  quizModes,
+  scoreDrill,
+  trueStatements,
+  type ChoiceQuestion,
+  type Question,
+  type SequenceQuestion,
+} from './quiz';
 import { createRecord, review } from './srs';
 
 const choices = (questions: Question[]) => questions.filter((q): q is ChoiceQuestion => q.kind === 'choice');
@@ -57,9 +68,14 @@ describe('buildDrill', () => {
       authored.add(term.definition);
       authored.add(term.example);
       authored.add(term.pitfall);
+      authored.add(term.whyItMatters);
       // Prose options may carry the term's own name blanked out; nothing else.
       authored.add(hideTitle(term.definition, term));
       authored.add(hideTitle(term.pitfall, term));
+      // Statement-set modes use prose verbatim, trimmed, and never blanked.
+      for (const prose of [term.definition, term.example, term.pitfall, term.whyItMatters, term.scenario]) {
+        if (prose) authored.add(prose.trim());
+      }
       if (term.scenario) authored.add(term.scenario);
       for (const step of term.visual?.steps ?? []) authored.add(step);
     }
@@ -199,6 +215,72 @@ describe('buildDrill', () => {
   });
 });
 
+describe('spot the false claim', () => {
+  const build = (seed: string) => choices(buildDrill({ terms, count: 8, seed, modes: ['false-claim'] }));
+
+  it('builds only from terms with enough statements that never name themselves', () => {
+    for (const question of build('fc-1')) expect(trueStatements(question.term).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('makes every wrong option a true statement about the concept', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fc-${i}`)) {
+        const truths = trueStatements(question.term);
+        for (const option of question.options) {
+          if (option === question.answer) continue;
+          expect(truths, `${question.term.id}: option is not a true statement`).toContain(option);
+        }
+      }
+    }
+  });
+
+  it('draws the false claim from a distant concept, never a neighbour', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fcd-${i}`)) {
+        const truths = trueStatements(question.term);
+        expect(truths).not.toContain(question.answer);
+        const source = terms.find((t) =>
+          [t.definition, t.whyItMatters, t.example].some((prose) => prose.trim() === question.answer),
+        );
+        expect(source, 'false claim is not authored prose').toBeTruthy();
+        expect(source?.category).not.toBe(question.term.category);
+        expect(question.term.related).not.toContain(source?.id);
+      }
+    }
+  });
+
+  // If only the true statements carry a blanked-out name, the blank is the tell.
+  it('never lets a blanked-out name mark which options are the true ones', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fcb-${i}`)) {
+        for (const option of question.options) expect(option).not.toContain('____');
+      }
+    }
+  });
+});
+
+describe('translate', () => {
+  it('answers with the concept\'s own customer-language scenario', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 8, seed: `tr-${i}`, modes: ['translate'] }))) {
+        expect(question.answer).toBe(question.term.scenario?.trim());
+        // Every distractor is a real scenario, so a wrong pick is a real confusion.
+        const scenarios = new Set(terms.map((t) => t.scenario?.trim()).filter(Boolean));
+        for (const option of question.options) expect(scenarios.has(option)).toBe(true);
+      }
+    }
+  });
+
+  it('never lets the customer sentence name the concept it describes', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 8, seed: `trn-${i}`, modes: ['translate'] }))) {
+        expect(question.answer).not.toContain('____');
+        expect(hideTitle(question.answer, question.term)).toBe(question.answer);
+      }
+    }
+  });
+});
+
 describe('canBuild', () => {
   it('refuses scenario mode for a term with no scenario', () => {
     // Every catalog term now carries a scenario, so strip one to test the guard.
@@ -209,6 +291,16 @@ describe('canBuild', () => {
   it('refuses sequence mode for a term with no visual', () => {
     const without = terms.find((t) => !t.visual);
     expect(canBuild('sequence', without!)).toBe(false);
+  });
+
+  it('refuses false-claim mode when the prose keeps naming the concept', () => {
+    const selfNaming = { ...terms[0], title: 'Widget', definition: 'A Widget widgets.', whyItMatters: 'Widget matters.', example: 'A Widget.', pitfall: 'Widget abuse.' };
+    expect(canBuild('false-claim', selfNaming)).toBe(false);
+  });
+
+  it('refuses translate mode when the customer sentence names the concept', () => {
+    const naming = terms.find((t) => t.scenario) as (typeof terms)[number];
+    expect(canBuild('translate', { ...naming, scenario: `This is about ${naming.title}.` })).toBe(false);
   });
 });
 
