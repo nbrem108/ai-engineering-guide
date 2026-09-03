@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { termById, terms } from '../data/terms';
+import { rankingSets, rankingsFor } from '../data/rankings';
 import { relationKinds, relationsFor, typedEdges } from '../data/relations';
 import {
   buildDrill,
@@ -129,6 +130,7 @@ describe('buildDrill', () => {
     expect(questions.length).toBeGreaterThan(0);
     for (const question of questions) {
       expect(question.kind).toBe('sequence');
+      expect(question.mode).toBe('sequence');
       const sequence = question as SequenceQuestion;
       expect(sequence.answer.length).toBeGreaterThanOrEqual(3);
       expect([...sequence.shuffled].sort()).toEqual([...sequence.answer].sort());
@@ -332,6 +334,46 @@ describe('relationship', () => {
   });
 });
 
+describe('ranking', () => {
+  const build = (seed: string) =>
+    buildDrill({ terms, count: 6, seed, modes: ['ranking'] }).filter(
+      (question): question is SequenceQuestion => question.kind === 'sequence',
+    );
+
+  it('asks for an order that somebody authored', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of build(`rank-${i}`)) {
+        const set = rankingSets.find((candidate) => `ranking:${candidate.id}` === question.id);
+        expect(set, question.id).toBeTruthy();
+        expect(question.answer).toEqual(set?.items.map((item) => item.label));
+        expect(question.mode).toBe('ranking');
+      }
+    }
+  });
+
+  it('never hands the puzzle over already solved', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of build(`ranksh-${i}`)) {
+        expect([...question.shuffled].sort()).toEqual([...question.answer].sort());
+        expect(question.shuffled).not.toEqual(question.answer);
+      }
+    }
+  });
+
+  it('carries one note per position, for the reveal', () => {
+    for (const question of build('ranknotes')) {
+      expect(question.notes).toHaveLength(question.answer.length);
+      for (const note of question.notes ?? []) expect(note.trim()).not.toBe('');
+    }
+  });
+
+  it('grades on the full ordering', () => {
+    const [question] = build('rankgrade');
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, [...question.answer].reverse())).toBe(false);
+  });
+});
+
 describe('canBuild', () => {
   it('refuses scenario mode for a term with no scenario', () => {
     // Every catalog term now carries a scenario, so strip one to test the guard.
@@ -348,6 +390,11 @@ describe('canBuild', () => {
     const untyped = terms.find((term) => relationsFor(term.id).length === 0);
     expect(untyped, 'every term is typed; the guard needs a different fixture').toBeTruthy();
     expect(canBuild('relationship', untyped!)).toBe(false);
+  });
+
+  it('refuses ranking mode for a concept with no authored set', () => {
+    const without = terms.find((term) => rankingsFor(term.id).length === 0);
+    expect(canBuild('ranking', without!)).toBe(false);
   });
 
   it('refuses false-claim mode when the prose keeps naming the concept', () => {
