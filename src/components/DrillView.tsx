@@ -389,7 +389,8 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
       {dangerous && <strong>You were certain and wrong. This one comes back today.</strong>}
       {question.kind === 'choice' && !correct && (
         <p>
-          Answer: <strong>{question.answer}</strong>
+          {question.mode === 'false-claim' ? 'The false one was: ' : 'Answer: '}
+          <strong>{question.answer}</strong>
         </p>
       )}
       <p>
