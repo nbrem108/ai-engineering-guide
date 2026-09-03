@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { terms } from '../data/terms';
+import { termById, terms } from '../data/terms';
+import { relationKinds, relationsFor, typedEdges } from '../data/relations';
 import {
   buildDrill,
   hideTitle,
@@ -281,6 +282,56 @@ describe('translate', () => {
   });
 });
 
+describe('relationship', () => {
+  const build = (seed: string, pool = terms) =>
+    buildDrill({ terms: pool, count: 8, seed, modes: ['relationship'] }).filter(
+      (question): question is Extract<Question, { kind: 'relation' }> => question.kind === 'relation',
+    );
+
+  it('only asks about pairs somebody actually typed', () => {
+    for (let i = 0; i < 10; i += 1) {
+      for (const question of build(`rel-${i}`)) {
+        expect(typedEdges).toContainEqual(question.edge);
+        expect(question.answer).toBe(question.edge.rel);
+      }
+    }
+  });
+
+  it('offers four distinct verbs, one of them right', () => {
+    for (const question of build('rel-opts')) {
+      expect(question.options).toHaveLength(4);
+      expect(new Set(question.options).size).toBe(4);
+      expect(question.options).toContain(question.answer);
+      for (const option of question.options) expect(relationKinds).toContain(option);
+    }
+  });
+
+  it('names both ends with real titles', () => {
+    for (const question of build('rel-titles')) {
+      expect(termById.get(question.edge.from)?.title).toBe(question.fromTitle);
+      expect(termById.get(question.edge.to)?.title).toBe(question.toTitle);
+    }
+  });
+
+  // A category-filtered drill must not quiz a link to something it filtered out.
+  it('never reaches outside the pool it was given', () => {
+    const pool = terms.filter((term) => term.category === 'Version Control');
+    const ids = new Set(pool.map((term) => term.id));
+    const questions = build('rel-pool', pool);
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of questions) {
+      expect(ids.has(question.edge.from)).toBe(true);
+      expect(ids.has(question.edge.to)).toBe(true);
+    }
+  });
+
+  it('grades on the verb', () => {
+    const [question] = build('rel-grade');
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, question.options.find((option) => option !== question.answer))).toBe(false);
+  });
+});
+
 describe('canBuild', () => {
   it('refuses scenario mode for a term with no scenario', () => {
     // Every catalog term now carries a scenario, so strip one to test the guard.
@@ -291,6 +342,12 @@ describe('canBuild', () => {
   it('refuses sequence mode for a term with no visual', () => {
     const without = terms.find((t) => !t.visual);
     expect(canBuild('sequence', without!)).toBe(false);
+  });
+
+  it('refuses relationship mode for a concept with no typed edge', () => {
+    const untyped = terms.find((term) => relationsFor(term.id).length === 0);
+    expect(untyped, 'every term is typed; the guard needs a different fixture').toBeTruthy();
+    expect(canBuild('relationship', untyped!)).toBe(false);
   });
 
   it('refuses false-claim mode when the prose keeps naming the concept', () => {

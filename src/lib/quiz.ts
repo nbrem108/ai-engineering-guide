@@ -1,5 +1,6 @@
+import { relationKinds, relationsFor, type RelationKind, type TypedEdge } from '../data/relations';
 import type { Term } from '../data/types';
-import { createRng, hashSeed, sample, shuffle, weightedSample, type Rng } from './rng';
+import { createRng, hashSeed, pick, sample, shuffle, weightedSample, type Rng } from './rng';
 import type { ReviewRecord } from './srs';
 import { urgencyOf } from './srs';
 
@@ -27,7 +28,8 @@ export type QuizMode =
   | 'sequence'
   | 'recall'
   | 'false-claim'
-  | 'translate';
+  | 'translate'
+  | 'relationship';
 
 export type ChoiceQuestion = {
   kind: 'choice';
@@ -64,7 +66,29 @@ export type RecallQuestion = {
   reveal: { definition: string; example: string; pitfall: string };
 };
 
-export type Question = ChoiceQuestion | SequenceQuestion | RecallQuestion;
+/**
+ * Two concepts and the verb between them.
+ *
+ * Options are relationship kinds rather than authored prose, so this is its own
+ * question kind instead of a `ChoiceQuestion` — the UI renders each kind as a
+ * full sentence about this particular pair.
+ */
+export type RelationQuestion = {
+  kind: 'relation';
+  id: string;
+  mode: 'relationship';
+  term: Term;
+  prompt: string;
+  lead: string;
+  edge: TypedEdge;
+  /** Titles, resolved once so the renderer never has to look terms up. */
+  fromTitle: string;
+  toTitle: string;
+  options: RelationKind[];
+  answer: RelationKind;
+};
+
+export type Question = ChoiceQuestion | SequenceQuestion | RecallQuestion | RelationQuestion;
 
 export const quizModes: QuizMode[] = [
   'definition',
@@ -77,6 +101,7 @@ export const quizModes: QuizMode[] = [
   'recall',
   'false-claim',
   'translate',
+  'relationship',
 ];
 
 export const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
@@ -129,6 +154,11 @@ export const quizModeCopy: Record<QuizMode, { label: string; title: string; desc
     label: 'Translate',
     title: 'Say it in customer language',
     description: 'Given the engineering definition, pick the way a customer would actually describe it.',
+  },
+  relationship: {
+    label: 'Relationship',
+    title: 'Name the connection',
+    description: 'Two concepts and the link between them. Say what one actually does to the other.',
   },
 };
 
@@ -257,6 +287,8 @@ export function canBuild(mode: QuizMode, term: Term): boolean {
       // The customer-language option has to stand on its own: if it names the
       // concept it is describing, matching it to the definition is a word hunt.
       return typeof term.scenario === 'string' && plainProse(term.scenario, term) !== null;
+    case 'relationship':
+      return relationsFor(term.id).length > 0;
     case 'recall':
       return true;
     case 'odd-one-out':
@@ -288,9 +320,48 @@ function buildForMode(mode: QuizMode, term: Term, pool: Term[], rng: Rng): Quest
       return buildFalseClaim(term, pool, rng);
     case 'translate':
       return buildTranslate(term, pool, rng);
+    case 'relationship':
+      return buildRelationship(term, pool, rng);
     default:
       return null;
   }
+}
+
+/**
+ * Which verb connects two concepts.
+ *
+ * The pair is drawn from the authored typed edges, and both ends must be inside
+ * the current pool — a focused drill on one category should not quiz you on a
+ * link to something it has filtered out. Distractor verbs are the other
+ * relationship kinds, so every wrong answer is a coherent claim about the same
+ * pair rather than a nonsense string.
+ */
+function buildRelationship(term: Term, pool: Term[], rng: Rng): RelationQuestion | null {
+  const inPool = new Map(pool.map((candidate) => [candidate.id, candidate]));
+  const usable = relationsFor(term.id).filter((item) => inPool.has(item.from) && inPool.has(item.to));
+  if (usable.length === 0) return null;
+
+  const edge = pick(usable, rng);
+  const fromTitle = inPool.get(edge.from)?.title;
+  const toTitle = inPool.get(edge.to)?.title;
+  if (!fromTitle || !toTitle) return null;
+
+  const distractors = sample(relationKinds.filter((kind) => kind !== edge.rel), 3, rng);
+  if (distractors.length < 3) return null;
+
+  return {
+    kind: 'relation',
+    id: `relationship:${edge.from}:${edge.to}`,
+    mode: 'relationship',
+    term,
+    lead: 'These two concepts are connected. Say how.',
+    prompt: `${fromTitle} \u2192 ${toTitle}`,
+    edge,
+    fromTitle,
+    toTitle,
+    options: shuffle([edge.rel, ...distractors], rng),
+    answer: edge.rel,
+  };
 }
 
 /**
@@ -521,7 +592,7 @@ function pickDistractors(term: Term, pool: Term[], rng: Rng, count: number): Ter
 }
 
 export function isCorrect(question: Question, response: unknown): boolean {
-  if (question.kind === 'choice') return response === question.answer;
+  if (question.kind === 'choice' || question.kind === 'relation') return response === question.answer;
   if (question.kind === 'sequence') {
     return Array.isArray(response) && response.length === question.answer.length && response.every((step, index) => step === question.answer[index]);
   }

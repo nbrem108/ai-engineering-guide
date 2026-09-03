@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { typedEdges } from '../data/relations';
 import { terms } from '../data/terms';
 import { emptyCalibration } from '../lib/calibration';
 import { buildGraph } from '../lib/graph';
@@ -28,7 +29,7 @@ export function useStudy() {
     setPersistent(saveState(state));
   }, [state]);
 
-  const graph = useMemo(() => buildGraph(terms), []);
+  const graph = useMemo(() => buildGraph(terms, typedEdges), []);
 
   const recordAnswer = useCallback((termId: string, correct: boolean, confidence: Confidence) => {
     setState((current) => {

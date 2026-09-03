@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { terms as allTerms, categories, type Category } from '../data/terms';
 import type { Term } from '../data/types';
+import { relationCopy } from '../data/relations';
 import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
@@ -213,6 +214,31 @@ function QuestionCard({
         </>
       )}
 
+      {question.kind === 'relation' && (
+        <>
+          <p className="questionPrompt relationPair">{question.prompt}</p>
+          <div className="optionGrid">
+            {question.options.map((option) => {
+              const chosen = value === option;
+              const isAnswer = committed && option === question.answer;
+              const isWrongPick = committed && chosen && option !== question.answer;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  className={`option ${chosen ? 'chosen' : ''} ${isAnswer ? 'correct' : ''} ${isWrongPick ? 'wrong' : ''}`}
+                  disabled={committed}
+                  onClick={() => setDraft(option)}
+                >
+                  <span className="choiceMark" aria-hidden="true" />
+                  <span className="choiceText">{relationCopy[option].sentence(question.fromTitle, question.toTitle)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       {question.kind === 'sequence' && (
         <SequenceInput question={question} committed={committed} value={value as string[] | undefined} onChange={setDraft} />
       )}
@@ -391,6 +417,11 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
         <p>
           {question.mode === 'false-claim' ? 'The false one was: ' : 'Answer: '}
           <strong>{question.answer}</strong>
+        </p>
+      )}
+      {question.kind === 'relation' && !correct && (
+        <p>
+          Answer: <strong>{relationCopy[question.answer].sentence(question.fromTitle, question.toTitle)}</strong>
         </p>
       )}
       <p>
