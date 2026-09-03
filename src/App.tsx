@@ -7,9 +7,10 @@ import { DrillView } from './components/DrillView';
 import { MapView } from './components/MapView';
 import { PathsView } from './components/PathsView';
 import { ProgressView } from './components/ProgressView';
+import { ScanView } from './components/ScanView';
 import { TodayView } from './components/TodayView';
 
-type View = 'today' | 'browse' | 'drill' | 'map' | 'paths' | 'progress';
+type View = 'today' | 'browse' | 'drill' | 'scan' | 'map' | 'paths' | 'progress';
 
 const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
 type Theme = (typeof themes)[number];
@@ -26,7 +27,8 @@ function loadTheme(): Theme {
 const views: { id: View; label: string; hint: string }[] = [
   { id: 'today', label: 'Today', hint: 'What to review right now' },
   { id: 'browse', label: 'Browse', hint: 'The full concept catalog' },
-  { id: 'drill', label: 'Drill', hint: 'Eight ways to test yourself' },
+  { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
+  { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
   { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
   { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },
   { id: 'progress', label: 'Progress', hint: 'Mastery, streaks, weak spots' },
@@ -117,6 +119,10 @@ export default function App() {
             onAnswer={study.recordAnswer}
             onClearFocus={() => setFocus(null)}
           />
+        )}
+
+        {view === 'scan' && (
+          <ScanView records={study.records} onSelectTerm={openTerm} onStartDrill={startDrill} />
         )}
 
         {view === 'map' && (
