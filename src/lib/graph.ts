@@ -1,3 +1,4 @@
+import type { TypedEdge } from '../data/relations';
 import type { Term } from '../data/types';
 
 /**
@@ -5,24 +6,31 @@ import type { Term } from '../data/types';
  *
  * `related` is authored one-way per term; the graph treats it as undirected so
  * exploring from either end finds the same neighbours.
+ *
+ * Typed edges are merged in on top when supplied. They are authored separately
+ * and a good number of them state a link `related` never did, so leaving them
+ * out would mean the map showed a sparser catalog than the one being drilled.
  */
 export type ConceptGraph = {
   neighbours: Map<string, string[]>;
   degree: Map<string, number>;
 };
 
-export function buildGraph(terms: Term[]): ConceptGraph {
+export function buildGraph(terms: Term[], typed: readonly TypedEdge[] = []): ConceptGraph {
   const known = new Set(terms.map((term) => term.id));
   const adjacency = new Map<string, Set<string>>();
   for (const term of terms) adjacency.set(term.id, new Set());
 
+  const link = (from: string, to: string) => {
+    if (!known.has(from) || !known.has(to) || from === to) return;
+    adjacency.get(from)?.add(to);
+    adjacency.get(to)?.add(from);
+  };
+
   for (const term of terms) {
-    for (const relatedId of term.related) {
-      if (!known.has(relatedId) || relatedId === term.id) continue;
-      adjacency.get(term.id)?.add(relatedId);
-      adjacency.get(relatedId)?.add(term.id);
-    }
+    for (const relatedId of term.related) link(term.id, relatedId);
   }
+  for (const item of typed) link(item.from, item.to);
 
   const neighbours = new Map<string, string[]>();
   const degree = new Map<string, number>();

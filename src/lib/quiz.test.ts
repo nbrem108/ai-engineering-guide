@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { terms } from '../data/terms';
-import { buildDrill, hideTitle, canBuild, isCorrect, quizModes, scoreDrill, type ChoiceQuestion, type Question, type SequenceQuestion } from './quiz';
+import { termById, terms } from '../data/terms';
+import { rankingSets, rankingsFor } from '../data/rankings';
+import { relationKinds, relationsFor, typedEdges } from '../data/relations';
+import {
+  buildDrill,
+  hideTitle,
+  canBuild,
+  isCorrect,
+  quizModes,
+  scoreDrill,
+  trueStatements,
+  type ChoiceQuestion,
+  type Question,
+  type SequenceQuestion,
+} from './quiz';
 import { createRecord, review } from './srs';
 
 const choices = (questions: Question[]) => questions.filter((q): q is ChoiceQuestion => q.kind === 'choice');
@@ -57,9 +70,14 @@ describe('buildDrill', () => {
       authored.add(term.definition);
       authored.add(term.example);
       authored.add(term.pitfall);
+      authored.add(term.whyItMatters);
       // Prose options may carry the term's own name blanked out; nothing else.
       authored.add(hideTitle(term.definition, term));
       authored.add(hideTitle(term.pitfall, term));
+      // Statement-set modes use prose verbatim, trimmed, and never blanked.
+      for (const prose of [term.definition, term.example, term.pitfall, term.whyItMatters, term.scenario]) {
+        if (prose) authored.add(prose.trim());
+      }
       if (term.scenario) authored.add(term.scenario);
       for (const step of term.visual?.steps ?? []) authored.add(step);
     }
@@ -112,6 +130,7 @@ describe('buildDrill', () => {
     expect(questions.length).toBeGreaterThan(0);
     for (const question of questions) {
       expect(question.kind).toBe('sequence');
+      expect(question.mode).toBe('sequence');
       const sequence = question as SequenceQuestion;
       expect(sequence.answer.length).toBeGreaterThanOrEqual(3);
       expect([...sequence.shuffled].sort()).toEqual([...sequence.answer].sort());
@@ -199,6 +218,162 @@ describe('buildDrill', () => {
   });
 });
 
+describe('spot the false claim', () => {
+  const build = (seed: string) => choices(buildDrill({ terms, count: 8, seed, modes: ['false-claim'] }));
+
+  it('builds only from terms with enough statements that never name themselves', () => {
+    for (const question of build('fc-1')) expect(trueStatements(question.term).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('makes every wrong option a true statement about the concept', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fc-${i}`)) {
+        const truths = trueStatements(question.term);
+        for (const option of question.options) {
+          if (option === question.answer) continue;
+          expect(truths, `${question.term.id}: option is not a true statement`).toContain(option);
+        }
+      }
+    }
+  });
+
+  it('draws the false claim from a distant concept, never a neighbour', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fcd-${i}`)) {
+        const truths = trueStatements(question.term);
+        expect(truths).not.toContain(question.answer);
+        const source = terms.find((t) =>
+          [t.definition, t.whyItMatters, t.example].some((prose) => prose.trim() === question.answer),
+        );
+        expect(source, 'false claim is not authored prose').toBeTruthy();
+        expect(source?.category).not.toBe(question.term.category);
+        expect(question.term.related).not.toContain(source?.id);
+      }
+    }
+  });
+
+  // If only the true statements carry a blanked-out name, the blank is the tell.
+  it('never lets a blanked-out name mark which options are the true ones', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of build(`fcb-${i}`)) {
+        for (const option of question.options) expect(option).not.toContain('____');
+      }
+    }
+  });
+});
+
+describe('translate', () => {
+  it('answers with the concept\'s own customer-language scenario', () => {
+    for (let i = 0; i < 12; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 8, seed: `tr-${i}`, modes: ['translate'] }))) {
+        expect(question.answer).toBe(question.term.scenario?.trim());
+        // Every distractor is a real scenario, so a wrong pick is a real confusion.
+        const scenarios = new Set(terms.map((t) => t.scenario?.trim()).filter(Boolean));
+        for (const option of question.options) expect(scenarios.has(option)).toBe(true);
+      }
+    }
+  });
+
+  it('never lets the customer sentence name the concept it describes', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 8, seed: `trn-${i}`, modes: ['translate'] }))) {
+        expect(question.answer).not.toContain('____');
+        expect(hideTitle(question.answer, question.term)).toBe(question.answer);
+      }
+    }
+  });
+});
+
+describe('relationship', () => {
+  const build = (seed: string, pool = terms) =>
+    buildDrill({ terms: pool, count: 8, seed, modes: ['relationship'] }).filter(
+      (question): question is Extract<Question, { kind: 'relation' }> => question.kind === 'relation',
+    );
+
+  it('only asks about pairs somebody actually typed', () => {
+    for (let i = 0; i < 10; i += 1) {
+      for (const question of build(`rel-${i}`)) {
+        expect(typedEdges).toContainEqual(question.edge);
+        expect(question.answer).toBe(question.edge.rel);
+      }
+    }
+  });
+
+  it('offers four distinct verbs, one of them right', () => {
+    for (const question of build('rel-opts')) {
+      expect(question.options).toHaveLength(4);
+      expect(new Set(question.options).size).toBe(4);
+      expect(question.options).toContain(question.answer);
+      for (const option of question.options) expect(relationKinds).toContain(option);
+    }
+  });
+
+  it('names both ends with real titles', () => {
+    for (const question of build('rel-titles')) {
+      expect(termById.get(question.edge.from)?.title).toBe(question.fromTitle);
+      expect(termById.get(question.edge.to)?.title).toBe(question.toTitle);
+    }
+  });
+
+  // A category-filtered drill must not quiz a link to something it filtered out.
+  it('never reaches outside the pool it was given', () => {
+    const pool = terms.filter((term) => term.category === 'Version Control');
+    const ids = new Set(pool.map((term) => term.id));
+    const questions = build('rel-pool', pool);
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of questions) {
+      expect(ids.has(question.edge.from)).toBe(true);
+      expect(ids.has(question.edge.to)).toBe(true);
+    }
+  });
+
+  it('grades on the verb', () => {
+    const [question] = build('rel-grade');
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, question.options.find((option) => option !== question.answer))).toBe(false);
+  });
+});
+
+describe('ranking', () => {
+  const build = (seed: string) =>
+    buildDrill({ terms, count: 6, seed, modes: ['ranking'] }).filter(
+      (question): question is SequenceQuestion => question.kind === 'sequence',
+    );
+
+  it('asks for an order that somebody authored', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of build(`rank-${i}`)) {
+        const set = rankingSets.find((candidate) => `ranking:${candidate.id}` === question.id);
+        expect(set, question.id).toBeTruthy();
+        expect(question.answer).toEqual(set?.items.map((item) => item.label));
+        expect(question.mode).toBe('ranking');
+      }
+    }
+  });
+
+  it('never hands the puzzle over already solved', () => {
+    for (let i = 0; i < 8; i += 1) {
+      for (const question of build(`ranksh-${i}`)) {
+        expect([...question.shuffled].sort()).toEqual([...question.answer].sort());
+        expect(question.shuffled).not.toEqual(question.answer);
+      }
+    }
+  });
+
+  it('carries one note per position, for the reveal', () => {
+    for (const question of build('ranknotes')) {
+      expect(question.notes).toHaveLength(question.answer.length);
+      for (const note of question.notes ?? []) expect(note.trim()).not.toBe('');
+    }
+  });
+
+  it('grades on the full ordering', () => {
+    const [question] = build('rankgrade');
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, [...question.answer].reverse())).toBe(false);
+  });
+});
+
 describe('canBuild', () => {
   it('refuses scenario mode for a term with no scenario', () => {
     // Every catalog term now carries a scenario, so strip one to test the guard.
@@ -209,6 +384,27 @@ describe('canBuild', () => {
   it('refuses sequence mode for a term with no visual', () => {
     const without = terms.find((t) => !t.visual);
     expect(canBuild('sequence', without!)).toBe(false);
+  });
+
+  it('refuses relationship mode for a concept with no typed edge', () => {
+    const untyped = terms.find((term) => relationsFor(term.id).length === 0);
+    expect(untyped, 'every term is typed; the guard needs a different fixture').toBeTruthy();
+    expect(canBuild('relationship', untyped!)).toBe(false);
+  });
+
+  it('refuses ranking mode for a concept with no authored set', () => {
+    const without = terms.find((term) => rankingsFor(term.id).length === 0);
+    expect(canBuild('ranking', without!)).toBe(false);
+  });
+
+  it('refuses false-claim mode when the prose keeps naming the concept', () => {
+    const selfNaming = { ...terms[0], title: 'Widget', definition: 'A Widget widgets.', whyItMatters: 'Widget matters.', example: 'A Widget.', pitfall: 'Widget abuse.' };
+    expect(canBuild('false-claim', selfNaming)).toBe(false);
+  });
+
+  it('refuses translate mode when the customer sentence names the concept', () => {
+    const naming = terms.find((t) => t.scenario) as (typeof terms)[number];
+    expect(canBuild('translate', { ...naming, scenario: `This is about ${naming.title}.` })).toBe(false);
   });
 });
 

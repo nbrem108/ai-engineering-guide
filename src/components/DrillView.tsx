@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { terms as allTerms, categories, type Category } from '../data/terms';
 import type { Term } from '../data/types';
+import { relationCopy } from '../data/relations';
+import {
+  buildChallengeDrill,
+  decodeChallenge,
+  encodeChallenge,
+  newChallenge,
+  type Challenge,
+} from '../lib/challenge';
 import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
+import { useTeachBack } from '../hooks/useTeachBack';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
 import { Empty } from './primitives';
@@ -28,6 +37,8 @@ export function DrillView({
   const [length, setLength] = useState(10);
   const [seed, setSeed] = useState(() => `${Date.now()}`);
   const [responses, setResponses] = useState<Record<string, Response>>({});
+  // When set, the drill comes from a shared code instead of the sidebar.
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   const pool = useMemo(() => {
     const base = focusTerms ?? allTerms;
@@ -35,18 +46,24 @@ export function DrillView({
   }, [focusTerms, category]);
 
   const questions = useMemo(
-    () => buildDrill({ terms: pool, count: length, modes, seed, records }),
+    () =>
+      challenge
+        ? buildChallengeDrill(challenge, allTerms)
+        : buildDrill({ terms: pool, count: length, modes, seed, records }),
     // `records` is deliberately excluded: re-weighting mid-drill would rebuild
     // the questions under the learner as they answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pool, length, modes, seed],
+    [pool, length, modes, seed, challenge],
   );
 
   useEffect(() => {
     setResponses({});
   }, [questions]);
 
-  const newDrill = useCallback(() => setSeed(`${Date.now()}-${Math.random()}`), []);
+  const newDrill = useCallback(() => {
+    setChallenge(null);
+    setSeed(`${Date.now()}-${Math.random()}`);
+  }, []);
 
   const toggleMode = (mode: QuizMode) => {
     setModes((current) => {
@@ -82,7 +99,20 @@ export function DrillView({
           </small>
         </div>
 
-        {focusTerms && (
+        {challenge && (
+          <div className="focusBanner">
+            <strong>Challenge drill</strong>
+            <p>
+              Built from a shared code, so these are the same {challenge.length} questions in everyone's browser. Your
+              own review history is not used to pick them.
+            </p>
+            <button type="button" className="linkButton" onClick={newDrill}>
+              Back to your own drill
+            </button>
+          </div>
+        )}
+
+        {focusTerms && !challenge && (
           <div className="focusBanner">
             <strong>Focused drill</strong>
             <p>{focusLabel}</p>
@@ -123,6 +153,14 @@ export function DrillView({
         <button type="button" className="primary" onClick={newDrill}>
           New drill
         </button>
+
+        <ChallengePanel
+          challenge={challenge}
+          modes={modes}
+          category={category === ALL_CATEGORIES ? null : category}
+          length={length}
+          onChallenge={setChallenge}
+        />
       </aside>
 
       <div className="questionStack">
@@ -213,6 +251,31 @@ function QuestionCard({
         </>
       )}
 
+      {question.kind === 'relation' && (
+        <>
+          <p className="questionPrompt relationPair">{question.prompt}</p>
+          <div className="optionGrid">
+            {question.options.map((option) => {
+              const chosen = value === option;
+              const isAnswer = committed && option === question.answer;
+              const isWrongPick = committed && chosen && option !== question.answer;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  className={`option ${chosen ? 'chosen' : ''} ${isAnswer ? 'correct' : ''} ${isWrongPick ? 'wrong' : ''}`}
+                  disabled={committed}
+                  onClick={() => setDraft(option)}
+                >
+                  <span className="choiceMark" aria-hidden="true" />
+                  <span className="choiceText">{relationCopy[option].sentence(question.fromTitle, question.toTitle)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
       {question.kind === 'sequence' && (
         <SequenceInput question={question} committed={committed} value={value as string[] | undefined} onChange={setDraft} />
       )}
@@ -290,6 +353,7 @@ function SequenceInput({
               <span className="slotNumber">{slot + 1}</span>
               <span className="slotText">{step ?? <em>empty</em>}</span>
               {committed && wrongHere && <span className="slotActual">should be: {question.answer[slot]}</span>}
+              {committed && question.notes?.[slot] && <span className="slotNote">{question.notes[slot]}</span>}
             </li>
           );
         })}
@@ -338,6 +402,8 @@ function RecallInput({
     <div className="recallBlock">
       <p className="recallTerm">{question.prompt}</p>
       <p className="recallHint">Say or write your own definition, an example, and how it goes wrong. Then reveal.</p>
+
+      <TeachBack termId={question.term.id} revealed={revealed || committed} />
 
       {!revealed && !committed ? (
         <button type="button" className="secondary" onClick={() => setRevealed(true)} disabled={!canReveal} title={canReveal ? undefined : 'Say how sure you are first'}>
@@ -389,7 +455,13 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
       {dangerous && <strong>You were certain and wrong. This one comes back today.</strong>}
       {question.kind === 'choice' && !correct && (
         <p>
-          Answer: <strong>{question.answer}</strong>
+          {question.mode === 'false-claim' ? 'The false one was: ' : 'Answer: '}
+          <strong>{question.answer}</strong>
+        </p>
+      )}
+      {question.kind === 'relation' && !correct && (
+        <p>
+          Answer: <strong>{relationCopy[question.answer].sentence(question.fromTitle, question.toTitle)}</strong>
         </p>
       )}
       <p>
@@ -398,4 +470,166 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
       {!correct && <p className="feedbackPitfall">Watch for: {question.term.pitfall}</p>}
     </div>
   );
+}
+
+/**
+ * Share a drill as a code.
+ *
+ * The builder is already seeded and deterministic, so a seed *is* a drill —
+ * which means two people can answer identical questions with no account, no
+ * server and nothing to sync. Minting a challenge deliberately starts a new
+ * seed rather than encoding the drill already on screen: the one on screen was
+ * weighted by this learner's review history and would not survive the trip.
+ */
+function ChallengePanel({
+  challenge,
+  modes,
+  category,
+  length,
+  onChallenge,
+}: {
+  challenge: Challenge | null;
+  modes: QuizMode[];
+  category: string | null;
+  length: number;
+  onChallenge: (challenge: Challenge | null) => void;
+}) {
+  const [minted, setMinted] = useState<string | null>(null);
+  const [entry, setEntry] = useState('');
+  const [rejected, setRejected] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const code = challenge ? encodeChallenge(challenge) : minted;
+
+  const mint = () => {
+    const next = newChallenge(modes, category, length);
+    setMinted(encodeChallenge(next));
+    setCopied(false);
+    onChallenge(next);
+  };
+
+  const open = () => {
+    const decoded = decodeChallenge(entry, categories);
+    setRejected(!decoded);
+    if (decoded) {
+      setMinted(null);
+      setEntry('');
+      onChallenge(decoded);
+    }
+  };
+
+  return (
+    <section className="challengePanel">
+      <h3>Challenge someone</h3>
+      <p>Same questions, same order, in any browser. Nothing is uploaded — the code is the drill.</p>
+
+      {code ? (
+        <div className="challengeCode">
+          <input readOnly value={code} aria-label="Challenge code" onFocus={(event) => event.target.select()} />
+          <button
+            type="button"
+            className="secondary"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                setCopied(true);
+              } catch {
+                // Clipboard access can be refused; the field is selectable.
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="secondary" onClick={mint}>
+          Create a challenge
+        </button>
+      )}
+
+      <label className="sidebarField">
+        Or open one
+        <input
+          type="text"
+          value={entry}
+          placeholder="FG1-…"
+          spellCheck={false}
+          onChange={(event) => {
+            setEntry(event.target.value);
+            setRejected(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') open();
+          }}
+        />
+      </label>
+      {entry.trim().length > 0 && (
+        <button type="button" className="secondary" onClick={open}>
+          Open challenge
+        </button>
+      )}
+      {rejected && <p className="challengeError">That is not a challenge code.</p>}
+    </section>
+  );
+}
+
+/**
+ * Record the explanation, then meet the one you gave last time.
+ *
+ * Self-grading free recall is the weakest signal in the app, because nobody is
+ * a fair judge of an explanation they have already forgotten giving. Hearing
+ * what you actually said three weeks ago, next to what the definition actually
+ * says, is a harsher and more useful referee than a pair of buttons — and it
+ * needs no transcription, no scoring and no upload to work.
+ *
+ * The previous clip stays hidden until the answer is revealed, so it cannot be
+ * used as a hint for the attempt in progress.
+ */
+function TeachBack({ termId, revealed }: { termId: string; revealed: boolean }) {
+  const teach = useTeachBack(termId);
+  if (!teach.supported) return null;
+
+  return (
+    <div className="teachBack">
+      <div className="teachControls">
+        {teach.recording ? (
+          <button type="button" className="secondary recording" onClick={teach.stop}>
+            <span className="recordDot" aria-hidden="true" /> Stop recording
+          </button>
+        ) : (
+          <button type="button" className="secondary" onClick={teach.start}>
+            {teach.current ? 'Record again' : 'Record your explanation'}
+          </button>
+        )}
+        {teach.current && !teach.recording && (
+          <small>
+            {teach.current.seconds}s, kept in this browser only
+          </small>
+        )}
+      </div>
+
+      {teach.error && <p className="teachError">{teach.error}</p>}
+
+      {teach.current && !teach.recording && (
+        <audio className="teachAudio" controls src={teach.current.url} aria-label="Your explanation just now" />
+      )}
+
+      {revealed && teach.previous && teach.previousUrl && (
+        <div className="teachPrevious">
+          <strong>You explained this {relativeDays(teach.previous.at)}</strong>
+          <audio className="teachAudio" controls src={teach.previousUrl} aria-label="Your previous explanation" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function relativeDays(at: number, now = Date.now()): string {
+  const days = Math.floor((now - at) / 86_400_000);
+  if (days <= 0) return 'earlier today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
+  return `${Math.round(days / 30)} months ago`;
 }

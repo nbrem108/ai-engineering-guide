@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { typedEdges } from '../data/relations';
 import { terms } from '../data/terms';
+import { emptyCalibration } from '../lib/calibration';
 import { buildGraph } from '../lib/graph';
 import { createRecord, gradeFor, review, type ReviewRecord } from '../lib/srs';
 import type { Confidence } from '../lib/types';
@@ -8,6 +10,7 @@ import {
   exportState,
   importState,
   loadState,
+  registerConfidence,
   registerStudyDay,
   reviewsToday,
   saveState,
@@ -26,13 +29,14 @@ export function useStudy() {
     setPersistent(saveState(state));
   }, [state]);
 
-  const graph = useMemo(() => buildGraph(terms), []);
+  const graph = useMemo(() => buildGraph(terms, typedEdges), []);
 
   const recordAnswer = useCallback((termId: string, correct: boolean, confidence: Confidence) => {
     setState((current) => {
       const existing = current.records[termId] ?? createRecord(termId);
       const updated = review(existing, gradeFor(correct, confidence));
-      return registerStudyDay({ ...current, records: { ...current.records, [termId]: updated } });
+      const withAnswer = registerConfidence({ ...current, records: { ...current.records, [termId]: updated } }, confidence, correct);
+      return registerStudyDay(withAnswer);
     });
   }, []);
 
@@ -50,7 +54,15 @@ export function useStudy() {
   }, []);
 
   const resetProgress = useCallback(() => {
-    setState(() => ({ ...loadState(), records: {}, history: {}, streak: 0, longestStreak: 0, lastStudiedOn: null }));
+    setState(() => ({
+      ...loadState(),
+      records: {},
+      history: {},
+      streak: 0,
+      longestStreak: 0,
+      lastStudiedOn: null,
+      calibration: emptyCalibration(),
+    }));
   }, []);
 
   const importProgress = useCallback((raw: string) => {
