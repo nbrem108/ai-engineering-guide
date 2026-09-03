@@ -138,6 +138,7 @@ export default function App() {
 
         {view === 'paths' && (
           <PathsView
+            graph={study.graph}
             records={study.records}
             onSelectTerm={openTerm}
             onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
