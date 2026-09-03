@@ -6,6 +6,7 @@ import { microservicesTerms } from './catalog/microservices';
 import { aiTerms } from './catalog/ai';
 import { practiceTerms } from './catalog/practice';
 import { versionControlTerms } from './catalog/versioncontrol';
+import { terminalTerms } from './catalog/terminal';
 import type { Category, Difficulty, FdeTrack, Term } from './types';
 
 export type { Category, Difficulty, FdeTrack, Term, VisualExplanation, LearningPath, PathStage } from './types';
@@ -19,6 +20,7 @@ export const terms: Term[] = [
   ...aiTerms,
   ...practiceTerms,
   ...versionControlTerms,
+  ...terminalTerms,
 ];
 
 export const termById = new Map(terms.map((term) => [term.id, term]));
