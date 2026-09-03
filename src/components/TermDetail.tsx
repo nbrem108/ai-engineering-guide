@@ -1,4 +1,4 @@
-import { getTerm, type Term } from '../data/terms';
+import { catalogNumber, getTerm, type Term } from '../data/terms';
 import { neighboursOf, type ConceptGraph } from '../lib/graph';
 import { bandOf, masteryOf, type ReviewRecord } from '../lib/srs';
 import { BandPill, Meter } from './primitives';
@@ -45,6 +45,7 @@ export function TermDetail({
         </button>
       </div>
 
+      <span className="catalogNumber">No. {String(catalogNumber.get(term.id) ?? 0).padStart(3, '0')}</span>
       <h2>{term.title}</h2>
       <p className="definition">{term.definition}</p>
 

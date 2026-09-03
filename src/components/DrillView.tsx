@@ -73,7 +73,13 @@ export function DrillView({
           <strong>
             {answered.length}/{questions.length}
           </strong>
-          <small>{answered.length > 0 ? `${correctCount} correct so far` : 'Answer to see your score'}</small>
+          <small>
+            {answered.length === 0
+              ? 'Answer to see your score'
+              : finished
+                ? `${correctCount} correct`
+                : `${correctCount} correct so far`}
+          </small>
         </div>
 
         {focusTerms && (
