@@ -191,6 +191,25 @@ export function buildDrill(options: BuildOptions): Question[] {
   return shuffle(questions, rng).slice(0, count);
 }
 
+/**
+ * Blank out the words of a term's own title inside its prose. "Box Model" must
+ * not be guessable because its definition is the only option containing "box".
+ * Words shorter than four letters are left alone; acronyms in parentheses are
+ * hidden too.
+ */
+export function hideTitle(text: string, term: Term): string {
+  const words = term.title
+    .split(/[^A-Za-z0-9]+/)
+    .filter((word) => word.length >= 4 || /^[A-Z0-9]{2,}$/.test(word));
+  if (words.length === 0) return text;
+  const pattern = new RegExp(`\\b(${words.map(escapeRegExp).join('|')})(es|s|'s)?\\b`, 'gi');
+  return text.replace(pattern, '____');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /** Whether a term carries the content a given mode requires. Honest gate, no fallbacks. */
 export function canBuild(mode: QuizMode, term: Term): boolean {
   switch (mode) {
@@ -247,7 +266,7 @@ function titleChoice(term: Term, pool: Term[], rng: Rng, mode: QuizMode, lead: s
     mode,
     term,
     lead,
-    prompt,
+    prompt: hideTitle(prompt, term),
     options: shuffle([term.title, ...distractors], rng),
     answer: term.title,
   };
@@ -262,9 +281,9 @@ function proseChoice(
   lead: string,
   textOf: (term: Term) => string,
 ): ChoiceQuestion | null {
-  const answer = textOf(term);
+  const answer = hideTitle(textOf(term), term);
   const distractors = pickDistractors(term, pool, rng, 6)
-    .map(textOf)
+    .map((candidate) => hideTitle(textOf(candidate), candidate))
     .filter((text) => text.trim().length > 0 && text !== answer);
   const unique = [...new Set(distractors)].slice(0, 3);
   if (unique.length < 3) return null;

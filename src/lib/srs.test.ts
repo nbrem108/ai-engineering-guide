@@ -102,17 +102,26 @@ describe('mastery', () => {
     const first = review(record, 5, NOW);
     record = first;
     for (let i = 0; i < 6; i += 1) record = review(record, 5, NOW);
-    expect(masteryOf(record)).toBeGreaterThan(masteryOf(first));
-    expect(bandOf(record)).toBe('mastered');
+    expect(masteryOf(record, NOW)).toBeGreaterThan(masteryOf(first, NOW));
+    expect(bandOf(record, NOW)).toBe('mastered');
   });
 
   it('halves mastery for a confident misconception', () => {
     let record = createRecord('api', NOW);
     for (let i = 0; i < 6; i += 1) record = review(record, 5, NOW);
-    const strong = masteryOf(record);
+    const strong = masteryOf(record, NOW);
     const broken = review(record, 0, NOW);
-    expect(masteryOf(broken)).toBeLessThan(strong);
-    expect(bandOf(broken)).toBe('shaky');
+    expect(masteryOf(broken, NOW)).toBeLessThan(strong);
+    expect(bandOf(broken, NOW)).toBe('shaky');
+  });
+
+  it('fades once a term is long overdue instead of staying mastered forever', () => {
+    let record = createRecord('api', NOW);
+    for (let i = 0; i < 6; i += 1) record = review(record, 5, NOW);
+    const fresh = masteryOf(record, NOW);
+    const late = masteryOf(record, record.dueAt + record.intervalDays * 3 * DAY_MS);
+    expect(late).toBeLessThan(fresh);
+    expect(masteryOf(record, record.dueAt)).toBe(fresh);
   });
 });
 

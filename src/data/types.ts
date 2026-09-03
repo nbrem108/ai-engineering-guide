@@ -25,7 +25,6 @@ export type Category =
   | 'Databases & Data Modeling'
   | 'Testing & Code Quality'
   | 'LLMs & Prompting'
-  | 'AI Systems'
   | 'RAG & Context Engineering'
   | 'Agents & Tool Use'
   | 'Evaluation & Reliability'

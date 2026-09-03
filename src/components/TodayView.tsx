@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { terms } from '../data/terms';
 import type { Term } from '../data/types';
 import { dueTerms, misconceptions, overallProgress, unseenTerms } from '../lib/progress';
+import { createRng, hashSeed, shuffle } from '../lib/rng';
+import { isoDay } from '../lib/storage';
 import type { ReviewRecord } from '../lib/srs';
 import type { StudyState } from '../lib/storage';
 import { Meter, Stat } from './primitives';
@@ -29,7 +31,8 @@ export function TodayView({
   onSetGoal: (goal: number) => void;
 }) {
   const due = useMemo(() => dueTerms(terms, records), [records]);
-  const unseen = useMemo(() => unseenTerms(terms, records), [records]);
+  // Reshuffled once a day so the list is not the same eight API terms forever.
+  const unseen = useMemo(() => shuffle(unseenTerms(terms, records), createRng(hashSeed(isoDay()))), [records]);
   const shaky = useMemo(() => misconceptions(terms, records), [records]);
   const overall = useMemo(() => overallProgress(terms, records), [records]);
 
@@ -46,13 +49,12 @@ export function TodayView({
 
       <section className="heroPanel">
         <div className="heroCopy">
-          <p className="eyebrow">Today</p>
           <h2>
             {due.length > 0
               ? `${due.length} concept${due.length === 1 ? '' : 's'} due for review`
               : started
                 ? 'Nothing is due. Good time to learn something new.'
-                : 'Start anywhere — nothing is scheduled yet.'}
+                : 'Nothing scheduled yet. Start anywhere.'}
           </h2>
           <p className="heroLede">
             {shaky.length > 0
@@ -103,7 +105,7 @@ export function TodayView({
         <Meter value={goalPercent} label="Daily goal" />
         <p>
           {todayCount >= state.dailyGoal
-            ? `Goal met — ${todayCount} reviews today.`
+            ? `Goal met: ${todayCount} reviews today.`
             : `${state.dailyGoal - todayCount} more to hit today's goal.`}
         </p>
       </section>
@@ -120,7 +122,7 @@ export function TodayView({
           empty="No misconceptions on record. These appear when you answer wrong while certain."
           items={shaky.slice(0, 8)}
           onSelectTerm={onSelectTerm}
-          tone="warn"
+          tone={shaky.length > 0 ? 'warn' : undefined}
         />
         <QueueCard
           title="Never studied"

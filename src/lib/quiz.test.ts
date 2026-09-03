@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { terms } from '../data/terms';
-import { buildDrill, canBuild, isCorrect, quizModes, scoreDrill, type ChoiceQuestion, type Question, type SequenceQuestion } from './quiz';
+import { buildDrill, hideTitle, canBuild, isCorrect, quizModes, scoreDrill, type ChoiceQuestion, type Question, type SequenceQuestion } from './quiz';
 import { createRecord, review } from './srs';
 
 const choices = (questions: Question[]) => questions.filter((q): q is ChoiceQuestion => q.kind === 'choice');
@@ -57,6 +57,9 @@ describe('buildDrill', () => {
       authored.add(term.definition);
       authored.add(term.example);
       authored.add(term.pitfall);
+      // Prose options may carry the term's own name blanked out; nothing else.
+      authored.add(hideTitle(term.definition, term));
+      authored.add(hideTitle(term.pitfall, term));
       if (term.scenario) authored.add(term.scenario);
       for (const step of term.visual?.steps ?? []) authored.add(step);
     }
@@ -78,13 +81,28 @@ describe('buildDrill', () => {
     }
   });
 
+  it('never shows the answer term\'s own name inside a prompt or prose option', () => {
+    const wordsOf = (title: string) =>
+      title.split(/[^A-Za-z0-9]+/).filter((word) => word.length >= 4 || /^[A-Z0-9]{2,}$/.test(word));
+    for (let i = 0; i < 20; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 12, seed: `leak-${i}`, modes: ['definition', 'reverse', 'example', 'pitfall'] }))) {
+        const words = wordsOf(question.term.title);
+        // Prompt modes: the prose about the term. Prose modes: the term's own option. Distractors may say anything.
+        const haystack = question.mode === 'definition' || question.mode === 'example' ? question.prompt : question.answer;
+        for (const word of words) {
+          expect(haystack.toLowerCase(), `${question.mode}:${question.term.id} leaks "${word}"`).not.toMatch(new RegExp(`\\b${word.toLowerCase()}(es|s)?\\b`));
+        }
+      }
+    }
+  });
+
   it('only builds scenario questions from terms that actually have one', () => {
     for (let i = 0; i < 20; i += 1) {
       const questions = buildDrill({ terms, count: 8, seed: `sc-${i}`, modes: ['scenario'] });
       expect(questions.length).toBeGreaterThan(0);
       for (const question of questions) {
         expect(question.term.scenario).toBeTruthy();
-        expect(question.prompt).toBe(question.term.scenario);
+        expect(question.prompt).toBe(hideTitle(question.term.scenario as string, question.term));
       }
     }
   });
@@ -183,9 +201,9 @@ describe('buildDrill', () => {
 
 describe('canBuild', () => {
   it('refuses scenario mode for a term with no scenario', () => {
-    const without = terms.find((t) => !t.scenario);
-    expect(without).toBeDefined();
-    expect(canBuild('scenario', without!)).toBe(false);
+    // Every catalog term now carries a scenario, so strip one to test the guard.
+    const { scenario: _dropped, ...without } = terms[0];
+    expect(canBuild('scenario', without)).toBe(false);
   });
 
   it('refuses sequence mode for a term with no visual', () => {

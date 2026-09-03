@@ -19,11 +19,15 @@ loudly if it happens again.
    fall back to a different term set while keeping a prompt template — that is
    how `Field scenario: undefined` used to reach the screen. `canBuild` is the
    gate; add to it when adding a mode.
-3. **Every `related` id must resolve to a real term.** The concept map and the
-   Browse card both navigate on it. Dangling references are a test failure, not
-   a cosmetic issue.
+3. **Every `related` id must resolve to a real term, and every term needs at
+   least three links.** The concept map and the Browse card both navigate on
+   it. Dangling references and thin nodes are test failures, not cosmetic
+   issues: a two-link concept is a dead end on the map.
 4. **Progress must survive a refresh, and must degrade rather than throw when
    storage is unavailable** (private mode, blocked cookies).
+6. **A question never contains its own answer.** Prose shown for a term has
+   that term's name blanked out (`hideTitle` in `quiz.ts`); a test scans every
+   mode for leaks. Do not bypass it when adding a mode.
 5. **Confidence is part of the grade.** Wrong-while-certain is scheduled and
    surfaced differently from wrong-while-unsure. Do not collapse them.
 
@@ -35,7 +39,7 @@ loudly if it happens again.
 | `src/data/catalog/*.ts` | The concepts, split by domain |
 | `src/data/terms.ts` | Combines catalogs, derives indexes |
 | `src/data/paths.ts` | Curated learning routes |
-| `src/lib/*` | Pure engine: rng, quiz, srs, storage, graph, progress |
+| `src/lib/*` | Pure engine: rng, quiz, srs, storage, graph, atlas, progress |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
 | `src/components/*` | One file per view |
 
@@ -49,6 +53,15 @@ enforced by `src/data/terms.test.ts`. Optional `scenario` and `visual` unlock
 the Field call and Sequence drill types respectively — only add them when you
 have written real content, never a placeholder.
 
+## The map
+
+`src/lib/atlas.ts` is the only place `d3-force` is used, and only for layout:
+rendering stays in plain SVG so it follows the design tokens. The simulation
+is synchronous, seeded through `rng.ts`, and runs a fixed tick count, so the
+layout is deterministic and `atlas.test.ts` can assert on it. Do not add
+d3-selection, d3-zoom, or a graph framework; pan and zoom are a viewBox
+transform in `AtlasMap.tsx`.
+
 ## Adding a drill type
 
 1. Extend `QuizMode` and `quizModeCopy` in `src/lib/quiz.ts`.
@@ -60,21 +73,24 @@ have written real content, never a placeholder.
 
 ## Design conventions
 
-The theme is a field manual, defined entirely by tokens at the top of
+The look is a plain tool, defined entirely by tokens at the top of
 `src/styles.css`. If you are adding UI:
 
-- Prose uses `--serif`. Labels, numerals, and controls use `--mono`. There is
-  no third family and no web font — keep it that way, the app works offline.
-- Separate things with a hairline in `--rule`, not a shadow. There are no
-  `box-shadow` drop shadows in the sheet; the one use of `box-shadow` is an
-  inset marker bar on selected rows.
-- Cap prose containers at `--measure` (68ch).
-- `--attention` (vermillion) means exactly one thing: a confident miss. Do not
-  reuse it for general emphasis. `--bad` is for a wrong answer.
+- One `--font` token per theme, always a system stack. No web fonts and no
+  `@font-face`; the app works offline. No decorative eyebrows or tracked
+  uppercase outside a theme's own `--label-transform`.
+- Separate sections with a `--border` rule, not a boxed card. Buttons, inputs
+  and chips are the only things with borders on all four sides.
+- Cap prose containers at `--measure` (70ch).
+- `--attention` (red) means exactly one thing: a confident miss. `--bad` is a
+  wrong answer. Do not reuse either for emphasis.
 - The five `--band-*` colours are the shared mastery key. Any new surface that
   shows mastery must use them rather than inventing its own scale.
-- Both themes must be checked. Dark mode is a token override block, so a
-  hardcoded colour anywhere in a rule is a bug.
+- Themes are token blocks under `:root[data-theme=...]` in `src/styles.css`,
+  selected in `App.tsx` and remembered in localStorage. Adding a theme is
+  adding a block; component rules never change. Name only fonts that ship
+  with an OS; nothing is downloaded. Check every theme when touching a
+  component rule, because a hardcoded colour is a bug in all of them.
 
 ## Scope
 

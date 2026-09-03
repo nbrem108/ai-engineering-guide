@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { terms } from '../data/terms';
-import { buildGraph, exploreFrom, hubs, neighboursOf, orphans, shortestPath } from './graph';
+import { buildGraph, edgesAmong, exploreFrom, hubs, neighboursOf, orphans, shortestPath } from './graph';
 import type { Term } from '../data/types';
 
 const stub = (id: string, related: string[], category: Term['category'] = 'Coding Fundamentals'): Term => ({
@@ -23,6 +23,22 @@ describe('graph construction', () => {
   it('does not double count a mutual reference', () => {
     const graph = buildGraph([stub('a', ['b']), stub('b', ['a'])]);
     expect(graph.degree.get('a')).toBe(1);
+  });
+});
+
+describe('catalog density', () => {
+  it('gives every concept at least three connections, so the map has somewhere to go', () => {
+    const graph = buildGraph(terms);
+    const thin = terms.filter((term) => (graph.degree.get(term.id) ?? 0) < 3).map((term) => term.id);
+    expect(thin).toEqual([]);
+  });
+});
+
+describe('edgesAmong', () => {
+  it('returns each pair once and ignores edges leaving the set', () => {
+    const graph = buildGraph([stub('a', ['b', 'c']), stub('b', ['c']), stub('c', ['d']), stub('d', [])]);
+    expect(edgesAmong(graph, ['a', 'b', 'c'])).toEqual([['a', 'b'], ['a', 'c'], ['b', 'c']]);
+    expect(edgesAmong(graph, ['c', 'a'])).toEqual([['a', 'c']]);
   });
 });
 
