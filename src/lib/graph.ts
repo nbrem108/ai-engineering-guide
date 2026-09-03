@@ -87,6 +87,18 @@ export function exploreFrom(graph: ConceptGraph, id: string, depth = 2): Map<str
   return distances;
 }
 
+/** Every edge with both ends inside `ids`, each unordered pair once. */
+export function edgesAmong(graph: ConceptGraph, ids: Iterable<string>): [string, string][] {
+  const set = new Set(ids);
+  const edges: [string, string][] = [];
+  for (const id of set) {
+    for (const other of neighboursOf(graph, id)) {
+      if (set.has(other) && id < other) edges.push([id, other]);
+    }
+  }
+  return edges;
+}
+
 /** Concepts with the most connections: good entry points into a domain. */
 export function hubs(graph: ConceptGraph, count = 10): { id: string; degree: number }[] {
   return [...graph.degree.entries()]

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { terms } from './data/terms';
 import type { Term } from './data/types';
 import { useStudy } from './hooks/useStudy';
@@ -10,6 +10,18 @@ import { ProgressView } from './components/ProgressView';
 import { TodayView } from './components/TodayView';
 
 type View = 'today' | 'browse' | 'drill' | 'map' | 'paths' | 'progress';
+
+const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
+type Theme = (typeof themes)[number];
+const THEME_KEY = 'fg.theme';
+function loadTheme(): Theme {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return themes.includes(t as Theme) ? (t as Theme) : 'brutalist';
+  } catch {
+    return 'brutalist';
+  }
+}
 
 const views: { id: View; label: string; hint: string }[] = [
   { id: 'today', label: 'Today', hint: 'What to review right now' },
@@ -25,6 +37,12 @@ export default function App() {
   const [view, setView] = useState<View>('today');
   const [selectedId, setSelectedId] = useState(terms[0]?.id ?? '');
   const [focus, setFocus] = useState<{ terms: Term[]; label: string } | null>(null);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
+  }, [theme]);
 
   const openTerm = (id: string) => {
     setSelectedId(id);
@@ -40,12 +58,14 @@ export default function App() {
     <div className="shell">
       <header className="topBar">
         <div className="brand">
-          <p className="eyebrow">Field guide</p>
-          <h1>Engineering, for people arriving from product</h1>
+          <h1>Field Guide</h1>
         </div>
         <div className="topMeta">
-          <span title="Consecutive days with at least one review">{study.streak}d streak</span>
+          <span title="Consecutive days with at least one review">{study.streak} day streak</span>
           <span>{study.todayCount} reviewed today</span>
+          <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+            {themes.map((t) => <option key={t} value={t}>{t}</option>)}
+          </select>
         </div>
       </header>
 
@@ -100,7 +120,14 @@ export default function App() {
         )}
 
         {view === 'map' && (
-          <MapView graph={study.graph} records={study.records} centreId={selectedId} onSelect={setSelectedId} />
+          <MapView
+            graph={study.graph}
+            records={study.records}
+            centreId={selectedId}
+            onSelect={setSelectedId}
+            onOpenTerm={openTerm}
+            onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
+          />
         )}
 
         {view === 'paths' && (

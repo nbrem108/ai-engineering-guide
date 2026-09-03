@@ -21,9 +21,6 @@ export const terms: Term[] = [
 
 export const termById = new Map(terms.map((term) => [term.id, term]));
 
-/** Stable catalog position, rendered on the study card the way a plate is numbered. */
-export const catalogNumber = new Map(terms.map((term, index) => [term.id, index + 1]));
-
 export const categories = Array.from(new Set(terms.map((term) => term.category))).sort() as Category[];
 
 export const difficulties: Difficulty[] = ['foundation', 'intermediate', 'advanced', 'field-ready'];

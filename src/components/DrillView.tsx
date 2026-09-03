@@ -172,6 +172,8 @@ function QuestionCard({
 }) {
   const [draft, setDraft] = useState<unknown>(undefined);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
+  // Free recall: confidence is locked once the answer is on screen.
+  const [revealed, setRevealed] = useState(false);
   const committed = response?.committed ?? false;
   const value = committed ? response?.value : draft;
   const correct = committed ? isCorrect(question, response?.value) : false;
@@ -216,13 +218,20 @@ function QuestionCard({
       )}
 
       {question.kind === 'recall' && (
-        <RecallInput question={question} committed={committed} value={value as boolean | undefined} onChange={setDraft} />
+        <RecallInput
+          question={question}
+          committed={committed}
+          value={value as boolean | undefined}
+          onChange={setDraft}
+          canReveal={confidence !== null}
+          onReveal={() => setRevealed(true)}
+        />
       )}
 
       {!committed && (
         <div className="commitRow">
-          <fieldset className="confidenceGrid">
-            <legend>How sure are you?</legend>
+          <fieldset className="confidenceGrid" disabled={revealed}>
+            <legend>{question.kind === 'recall' ? 'How sure are you that you can explain it? Pick before revealing.' : 'How sure are you?'}</legend>
             {confidenceOrder.map((level) => (
               <button
                 key={level}
@@ -309,13 +318,21 @@ function RecallInput({
   committed,
   value,
   onChange,
+  canReveal,
+  onReveal,
 }: {
   question: Extract<Question, { kind: 'recall' }>;
   committed: boolean;
   value?: boolean;
   onChange: (next: boolean) => void;
+  canReveal: boolean;
+  onReveal: () => void;
 }) {
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealedLocal] = useState(false);
+  const setRevealed = (next: boolean) => {
+    setRevealedLocal(next);
+    if (next) onReveal();
+  };
 
   return (
     <div className="recallBlock">
@@ -323,7 +340,7 @@ function RecallInput({
       <p className="recallHint">Say or write your own definition, an example, and how it goes wrong. Then reveal.</p>
 
       {!revealed && !committed ? (
-        <button type="button" className="secondary" onClick={() => setRevealed(true)}>
+        <button type="button" className="secondary" onClick={() => setRevealed(true)} disabled={!canReveal} title={canReveal ? undefined : 'Say how sure you are first'}>
           Reveal the answer
         </button>
       ) : (
@@ -369,7 +386,7 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
   const dangerous = !correct && confidence === 'high';
   return (
     <div className={`feedback ${dangerous ? 'dangerous' : ''}`}>
-      {dangerous && <strong>You were certain and wrong — that is the most valuable kind of miss. This one comes back today.</strong>}
+      {dangerous && <strong>You were certain and wrong. This one comes back today.</strong>}
       {question.kind === 'choice' && !correct && (
         <p>
           Answer: <strong>{question.answer}</strong>

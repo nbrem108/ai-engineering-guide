@@ -37,7 +37,6 @@ export function ProgressView({
     <div className="progressView">
       <section className="progressHero">
         <div>
-          <p className="eyebrow">Progress</p>
           <h2>{Math.round(overall.mastery * 100)}% average mastery</h2>
           <Meter value={overall.mastery} label="Overall mastery" />
         </div>

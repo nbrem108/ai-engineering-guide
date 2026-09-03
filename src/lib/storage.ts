@@ -20,8 +20,6 @@ export type StudyState = {
   lastStudiedOn: string | null;
   dailyGoal: number;
   bookmarks: string[];
-  /** Path id -> completed term ids. */
-  pathProgress: Record<string, string[]>;
 };
 
 export function emptyState(): StudyState {
@@ -34,7 +32,6 @@ export function emptyState(): StudyState {
     lastStudiedOn: null,
     dailyGoal: 15,
     bookmarks: [],
-    pathProgress: {},
   };
 }
 

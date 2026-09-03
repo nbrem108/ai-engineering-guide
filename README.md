@@ -1,7 +1,7 @@
 # Field Guide
 
 An interactive trainer for the engineering vocabulary you need when you arrive
-from the product side — 252 concepts, eight kinds of drill, and a spaced
+from the product side — 277 concepts, eight kinds of drill, and a spaced
 repetition schedule so what you learn actually stays learned.
 
 Everything runs in the browser. No account, no server, no network calls.
@@ -12,7 +12,7 @@ Everything runs in the browser. No account, no server, no network calls.
 for review, which concepts you got wrong while feeling certain, and what you
 have never seen. Plus a streak and a daily goal.
 
-**Browse** — the dictionary. Search and filter 252 concepts by category, level,
+**Browse** — the dictionary. Search and filter 277 concepts by category, level,
 and FDE track. Each card carries a definition, a real example, why it matters,
 how it goes wrong, a step-by-step walkthrough where one helps, and connected
 concepts you can click straight through to.
@@ -32,12 +32,17 @@ session:
 | Free recall | No options. Explain it yourself, then grade yourself |
 
 Every question also asks how sure you were, which is what separates a lucky
-guess from real knowledge.
+guess from real knowledge. For free recall you commit to a confidence before
+the answer is revealed. A term's own name is blanked out of any prose shown
+about it, so "Box Model" cannot be spotted as the only option mentioning a box.
 
-**Map** — the catalog as a navigable graph. One concept at the centre, its
-direct connections on the inner ring, two-hop concepts on the outer ring,
-colour-coded by how well you know each one. Click to re-centre and wander. You
-can also ask for the shortest route between any two concepts.
+**Map** — the catalog as territory, two ways. *Around one concept* puts a
+concept at the centre with its direct connections on the inner ring and
+two-hop concepts on the outer ring; every line drawn is a real link. *Whole
+atlas* lays out all 277 concepts at once, clustered by category and coloured
+by how well you know each one, so gaps are visible at a glance. Pan and zoom,
+route between any two concepts, overlay a learning path, and drill whatever
+neighbourhood you are looking at.
 
 **Paths** — five curated routes for when you don't know what to learn next:
 Product to engineering, Ship your first AI feature, Debug alongside engineers,
@@ -67,27 +72,22 @@ concentrates where it helps without ever making a concept unreachable.
 
 ## Design
 
-The interface is built as a **field manual** rather than a dashboard: warm
-paper, ink, and ruled structure instead of grey cards and drop shadows.
+Plain tool. System font, near-white background, one accent colour, and
+sections separated by rules rather than cards.
 
-- **Two type families.** A reading serif carries every piece of prose — the
-  definitions, examples, and answer options that make up most of the screen.
-  A monospace carries the technical layer: labels, categories, numerals, and
-  every control. Nothing else.
-- **No web fonts.** Both families are system stacks, so the app renders
-  identically offline and makes no network request of any kind.
-- **Rules, not shadows.** Hierarchy comes from hairlines, measure, and
-  whitespace. Prose is capped at 68 characters so long definitions stay
-  readable.
-- **Colour means something.** Petrol is the primary accent. Vermillion is
-  reserved for one idea — a confident miss — so it never dilutes. The five
-  mastery bands run as a natural progression from warm grey through vermillion
-  and ochre to petrol and green, and the same five colours are used everywhere
-  mastery appears: list markers, path chips, and map nodes.
-- Every concept carries a stable catalog number (`No. 042`), the way a plate
-  in a manual does.
+- **No web fonts.** The system stack renders offline and makes no network
+  request.
+- **Colour means something.** Red is reserved for a wrong answer and, in
+  particular, a confident miss. The five mastery colours are the same
+  everywhere mastery appears: list markers, path chips, and map nodes.
+- **Prose is capped at 70 characters** so long definitions stay readable.
+- Large screens gain a second column of answer options and a wider reading
+  pane rather than stretched whitespace.
 
-Dark mode is a token swap to warm charcoal and cream, not a second stylesheet.
+Four named themes (brutalist, paper, manual, terminal) live as token blocks
+in `src/styles.css` and are picked from the header. Every theme uses fonts
+that ship with the operating system; nothing is downloaded. Dark mode for
+`manual` is a token override, not a second stylesheet.
 
 ## Local development
 
@@ -99,7 +99,7 @@ npm run dev
 ## Verification
 
 ```bash
-npm run test       # 88 tests
+npm run test       # 97 tests
 npm run typecheck
 npm run build
 ```
@@ -121,9 +121,9 @@ unmanageable:
 
 Add a `Term` to any of them and it flows into search, drills, the graph, and
 progress automatically. `npm run test` enforces the invariants that keep the
-app honest — unique ids and titles, no `related` pointing at a concept that
-does not exist, no orphans in the graph, and every field the drill engine
-depends on actually present.
+app honest: unique ids and titles, no `related` pointing at a concept that
+does not exist, every concept linked to at least three others so the map has
+somewhere to go, and every field the drill engine depends on actually present.
 
 Two optional fields unlock extra drill types:
 
@@ -137,7 +137,7 @@ Curated routes live in `src/data/paths.ts`.
 
 ```
 src/data/       types, per-domain catalogs, curated paths
-src/lib/        rng, quiz, srs, storage, graph, progress  — all pure, all tested
+src/lib/        rng, quiz, srs, storage, graph, atlas, progress: all pure, all tested
 src/hooks/      useStudy: the single owner of persisted state
 src/components/ one file per view
 ```

@@ -50,7 +50,7 @@ export function useStudy() {
   }, []);
 
   const resetProgress = useCallback(() => {
-    setState(() => ({ ...loadState(), records: {}, history: {}, streak: 0, longestStreak: 0, lastStudiedOn: null, pathProgress: {} }));
+    setState(() => ({ ...loadState(), records: {}, history: {}, streak: 0, longestStreak: 0, lastStudiedOn: null }));
   }, []);
 
   const importProgress = useCallback((raw: string) => {

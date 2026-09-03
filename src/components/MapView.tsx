@@ -1,67 +1,131 @@
 import { useMemo, useState } from 'react';
+import { learningPaths } from '../data/paths';
 import { getTerm, terms } from '../data/terms';
-import { exploreFrom, hubs, neighboursOf, shortestPath, type ConceptGraph } from '../lib/graph';
-import { bandOf, type ReviewRecord } from '../lib/srs';
+import type { Term } from '../data/types';
+import { layoutAtlas } from '../lib/atlas';
+import { hubs, shortestPath, type ConceptGraph } from '../lib/graph';
+import type { ReviewRecord } from '../lib/srs';
+import { AtlasMap } from './AtlasMap';
+import { EgoMap, egoLayout } from './EgoMap';
 
 /**
- * The concept map.
+ * Two ways to see the catalog as territory.
  *
- * Rather than a hairball of 255 nodes, this shows one concept at the centre
- * with its direct connections around it and second-hop concepts beyond, laid
- * out on two rings. Clicking re-centres, which turns the catalog into
- * something you can wander through.
+ * Around: one concept and its neighbourhood, for following connections.
+ * Atlas: everything at once, clustered by category and coloured by mastery,
+ * for seeing where you have been and where the gaps are.
  */
+
+type Mode = 'around' | 'atlas';
+
 export function MapView({
   graph,
   records,
   centreId,
   onSelect,
+  onOpenTerm,
+  onStartDrill,
 }: {
   graph: ConceptGraph;
   records: Record<string, ReviewRecord>;
   centreId: string;
   onSelect: (id: string) => void;
+  onOpenTerm: (id: string) => void;
+  onStartDrill: (focus: Term[], label: string) => void;
 }) {
-  const [trailTarget, setTrailTarget] = useState('');
+  const [mode, setMode] = useState<Mode>('around');
+  const [routeTarget, setRouteTarget] = useState('');
+  const [pathId, setPathId] = useState('');
+  const [trail, setTrail] = useState<string[]>([]);
 
   const centre = getTerm(centreId) ?? terms[0];
-  const inner = useMemo(() => neighboursOf(graph, centre.id).slice(0, 12), [graph, centre.id]);
-  const outer = useMemo(() => {
-    const distances = exploreFrom(graph, centre.id, 2);
-    return [...distances.entries()]
-      .filter(([, hop]) => hop === 2)
-      .map(([id]) => id)
-      .slice(0, 18);
-  }, [graph, centre.id]);
-
-  const trail = useMemo(() => {
-    if (!trailTarget) return [];
-    const match = terms.find((term) => term.title.toLowerCase() === trailTarget.trim().toLowerCase());
-    return match ? shortestPath(graph, centre.id, match.id) : [];
-  }, [graph, centre.id, trailTarget]);
-
+  const layout = useMemo(() => layoutAtlas(terms, graph), [graph]);
+  const ego = useMemo(() => egoLayout(graph, centre.id), [graph, centre.id]);
   const topHubs = useMemo(() => hubs(graph, 8), [graph]);
 
-  const size = 640;
-  const mid = size / 2;
+  const route = useMemo(() => {
+    if (!routeTarget) return [];
+    const match = terms.find((term) => term.title.toLowerCase() === routeTarget.trim().toLowerCase());
+    return match ? shortestPath(graph, centre.id, match.id) : [];
+  }, [graph, centre.id, routeTarget]);
+
+  const pathRoute = useMemo(() => {
+    const path = learningPaths.find((item) => item.id === pathId);
+    return path ? path.stages.flatMap((stage) => stage.termIds) : [];
+  }, [pathId]);
+
+  // The atlas shows a curated path when one is picked, otherwise the typed route.
+  const highlighted = mode === 'atlas' && pathRoute.length > 0 ? pathRoute : route;
+
+  const select = (id: string) => {
+    if (id === centre.id) return;
+    setTrail((current) => [...current.filter((item) => item !== centre.id).slice(-5), centre.id]);
+    onSelect(id);
+  };
+
+  const neighbourhood = [centre.id, ...ego.inner, ...ego.outer].map(getTerm).filter((term): term is Term => Boolean(term));
+  const byCategory = new Map<string, Term[]>();
+  for (const id of ego.inner) {
+    const term = getTerm(id);
+    if (!term) continue;
+    byCategory.set(term.category, [...(byCategory.get(term.category) ?? []), term]);
+  }
+  const categoryTerms = terms.filter((term) => term.category === centre.category);
 
   return (
     <div className="mapView">
       <aside className="mapSidebar">
-        <div>
-          <p className="eyebrow">Concept map</p>
-          <h2>{centre.title}</h2>
-          <p className="mapBlurb">{centre.definition}</p>
+        <div className="segmented" role="tablist" aria-label="Map mode">
+          <button type="button" role="tab" aria-selected={mode === 'around'} className={mode === 'around' ? 'on' : ''} onClick={() => setMode('around')}>
+            Around one concept
+          </button>
+          <button type="button" role="tab" aria-selected={mode === 'atlas'} className={mode === 'atlas' ? 'on' : ''} onClick={() => setMode('atlas')}>
+            Whole atlas
+          </button>
         </div>
 
+        <div>
+          <small>{centre.category}</small>
+          <h2>{centre.title}</h2>
+          <p className="mapBlurb">{centre.definition}</p>
+          <div className="mapActions">
+            <button type="button" className="linkButton" onClick={() => onOpenTerm(centre.id)}>
+              Open in Browse
+            </button>
+            {mode === 'atlas' && (
+              <button type="button" className="linkButton" onClick={() => setMode('around')}>
+                Explore connections
+              </button>
+            )}
+          </div>
+        </div>
+
+        {mode === 'around' ? (
+          <button type="button" className="secondary" onClick={() => onStartDrill(neighbourhood, `Around ${centre.title}`)}>
+            Drill these {neighbourhood.length} concepts
+          </button>
+        ) : (
+          <button type="button" className="secondary" onClick={() => onStartDrill(categoryTerms, centre.category)}>
+            Drill {centre.category} ({categoryTerms.length})
+          </button>
+        )}
+
+        {trail.length > 0 && (
+          <div className="trailBox">
+            <strong>Recently visited</strong>
+            <div className="chipRow">
+              {trail.map((id) => (
+                <button key={id} type="button" className="stageTerm" onClick={() => select(id)}>
+                  {getTerm(id)?.title ?? id}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <label className="sidebarField">
-          Route from here to…
-          <input
-            list="map-term-titles"
-            value={trailTarget}
-            onChange={(event) => setTrailTarget(event.target.value)}
-            placeholder="e.g. Saga"
-          />
+          Route from here to
+          <input list="map-term-titles" value={routeTarget} onChange={(event) => setRouteTarget(event.target.value)} placeholder="Type a concept, e.g. Saga" />
         </label>
         <datalist id="map-term-titles">
           {terms.map((term) => (
@@ -69,15 +133,15 @@ export function MapView({
           ))}
         </datalist>
 
-        {trailTarget && (
+        {routeTarget && (
           <div className="trailBox">
-            {trail.length > 1 ? (
+            {route.length > 1 ? (
               <>
-                <strong>{trail.length - 1} hops</strong>
+                <strong>{route.length - 1} hops</strong>
                 <ol>
-                  {trail.map((id) => (
+                  {route.map((id) => (
                     <li key={id}>
-                      <button type="button" className="linkButton" onClick={() => onSelect(id)}>
+                      <button type="button" className="linkButton" onClick={() => select(id)}>
                         {getTerm(id)?.title ?? id}
                       </button>
                     </li>
@@ -85,15 +149,45 @@ export function MapView({
                 </ol>
               </>
             ) : (
-              <p>No route found. Try a title from the list.</p>
+              <p>No route found. Pick a title from the list.</p>
             )}
+          </div>
+        )}
+
+        {mode === 'atlas' && (
+          <label className="sidebarField">
+            Overlay a learning path
+            <select value={pathId} onChange={(event) => setPathId(event.target.value)}>
+              <option value="">None</option>
+              {learningPaths.map((path) => (
+                <option key={path.id} value={path.id}>
+                  {path.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
+        {mode === 'around' && byCategory.size > 0 && (
+          <div className="hubList">
+            <h3>Direct connections by category</h3>
+            {[...byCategory.entries()].map(([category, items]) => (
+              <div key={category} className="neighbourGroup">
+                <small>{category}</small>
+                {items.map((term) => (
+                  <button key={term.id} type="button" className="linkButton" onClick={() => select(term.id)}>
+                    {term.title}
+                  </button>
+                ))}
+              </div>
+            ))}
           </div>
         )}
 
         <div className="hubList">
           <h3>Well-connected starting points</h3>
           {topHubs.map((hub) => (
-            <button key={hub.id} type="button" className="linkButton" onClick={() => onSelect(hub.id)}>
+            <button key={hub.id} type="button" className="linkButton" onClick={() => select(hub.id)}>
               {getTerm(hub.id)?.title ?? hub.id} <small>{hub.degree} links</small>
             </button>
           ))}
@@ -101,82 +195,12 @@ export function MapView({
       </aside>
 
       <div className="mapCanvas">
-        {/* Cropped to the drawn content: a full 0 0 size size box leaves dead margin. */}
-          <svg viewBox={`70 92 ${size - 140} ${size - 184}`} role="img" aria-label={`Concepts connected to ${centre.title}`}>
-          <circle cx={mid} cy={mid} r={200} className="mapRing" />
-          <circle cx={mid} cy={mid} r={120} className="mapRing" />
-
-          {outer.map((id, index) => {
-            const point = onRing(index, outer.length, 200, mid);
-            return <line key={`l-${id}`} x1={mid} y1={mid} x2={point.x} y2={point.y} className="mapEdge faint" />;
-          })}
-          {inner.map((id, index) => {
-            const point = onRing(index, inner.length, 120, mid);
-            return <line key={`l-${id}`} x1={mid} y1={mid} x2={point.x} y2={point.y} className="mapEdge" />;
-          })}
-
-          {outer.map((id, index) => (
-            <MapNode key={id} id={id} point={onRing(index, outer.length, 200, mid)} records={records} onSelect={onSelect} small />
-          ))}
-          {inner.map((id, index) => (
-            <MapNode key={id} id={id} point={onRing(index, inner.length, 120, mid)} records={records} onSelect={onSelect} />
-          ))}
-
-          <g className="mapCentre">
-            <circle cx={mid} cy={mid} r={46} />
-            <text x={mid} y={mid} textAnchor="middle" dominantBaseline="middle">
-              {truncate(centre.title, 16)}
-            </text>
-          </g>
-        </svg>
-        <p className="mapLegend">
-          Inner ring: directly connected. Outer ring: two hops away. Colour shows how well you know each one. Click any concept to re-centre.
-        </p>
+        {mode === 'around' ? (
+          <EgoMap graph={graph} records={records} centreId={centre.id} routeIds={route} onSelect={select} />
+        ) : (
+          <AtlasMap layout={layout} graph={graph} records={records} centreId={centre.id} routeIds={highlighted} onSelect={select} />
+        )}
       </div>
     </div>
   );
-}
-
-function MapNode({
-  id,
-  point,
-  records,
-  onSelect,
-  small,
-}: {
-  id: string;
-  point: { x: number; y: number };
-  records: Record<string, ReviewRecord>;
-  onSelect: (id: string) => void;
-  small?: boolean;
-}) {
-  const term = getTerm(id);
-  if (!term) return null;
-  return (
-    <g
-      className={`mapNode band-${bandOf(records[id])} ${small ? 'small' : ''}`}
-      transform={`translate(${point.x} ${point.y})`}
-      onClick={() => onSelect(id)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') onSelect(id);
-      }}
-    >
-      <title>{`${term.title} — ${term.category}`}</title>
-      <circle r={small ? 6 : 9} />
-      <text y={small ? -12 : -16} textAnchor="middle">
-        {truncate(term.title, small ? 14 : 18)}
-      </text>
-    </g>
-  );
-}
-
-function onRing(index: number, total: number, radius: number, mid: number) {
-  const angle = (index / Math.max(1, total)) * Math.PI * 2 - Math.PI / 2;
-  return { x: mid + Math.cos(angle) * radius, y: mid + Math.sin(angle) * radius };
-}
-
-function truncate(value: string, max: number) {
-  return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }

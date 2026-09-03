@@ -103,21 +103,28 @@ export function isDue(record: ReviewRecord, now = Date.now()): boolean {
   return record.dueAt <= now;
 }
 
-/** 0 = never studied or freshly lapsed, 1 = durably known. */
-export function masteryOf(record: ReviewRecord | undefined): number {
+/**
+ * 0 = never studied or freshly lapsed, 1 = durably known.
+ * Durability credit fades once a term is overdue: two intervals late halves
+ * it, so a term "mastered" a year ago and never revisited stops reading as
+ * mastered.
+ */
+export function masteryOf(record: ReviewRecord | undefined, now = Date.now()): number {
   if (!record || record.seen === 0) return 0;
   const accuracy = record.correct / record.seen;
-  const durability = Math.min(record.intervalDays / 21, 1);
+  const overdueDays = Math.max(0, (now - record.dueAt) / DAY_MS);
+  const staleness = record.intervalDays > 0 ? Math.min(1, overdueDays / (record.intervalDays * 2)) : 0;
+  const durability = Math.min(record.intervalDays / 21, 1) * (1 - 0.5 * staleness);
   const penalty = record.misconception ? 0.5 : 1;
   return Math.max(0, Math.min(1, accuracy * 0.5 + durability * 0.5)) * penalty;
 }
 
 export type MasteryBand = 'unseen' | 'shaky' | 'learning' | 'solid' | 'mastered';
 
-export function bandOf(record: ReviewRecord | undefined): MasteryBand {
+export function bandOf(record: ReviewRecord | undefined, now = Date.now()): MasteryBand {
   if (!record || record.seen === 0) return 'unseen';
   if (record.misconception) return 'shaky';
-  const mastery = masteryOf(record);
+  const mastery = masteryOf(record, now);
   if (mastery < 0.35) return 'shaky';
   if (mastery < 0.6) return 'learning';
   if (mastery < 0.85) return 'solid';
@@ -131,7 +138,7 @@ export function bandOf(record: ReviewRecord | undefined): MasteryBand {
 export function urgencyOf(record: ReviewRecord | undefined, now = Date.now()): number {
   if (!record || record.seen === 0) return 3;
   const overdueDays = Math.max(0, (now - record.dueAt) / DAY_MS);
-  const weakness = 1 - masteryOf(record);
+  const weakness = 1 - masteryOf(record, now);
   const misconceptionBoost = record.misconception ? 4 : 0;
   return 0.25 + weakness * 4 + Math.min(overdueDays, 30) * 0.3 + misconceptionBoost;
 }

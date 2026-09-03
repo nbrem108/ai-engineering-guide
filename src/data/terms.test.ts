@@ -40,13 +40,13 @@ describe('catalog integrity', () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it('carries enough authored scenarios for a real scenario drill', () => {
-    expect(scenarioTerms.length).toBeGreaterThanOrEqual(40);
+  it('carries an authored scenario for every term', () => {
+    expect(scenarioTerms.length).toBe(terms.length);
     for (const term of scenarioTerms) expect(term.scenario!.trim().length).toBeGreaterThan(20);
   });
 
   it('carries visuals with enough steps to be orderable', () => {
-    expect(visualTerms.length).toBeGreaterThanOrEqual(20);
+    expect(visualTerms.length).toBeGreaterThanOrEqual(60);
     for (const term of visualTerms) {
       expect(term.visual!.steps.length, term.id).toBeGreaterThanOrEqual(3);
       expect(term.visual!.caption.trim(), term.id).not.toBe('');
@@ -59,7 +59,7 @@ describe('catalog integrity', () => {
   });
 
   it('derives categories from the catalog', () => {
-    for (const expected of ['FDE Practice & Delivery', 'Systems & Architecture', 'AI Systems', 'Microservice Infrastructure', 'CSS & Styling', 'TypeScript', 'Coding Fundamentals']) {
+    for (const expected of ['FDE Practice & Delivery', 'Systems & Architecture', 'Agents & Tool Use', 'Microservice Infrastructure', 'CSS & Styling', 'TypeScript', 'Coding Fundamentals']) {
       expect(categories).toContain(expected);
     }
   });
