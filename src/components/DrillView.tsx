@@ -1,0 +1,378 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { terms as allTerms, categories, type Category } from '../data/terms';
+import type { Term } from '../data/types';
+import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
+import type { ReviewRecord } from '../lib/srs';
+import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
+import { Empty } from './primitives';
+
+type Response = { value: unknown; confidence?: Confidence; committed: boolean };
+
+const ALL_CATEGORIES = 'All categories';
+
+export function DrillView({
+  records,
+  focusTerms,
+  focusLabel,
+  onAnswer,
+  onClearFocus,
+}: {
+  records: Record<string, ReviewRecord>;
+  focusTerms: Term[] | null;
+  focusLabel: string | null;
+  onAnswer: (termId: string, correct: boolean, confidence: Confidence) => void;
+  onClearFocus: () => void;
+}) {
+  const [modes, setModes] = useState<QuizMode[]>(quizModes);
+  const [category, setCategory] = useState<Category | typeof ALL_CATEGORIES>(ALL_CATEGORIES);
+  const [length, setLength] = useState(10);
+  const [seed, setSeed] = useState(() => `${Date.now()}`);
+  const [responses, setResponses] = useState<Record<string, Response>>({});
+
+  const pool = useMemo(() => {
+    const base = focusTerms ?? allTerms;
+    return category === ALL_CATEGORIES ? base : base.filter((term) => term.category === category);
+  }, [focusTerms, category]);
+
+  const questions = useMemo(
+    () => buildDrill({ terms: pool, count: length, modes, seed, records }),
+    // `records` is deliberately excluded: re-weighting mid-drill would rebuild
+    // the questions under the learner as they answer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pool, length, modes, seed],
+  );
+
+  useEffect(() => {
+    setResponses({});
+  }, [questions]);
+
+  const newDrill = useCallback(() => setSeed(`${Date.now()}-${Math.random()}`), []);
+
+  const toggleMode = (mode: QuizMode) => {
+    setModes((current) => {
+      const next = current.includes(mode) ? current.filter((item) => item !== mode) : [...current, mode];
+      return next.length === 0 ? [mode] : next;
+    });
+  };
+
+  const commit = (question: Question, value: unknown, confidence: Confidence) => {
+    if (responses[question.id]?.committed) return;
+    setResponses((current) => ({ ...current, [question.id]: { value, confidence, committed: true } }));
+    onAnswer(question.term.id, isCorrect(question, value), confidence);
+  };
+
+  const answered = questions.filter((question) => responses[question.id]?.committed);
+  const correctCount = answered.filter((question) => isCorrect(question, responses[question.id]?.value)).length;
+  const finished = questions.length > 0 && answered.length === questions.length;
+
+  return (
+    <div className="drillView">
+      <aside className="drillSidebar" aria-label="Drill settings">
+        <div className="drillProgress">
+          <span>{finished ? 'Drill complete' : 'Progress'}</span>
+          <strong>
+            {answered.length}/{questions.length}
+          </strong>
+          <small>{answered.length > 0 ? `${correctCount} correct so far` : 'Answer to see your score'}</small>
+        </div>
+
+        {focusTerms && (
+          <div className="focusBanner">
+            <strong>Focused drill</strong>
+            <p>{focusLabel}</p>
+            <button type="button" className="linkButton" onClick={onClearFocus}>
+              Drill the whole catalog instead
+            </button>
+          </div>
+        )}
+
+        <fieldset className="modeGrid">
+          <legend>Question types</legend>
+          {quizModes.map((mode) => (
+            <label key={mode} className={`modeOption ${modes.includes(mode) ? 'on' : ''}`}>
+              <input type="checkbox" checked={modes.includes(mode)} onChange={() => toggleMode(mode)} />
+              <span>
+                <strong>{quizModeCopy[mode].label}</strong>
+                <small>{quizModeCopy[mode].description}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <label className="sidebarField">
+          Focus area
+          <select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
+            <option>{ALL_CATEGORIES}</option>
+            {categories.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="sidebarField">
+          Questions: {length}
+          <input type="range" min={5} max={25} step={5} value={length} onChange={(event) => setLength(Number(event.target.value))} />
+        </label>
+
+        <button type="button" className="primary" onClick={newDrill}>
+          New drill
+        </button>
+      </aside>
+
+      <div className="questionStack">
+        {questions.length === 0 ? (
+          <Empty
+            title="No questions can be built from these settings"
+            body="That combination of question types and focus area has too little material. Widen the focus or enable more question types."
+          />
+        ) : (
+          questions.map((question, index) => (
+            <QuestionCard
+              key={question.id}
+              index={index}
+              question={question}
+              response={responses[question.id]}
+              onCommit={commit}
+            />
+          ))
+        )}
+
+        {finished && (
+          <div className="drillSummary">
+            <strong>
+              {correctCount}/{questions.length} correct
+            </strong>
+            <p>Every answer has been folded into your review schedule. Weak concepts will come back sooner.</p>
+            <button type="button" className="primary" onClick={newDrill}>
+              Another drill
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function QuestionCard({
+  index,
+  question,
+  response,
+  onCommit,
+}: {
+  index: number;
+  question: Question;
+  response?: Response;
+  onCommit: (question: Question, value: unknown, confidence: Confidence) => void;
+}) {
+  const [draft, setDraft] = useState<unknown>(undefined);
+  const [confidence, setConfidence] = useState<Confidence | null>(null);
+  const committed = response?.committed ?? false;
+  const value = committed ? response?.value : draft;
+  const correct = committed ? isCorrect(question, response?.value) : false;
+
+  return (
+    <section className={`questionCard ${committed ? (correct ? 'answered correct' : 'answered wrong') : ''}`}>
+      <header className="questionHeader">
+        <span className="questionIndex">{index + 1}</span>
+        <span className="questionMode">{quizModeCopy[question.mode].label}</span>
+        {committed && <span className="verdict">{correct ? 'Correct' : 'Missed'}</span>}
+      </header>
+
+      <p className="questionLead">{question.lead}</p>
+
+      {question.kind === 'choice' && (
+        <>
+          <p className="questionPrompt">{question.prompt}</p>
+          <div className="optionGrid">
+            {question.options.map((option) => {
+              const chosen = value === option;
+              const isAnswer = committed && option === question.answer;
+              const isWrongPick = committed && chosen && option !== question.answer;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  className={`option ${chosen ? 'chosen' : ''} ${isAnswer ? 'correct' : ''} ${isWrongPick ? 'wrong' : ''}`}
+                  disabled={committed}
+                  onClick={() => setDraft(option)}
+                >
+                  <span className="choiceMark" aria-hidden="true" />
+                  <span className="choiceText">{option}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {question.kind === 'sequence' && (
+        <SequenceInput question={question} committed={committed} value={value as string[] | undefined} onChange={setDraft} />
+      )}
+
+      {question.kind === 'recall' && (
+        <RecallInput question={question} committed={committed} value={value as boolean | undefined} onChange={setDraft} />
+      )}
+
+      {!committed && (
+        <div className="commitRow">
+          <fieldset className="confidenceGrid">
+            <legend>How sure are you?</legend>
+            {confidenceOrder.map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={`confidenceOption ${confidence === level ? 'chosen' : ''}`}
+                onClick={() => setConfidence(level)}
+              >
+                {confidenceLabels[level]}
+              </button>
+            ))}
+          </fieldset>
+          <button
+            type="button"
+            className="primary"
+            disabled={draft === undefined || confidence === null}
+            onClick={() => onCommit(question, draft, confidence as Confidence)}
+          >
+            Lock in
+          </button>
+        </div>
+      )}
+
+      {committed && <Feedback question={question} correct={correct} confidence={response?.confidence} />}
+    </section>
+  );
+}
+
+/** Click steps in the order you believe is correct; click again to unpick. */
+function SequenceInput({
+  question,
+  committed,
+  value,
+  onChange,
+}: {
+  question: Extract<Question, { kind: 'sequence' }>;
+  committed: boolean;
+  value?: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const order = value ?? [];
+  const toggle = (step: string) => {
+    if (committed) return;
+    onChange(order.includes(step) ? order.filter((item) => item !== step) : [...order, step]);
+  };
+
+  return (
+    <div className="sequenceBlock">
+      <p className="questionPrompt">{question.prompt}</p>
+      <ol className="sequenceSlots">
+        {question.answer.map((_, slot) => {
+          const step = order[slot];
+          const rightHere = committed && step === question.answer[slot];
+          const wrongHere = committed && step !== undefined && step !== question.answer[slot];
+          return (
+            <li key={slot} className={`sequenceSlot ${rightHere ? 'correct' : ''} ${wrongHere ? 'wrong' : ''}`}>
+              <span className="slotNumber">{slot + 1}</span>
+              <span className="slotText">{step ?? <em>empty</em>}</span>
+              {committed && wrongHere && <span className="slotActual">should be: {question.answer[slot]}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="sequenceChoices">
+        {question.shuffled.map((step) => (
+          <button
+            key={step}
+            type="button"
+            className={`sequenceChip ${order.includes(step) ? 'used' : ''}`}
+            disabled={committed}
+            onClick={() => toggle(step)}
+          >
+            {order.includes(step) && <span className="chipOrder">{order.indexOf(step) + 1}</span>}
+            {step}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Free recall: attempt first, reveal second, grade yourself third. */
+function RecallInput({
+  question,
+  committed,
+  value,
+  onChange,
+}: {
+  question: Extract<Question, { kind: 'recall' }>;
+  committed: boolean;
+  value?: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <div className="recallBlock">
+      <p className="recallTerm">{question.prompt}</p>
+      <p className="recallHint">Say or write your own definition, an example, and how it goes wrong. Then reveal.</p>
+
+      {!revealed && !committed ? (
+        <button type="button" className="secondary" onClick={() => setRevealed(true)}>
+          Reveal the answer
+        </button>
+      ) : (
+        <div className="recallReveal">
+          <p>
+            <strong>Definition</strong> {question.reveal.definition}
+          </p>
+          <p>
+            <strong>Example</strong> {question.reveal.example}
+          </p>
+          <p>
+            <strong>Goes wrong</strong> {question.reveal.pitfall}
+          </p>
+        </div>
+      )}
+
+      {(revealed || committed) && (
+        <div className="selfGrade">
+          <span>Did you have it?</span>
+          <button
+            type="button"
+            className={`option ${value === true ? 'chosen' : ''} ${committed && value === true ? 'correct' : ''}`}
+            disabled={committed}
+            onClick={() => onChange(true)}
+          >
+            I had it
+          </button>
+          <button
+            type="button"
+            className={`option ${value === false ? 'chosen' : ''} ${committed && value === false ? 'wrong' : ''}`}
+            disabled={committed}
+            onClick={() => onChange(false)}
+          >
+            Not really
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Feedback({ question, correct, confidence }: { question: Question; correct: boolean; confidence?: Confidence }) {
+  const dangerous = !correct && confidence === 'high';
+  return (
+    <div className={`feedback ${dangerous ? 'dangerous' : ''}`}>
+      {dangerous && <strong>You were certain and wrong — that is the most valuable kind of miss. This one comes back today.</strong>}
+      {question.kind === 'choice' && !correct && (
+        <p>
+          Answer: <strong>{question.answer}</strong>
+        </p>
+      )}
+      <p>
+        <strong>{question.term.title}.</strong> {question.term.whyItMatters}
+      </p>
+      {!correct && <p className="feedbackPitfall">Watch for: {question.term.pitfall}</p>}
+    </div>
+  );
+}

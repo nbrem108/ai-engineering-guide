@@ -1,54 +1,225 @@
 import { describe, expect, it } from 'vitest';
 import { terms } from '../data/terms';
-import { buildQuestions, buildRedFlagQuestions, buildScenarioQuestions, scoreConfidenceQuiz, scoreQuiz } from './quiz';
+import { buildDrill, canBuild, isCorrect, quizModes, scoreDrill, type ChoiceQuestion, type Question, type SequenceQuestion } from './quiz';
+import { createRecord, review } from './srs';
 
-describe('quiz helpers', () => {
-  it('builds answerable multiple-choice questions', () => {
-    const questions = buildQuestions(terms, 5);
-    expect(questions).toHaveLength(5);
-    for (const question of questions) {
-      expect(question.options).toContain(question.answer);
-      expect(new Set(question.options).size).toBe(question.options.length);
+const choices = (questions: Question[]) => questions.filter((q): q is ChoiceQuestion => q.kind === 'choice');
+
+describe('buildDrill', () => {
+  it('returns the requested number of questions', () => {
+    expect(buildDrill({ terms, count: 10, seed: 'a' })).toHaveLength(10);
+  });
+
+  it('produces a different drill for a different seed', () => {
+    const a = buildDrill({ terms, count: 10, seed: 'monday' }).map((q) => q.id);
+    const b = buildDrill({ terms, count: 10, seed: 'tuesday' }).map((q) => q.id);
+    expect(a).not.toEqual(b);
+  });
+
+  it('is reproducible for the same seed', () => {
+    const a = buildDrill({ terms, count: 10, seed: 'same' }).map((q) => q.id);
+    const b = buildDrill({ terms, count: 10, seed: 'same' }).map((q) => q.id);
+    expect(a).toEqual(b);
+  });
+
+  // Regression: the previous builder sorted alphabetically and sliced, so only
+  // the first eight terms of the catalog were ever reachable.
+  it('reaches deep into the catalog across sessions, not just the alphabetical head', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 60; i += 1) {
+      for (const question of buildDrill({ terms, count: 10, seed: `session-${i}` })) seen.add(question.term.id);
+    }
+    expect(seen.size).toBeGreaterThan(150);
+  });
+
+  // Regression: the answer used to sit at a fixed position per question index.
+  it('spreads the correct answer across every option slot', () => {
+    const positions = new Map<number, number>();
+    for (let i = 0; i < 40; i += 1) {
+      for (const question of choices(buildDrill({ terms, count: 10, seed: `pos-${i}`, modes: ['definition'] }))) {
+        const at = question.options.indexOf(question.answer);
+        positions.set(at, (positions.get(at) ?? 0) + 1);
+      }
+    }
+    expect([...positions.keys()].sort()).toEqual([0, 1, 2, 3]);
+    const counts = [...positions.values()];
+    expect(Math.min(...counts) / Math.max(...counts)).toBeGreaterThan(0.5);
+  });
+
+  // Regression: scenario mode used to fall back to all terms while keeping its
+  // own prompt template, rendering the literal string "undefined" to the user.
+  it('never leaks an uninterpolated value into a prompt, lead, or option', () => {
+    // Every string the drill shows must be text somebody actually authored,
+    // not a template that swallowed an undefined field.
+    const authored = new Set<string>();
+    for (const term of terms) {
+      authored.add(term.title);
+      authored.add(term.definition);
+      authored.add(term.example);
+      authored.add(term.pitfall);
+      if (term.scenario) authored.add(term.scenario);
+      for (const step of term.visual?.steps ?? []) authored.add(step);
+    }
+    const interpolationLeak = /(^|[:\s])(undefined|null)\s*$/;
+
+    for (let i = 0; i < 30; i += 1) {
+      for (const question of buildDrill({ terms, count: 12, seed: `undef-${i}` })) {
+        expect(question.prompt.trim().length).toBeGreaterThan(0);
+        expect(question.lead.trim().length).toBeGreaterThan(0);
+        expect(question.prompt).not.toMatch(interpolationLeak);
+        expect(question.lead).not.toMatch(interpolationLeak);
+        if (question.kind === 'choice') {
+          for (const option of question.options) {
+            expect(option.trim().length).toBeGreaterThan(0);
+            expect(authored.has(option), `option not authored: ${option}`).toBe(true);
+          }
+        }
+      }
     }
   });
 
-  it('builds scenario questions from terms with field scenarios', () => {
-    const questions = buildScenarioQuestions(terms, 6);
-    expect(questions).toHaveLength(6);
-    expect(questions.every((question) => question.mode === 'scenario')).toBe(true);
-    expect(questions.every((question) => question.prompt.startsWith('Field scenario:'))).toBe(true);
+  it('only builds scenario questions from terms that actually have one', () => {
+    for (let i = 0; i < 20; i += 1) {
+      const questions = buildDrill({ terms, count: 8, seed: `sc-${i}`, modes: ['scenario'] });
+      expect(questions.length).toBeGreaterThan(0);
+      for (const question of questions) {
+        expect(question.term.scenario).toBeTruthy();
+        expect(question.prompt).toBe(question.term.scenario);
+      }
+    }
+  });
+
+  it('only builds sequence questions from terms that have enough steps', () => {
+    const questions = buildDrill({ terms, count: 6, seed: 'seq', modes: ['sequence'] });
+    expect(questions.length).toBeGreaterThan(0);
     for (const question of questions) {
+      expect(question.kind).toBe('sequence');
+      const sequence = question as SequenceQuestion;
+      expect(sequence.answer.length).toBeGreaterThanOrEqual(3);
+      expect([...sequence.shuffled].sort()).toEqual([...sequence.answer].sort());
+      expect(sequence.shuffled).not.toEqual(sequence.answer);
+    }
+  });
+
+  it('gives every question four distinct options', () => {
+    for (const question of choices(buildDrill({ terms, count: 20, seed: 'opts' }))) {
+      expect(question.options).toHaveLength(4);
+      expect(new Set(question.options).size).toBe(4);
       expect(question.options).toContain(question.answer);
     }
   });
 
-  it('builds red flag questions from common pitfalls', () => {
-    const questions = buildRedFlagQuestions(terms, 6);
-    expect(questions).toHaveLength(6);
-    expect(questions.every((question) => question.mode === 'red-flag')).toBe(true);
-    expect(questions.every((question) => question.prompt.startsWith('Red flag:'))).toBe(true);
+  it('never repeats a term inside one drill', () => {
+    const ids = buildDrill({ terms, count: 20, seed: 'dupes' }).map((q) => q.term.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('scores completed answers', () => {
-    const questions = buildQuestions(terms, 3);
-    const answers = Object.fromEntries(questions.map((question) => [question.term.id, question.answer]));
-    expect(scoreQuiz(answers, questions)).toEqual({ correct: 3, total: 3, percent: 100 });
+  it('supports every declared mode against the real catalog', () => {
+    for (const mode of quizModes) {
+      const questions = buildDrill({ terms, count: 4, seed: `mode-${mode}`, modes: [mode] });
+      expect(questions.length, `mode ${mode} produced nothing`).toBeGreaterThan(0);
+      for (const question of questions) expect(question.mode).toBe(mode);
+    }
   });
 
-  it('identifies confidence-based mastery and misconception signals', () => {
-    const questions = buildQuestions(terms, 2);
-    const answers = {
-      [questions[0].term.id]: questions[0].answer,
-      [questions[1].term.id]: 'wrong answer',
+  // Free recall can be built from any term while sequence needs a visual, so a
+  // per-term mode pick used to skew heavily toward the permissive modes.
+  it('spreads question types evenly rather than favouring permissive modes', () => {
+    const counts = new Map<string, number>();
+    for (let i = 0; i < 25; i += 1) {
+      for (const question of buildDrill({ terms, count: 16, seed: `mix-${i}` })) {
+        counts.set(question.mode, (counts.get(question.mode) ?? 0) + 1);
+      }
+    }
+    expect(counts.size).toBe(quizModes.length);
+    const values = [...counts.values()];
+    expect(Math.min(...values) / Math.max(...values)).toBeGreaterThan(0.6);
+  });
+
+  it('builds an odd-one-out whose answer really is from another category', () => {
+    for (const question of choices(buildDrill({ terms, count: 6, seed: 'odd', modes: ['odd-one-out'] }))) {
+      const named = question.options.map((title) => terms.find((t) => t.title === title));
+      const outlier = terms.find((t) => t.title === question.answer);
+      const others = named.filter((t) => t && t.title !== question.answer);
+      expect(new Set(others.map((t) => t?.category)).size).toBe(1);
+      expect(others[0]?.category).not.toBe(outlier?.category);
+    }
+  });
+
+  it('weights selection toward terms the learner is weak on', () => {
+    const weakIds = terms.slice(0, 12).map((t) => t.id);
+    const records: Record<string, ReturnType<typeof createRecord>> = {};
+    for (const term of terms) {
+      let record = createRecord(term.id);
+      // Everything is well known except the designated weak set.
+      if (!weakIds.includes(term.id)) for (let i = 0; i < 6; i += 1) record = review(record, 5);
+      else record = review(record, 0);
+      records[term.id] = record;
+    }
+    let weakHits = 0;
+    let total = 0;
+    for (let i = 0; i < 30; i += 1) {
+      for (const question of buildDrill({ terms, count: 10, seed: `weak-${i}`, records, modes: ['definition'] })) {
+        total += 1;
+        if (weakIds.includes(question.term.id)) weakHits += 1;
+      }
+    }
+    // 12 of 255 terms is under 5% by chance; weighting should far exceed that.
+    expect(weakHits / total).toBeGreaterThan(0.2);
+  });
+
+  it('returns nothing rather than guessing when given no terms', () => {
+    expect(buildDrill({ terms: [], count: 5, seed: 'empty' })).toEqual([]);
+    expect(buildDrill({ terms, count: 5, seed: 'x', modes: [] })).toEqual([]);
+  });
+
+  it('copes with a filter narrowed to a handful of terms', () => {
+    const few = terms.slice(0, 5);
+    const questions = buildDrill({ terms: few, count: 10, seed: 'few' });
+    expect(questions.length).toBeGreaterThan(0);
+    for (const question of choices(questions)) expect(new Set(question.options).size).toBe(4);
+  });
+});
+
+describe('canBuild', () => {
+  it('refuses scenario mode for a term with no scenario', () => {
+    const without = terms.find((t) => !t.scenario);
+    expect(without).toBeDefined();
+    expect(canBuild('scenario', without!)).toBe(false);
+  });
+
+  it('refuses sequence mode for a term with no visual', () => {
+    const without = terms.find((t) => !t.visual);
+    expect(canBuild('sequence', without!)).toBe(false);
+  });
+});
+
+describe('scoring', () => {
+  it('marks a choice question correct only on an exact match', () => {
+    const [question] = choices(buildDrill({ terms, count: 1, seed: 'score', modes: ['definition'] }));
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, 'something else')).toBe(false);
+  });
+
+  it('requires the full ordering for a sequence question', () => {
+    const [question] = buildDrill({ terms, count: 1, seed: 'seq2', modes: ['sequence'] }) as SequenceQuestion[];
+    expect(isCorrect(question, question.answer)).toBe(true);
+    expect(isCorrect(question, [...question.answer].reverse())).toBe(false);
+    expect(isCorrect(question, question.answer.slice(0, -1))).toBe(false);
+  });
+
+  it('takes the learner verdict for free recall', () => {
+    const [question] = buildDrill({ terms, count: 1, seed: 'rec', modes: ['recall'] });
+    expect(isCorrect(question, true)).toBe(true);
+    expect(isCorrect(question, false)).toBe(false);
+  });
+
+  it('summarises a partially answered drill', () => {
+    const questions = choices(buildDrill({ terms, count: 4, seed: 'sum', modes: ['definition'] }));
+    const responses: Record<string, unknown> = {
+      [questions[0].id]: questions[0].answer,
+      [questions[1].id]: 'wrong',
     };
-    const confidence = {
-      [questions[0].term.id]: 'high' as const,
-      [questions[1].term.id]: 'high' as const,
-    };
-    expect(scoreConfidenceQuiz(answers, confidence, questions)).toMatchObject({
-      mastered: 1,
-      dangerousMisconceptions: 1,
-      learningGaps: 0,
-    });
+    expect(scoreDrill(questions, responses)).toEqual({ correct: 1, answered: 2, total: 4, percent: 25 });
   });
 });
