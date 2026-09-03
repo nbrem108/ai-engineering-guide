@@ -101,3 +101,23 @@ describe('the real catalog graph', () => {
     expect(path[path.length - 1]).toBe('saga');
   });
 });
+
+describe('typed edges', () => {
+  it('links a pair that no term listed as related', () => {
+    const a = stub('a', []);
+    const b = stub('b', []);
+    const graph = buildGraph([a, b], [{ from: 'a', to: 'b', rel: 'enables' }]);
+    expect(neighboursOf(graph, 'a')).toEqual(['b']);
+    expect(neighboursOf(graph, 'b')).toEqual(['a']);
+  });
+
+  it('does not double-count a pair that was already related', () => {
+    const graph = buildGraph([stub('a', ['b']), stub('b', [])], [{ from: 'a', to: 'b', rel: 'enables' }]);
+    expect(graph.degree.get('a')).toBe(1);
+  });
+
+  it('ignores a typed edge pointing outside the given terms', () => {
+    const graph = buildGraph([stub('a', [])], [{ from: 'a', to: 'ghost', rel: 'enables' }]);
+    expect(neighboursOf(graph, 'a')).toEqual([]);
+  });
+});

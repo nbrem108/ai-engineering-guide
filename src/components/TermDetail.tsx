@@ -1,4 +1,5 @@
 import { getTerm, type Term } from '../data/terms';
+import { relationLabelFor } from '../data/relations';
 import { neighboursOf, type ConceptGraph } from '../lib/graph';
 import { bandOf, masteryOf, type ReviewRecord } from '../lib/srs';
 import { BandPill, Meter } from './primitives';
@@ -97,10 +98,14 @@ export function TermDetail({
             {neighbours.map((id) => {
               const neighbour = getTerm(id);
               if (!neighbour) return null;
+              // Where the link has been typed, say what it does rather than
+              // just that it exists. Direction is easy to render backwards, so
+              // the phrasing lives in `relations.ts` with a test on it.
+              const verb = relationLabelFor(term.id, id);
               return (
                 <button key={id} type="button" className="relatedChip" onClick={() => onNavigate(id)}>
                   {neighbour.title}
-                  <small>{neighbour.category}</small>
+                  <small>{verb ?? neighbour.category}</small>
                 </button>
               );
             })}

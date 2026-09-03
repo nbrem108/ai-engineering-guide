@@ -28,6 +28,14 @@ loudly if it happens again.
 6. **A question never contains its own answer.** Prose shown for a term has
    that term's name blanked out (`hideTitle` in `quiz.ts`); a test scans every
    mode for leaks. Do not bypass it when adding a mode.
+7. **A set of statements about one term is never blanked.** `hideTitle` is
+   right for a single prompt and wrong for a list: if only the true statements
+   carry `____`, the blank *is* the answer. Statement-set modes (`false-claim`,
+   `translate`) use `plainProse`, which only accepts prose that never needed
+   blanking, and `canBuild` refuses the term otherwise.
+8. **One verb per concept pair, in one direction.** A pair typed twice in
+   `data/relations.ts` makes the relationship question unanswerable, because
+   two options are right and only one is scored. A test fails on it.
 5. **Confidence is part of the grade.** Wrong-while-certain is scheduled and
    surfaced differently from wrong-while-unsure. Do not collapse them.
 
@@ -39,12 +47,20 @@ loudly if it happens again.
 | `src/data/catalog/*.ts` | The concepts, split by domain |
 | `src/data/terms.ts` | Combines catalogs, derives indexes |
 | `src/data/paths.ts` | Curated learning routes |
-| `src/lib/*` | Pure engine: rng, quiz, srs, storage, graph, atlas, progress |
+| `src/data/relations.ts` | Typed edges: what one concept does to another |
+| `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge |
+| `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
+| `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
 | `src/components/*` | One file per view |
 
-Keep `src/lib` free of React and of I/O beyond `localStorage` in `storage.ts`.
-That is what lets the tests run against the real catalog.
+Keep `src/lib` free of React, and free of I/O outside the two modules that own
+it: `storage.ts` (localStorage) and `recordings.ts` (IndexedDB, because audio is
+far too large for localStorage). Both degrade to a no-op rather than throwing
+when their store is unavailable, and both keep their decision-making in pure
+functions — `prune` in `recordings.ts` is tested without a database. That is
+what lets the tests run against the real catalog.
 
 ## Adding content
 
@@ -52,6 +68,39 @@ Add a `Term` to the catalog file matching its domain. Required fields are
 enforced by `src/data/terms.test.ts`. Optional `scenario` and `visual` unlock
 the Field call and Sequence drill types respectively — only add them when you
 have written real content, never a placeholder.
+
+Typed edges and ranking sets are authored separately, in `data/relations.ts`
+and `data/rankings.ts`, and are additive: an untyped `related` link stays valid
+everywhere, and a term with no ranking set simply never draws that mode. Both
+are hand-written rather than inferred, because adjacency does not tell you which
+way a verb points and no catalog field tells you how big things are.
+
+## Scanning pasted text
+
+`src/lib/scan.ts` matches the catalog against material the learner brings.
+Two rules carry the quality, and both have tests:
+
+- **Longest match wins and consumes its span.** Otherwise "dead letter queue"
+  also registers as "queue" and the generic concept buries the specific one the
+  text is about.
+- **An alias two concepts both claim is dropped.** A hit the learner cannot
+  trust is worse than a concept the scan missed. Words that are both concept
+  names and ordinary engineering prose (`AMBIENT`) match as `possible` rather
+  than `strong`, and the UI leaves those unchecked.
+
+Adding to `CURATED` means asserting that a surface form really does mean that
+concept. A wrong entry there is a wrong concept in somebody's drill.
+
+## Challenge codes
+
+`src/lib/challenge.ts` encodes a drill as a short string. Growing the catalog
+must never change what an existing code means, so modes carry a stable
+per-mode character (`quizModeToken`) rather than a bitmask over an array whose
+order is free to change, and a category is stored as a hash of its name rather
+than an index into a derived list. Bump `CHALLENGE_PREFIX` if that ever stops
+being true. Challenge drills are built without `records`, since weighting by one
+learner's history is exactly what would stop a code meaning the same thing
+elsewhere.
 
 ## The map
 

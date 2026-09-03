@@ -1,9 +1,19 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { terms } from '../data/terms';
 import type { Term } from '../data/types';
+import {
+  brierScore,
+  calibrationRows,
+  calibrationVerdict,
+  MIN_SAMPLE,
+  totalAnswered,
+  type CalibrationRow,
+} from '../lib/calibration';
 import { activityGrid, misconceptions, overallProgress, progressByCategory, progressByTrack } from '../lib/progress';
+import { clearRecordings, countRecordings, recordingsAvailable } from '../lib/recordings';
 import type { ReviewRecord } from '../lib/srs';
 import type { StudyState } from '../lib/storage';
+import { confidenceLabels } from '../lib/types';
 import { Meter, Stat } from './primitives';
 
 export function ProgressView({
@@ -62,6 +72,8 @@ export function ProgressView({
           ))}
         </div>
       </section>
+
+      <CalibrationPanel state={state} />
 
       {shaky.length > 0 && (
         <section className="panel warn">
@@ -139,6 +151,7 @@ export function ProgressView({
         <p className="panelNote">
           Progress lives only in this browser. Export it to move to another machine or keep a backup.
         </p>
+        <RecordingsNote />
         <div className="dataActions">
           <button
             type="button"
@@ -183,5 +196,123 @@ export function ProgressView({
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * Confidence against reality.
+ *
+ * Mastery says what you know; this says whether you can tell. Both bars sit on
+ * one track so the gap between the claim and the outcome is the thing you see
+ * first, rather than two numbers you have to subtract yourself.
+ */
+function CalibrationPanel({ state }: { state: StudyState }) {
+  const rows = useMemo(() => calibrationRows(state.calibration), [state.calibration]);
+  const verdict = useMemo(() => calibrationVerdict(state.calibration), [state.calibration]);
+  const brier = useMemo(() => brierScore(state.calibration), [state.calibration]);
+  const answered = totalAnswered(state.calibration);
+
+  return (
+    <section className={`panel calibrationPanel tone-${verdict.tone}`}>
+      <div className="panelHeader">
+        <h3>Calibration</h3>
+        <small className="panelCount">{answered} graded answers</small>
+      </div>
+
+      <p className="calibrationHeadline">{verdict.headline}</p>
+      <p className="panelNote">{verdict.detail}</p>
+
+      <div className="calibrationRows">
+        {rows.map((row) => (
+          <CalibrationBar key={row.level} row={row} />
+        ))}
+      </div>
+
+      <p className="panelNote calibrationFoot">
+        {brier === null || answered < MIN_SAMPLE
+          ? `A Brier score appears after ${MIN_SAMPLE} answers. Before that it says more about the questions you happened to draw than about you.`
+          : `Brier score ${brier.toFixed(3)} — squared error between what you claimed and what happened. 0 is perfect, 0.25 is a coin flip.`}
+      </p>
+    </section>
+  );
+}
+
+function CalibrationBar({ row }: { row: CalibrationRow }) {
+  const claimedPercent = Math.round(row.claimed * 100);
+  const actualPercent = row.accuracy === null ? null : Math.round(row.accuracy * 100);
+  const over = row.gap !== null && row.gap > 0;
+
+  return (
+    <div className="calibrationRow">
+      <div className="calibrationLabel">
+        <strong>{confidenceLabels[row.level]}</strong>
+        <small>
+          {row.answered === 0
+            ? 'no answers yet'
+            : `${row.correct}/${row.answered} right`}
+        </small>
+      </div>
+
+      <div
+        className="calibrationTrack"
+        role="img"
+        aria-label={`${confidenceLabels[row.level]}: claims ${claimedPercent}%, actual ${actualPercent === null ? 'not enough answers' : `${actualPercent}%`}`}
+      >
+        {actualPercent !== null && (
+          <div className={`calibrationFill ${over ? 'over' : 'under'}`} style={{ width: `${actualPercent}%` }} />
+        )}
+        <div className="calibrationClaim" style={{ left: `${claimedPercent}%` }} />
+      </div>
+
+      <div className="calibrationNumbers">
+        {actualPercent === null ? (
+          <small className="calibrationThin">needs more answers</small>
+        ) : (
+          <>
+            <strong>{actualPercent}%</strong>
+            <small>claims {claimedPercent}%</small>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Teach-back clips are the only thing the app puts on disk that a learner
+ * cannot read in an export, so the count and a way to delete them belong next
+ * to everything else about their data rather than buried in the drill.
+ */
+function RecordingsNote() {
+  const [count, setCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    if (!recordingsAvailable()) return;
+    countRecordings().then((total) => {
+      if (live) setCount(total);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (count === null || count === 0) return null;
+
+  return (
+    <p className="panelNote">
+      {count} spoken explanation{count === 1 ? '' : 's'} are stored in this browser and never uploaded.{' '}
+      <button
+        type="button"
+        className="linkButton"
+        onClick={async () => {
+          if (!window.confirm(`Delete ${count} recorded explanation${count === 1 ? '' : 's'}?`)) return;
+          await clearRecordings();
+          setCount(0);
+        }}
+      >
+        Delete them
+      </button>
+    </p>
   );
 }

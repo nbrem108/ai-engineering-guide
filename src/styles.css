@@ -580,3 +580,117 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Calibration — claimed confidence against measured accuracy.
+   The claim is a tick on the same track as the outcome bar, so the gap is the
+   shape you read rather than a subtraction you perform. */
+.calibrationHeadline { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; max-width: var(--measure); }
+.calibrationPanel.tone-over .calibrationHeadline { color: var(--attention); }
+.calibrationPanel.tone-good .calibrationHeadline { color: var(--good); }
+.panelCount { color: var(--faint); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+.calibrationRows { display: flex; flex-direction: column; }
+.calibrationRow {
+  display: grid; grid-template-columns: minmax(120px, 170px) 1fr minmax(90px, auto);
+  gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.calibrationRow:last-child { border-bottom: 0; }
+.calibrationLabel { display: flex; flex-direction: column; }
+.calibrationLabel strong { font-size: 0.95rem; font-weight: 600; }
+.calibrationLabel small { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.calibrationTrack { position: relative; height: 10px; background: var(--bg-hover); border-radius: 2px; }
+.calibrationFill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }
+/* Overclaiming is the failure worth seeing; underclaiming is merely wasteful. */
+.calibrationFill.over { background: var(--attention); }
+.calibrationClaim {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px;
+  background: var(--text);
+}
+.calibrationNumbers { display: flex; flex-direction: column; align-items: flex-end; }
+.calibrationNumbers strong { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.calibrationNumbers small, .calibrationThin { font-size: 0.78rem; color: var(--faint); }
+.calibrationFoot { margin: 12px 0 0; }
+
+@media (max-width: 720px) {
+  .calibrationRow { grid-template-columns: 1fr; gap: 6px; }
+  .calibrationNumbers { flex-direction: row; align-items: baseline; gap: 8px; }
+}
+
+/* A relationship question shows the pair once, then four readings of it. */
+.relationPair { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Ranking notes explain the gap between two positions, so they only appear
+   once the learner has committed to an order. */
+.slotNote { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 2px; max-width: var(--measure); }
+
+/* Scan — the learner's own material read against the catalog. */
+.scanView { display: flex; flex-direction: column; gap: 18px; }
+.scanInput {
+  width: 100%; min-height: 180px; resize: vertical; padding: 10px 12px;
+  font: inherit; font-size: 0.92rem; line-height: 1.5;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.scanInput:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.scanButtons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.scanHits { display: flex; flex-direction: column; }
+.scanHit { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.scanHit:last-child { border-bottom: 0; }
+.scanCheck { display: flex; align-items: start; padding-top: 2px; }
+.scanHitBody { min-width: 0; }
+.scanHitHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.scanHitHead small { color: var(--faint); font-size: 0.78rem; }
+.scanSnippet {
+  font-size: 0.88rem; color: var(--muted); margin-top: 4px; max-width: var(--measure);
+  border-left: 2px solid var(--border-strong); padding-left: 10px;
+}
+
+/* Gap routes — a footpath from ground the learner holds to the concept they
+   keep missing. Known steps read solid, the target reads unfinished. */
+.gapRoute { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.gapRoute:last-child { border-bottom: 0; }
+.gapHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gapHead strong { font-size: 1rem; }
+.gapHead small { font-size: 0.8rem; color: var(--muted); }
+.gapRoute.warn .gapHead small { color: var(--attention); }
+
+.gapSteps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 8px 0 0; padding: 0; }
+.gapSteps li { display: flex; align-items: center; gap: 4px; }
+.gapArrow { color: var(--faint); }
+.gapStep {
+  font: inherit; font-size: 0.85rem; cursor: pointer;
+  padding: 3px 8px; border-radius: var(--button-radius);
+  color: var(--muted); background: var(--bg);
+  border: 1px solid var(--border-strong); border-style: dashed;
+}
+.gapSteps li.known .gapStep { color: var(--text); border-style: solid; background: var(--surface-2); }
+.gapStep:hover { background: var(--bg-hover); }
+.gapNote { font-size: 0.85rem; color: var(--muted); margin: 8px 0; max-width: var(--measure); }
+
+/* Challenge codes — the seed is the drill, so sharing needs no server. */
+.challengePanel { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.challengePanel h3 { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: var(--label-transform); letter-spacing: 0.02em; }
+.challengePanel > p { font-size: 0.82rem; color: var(--muted); margin: 6px 0 10px; }
+.challengeCode { display: flex; gap: 6px; margin-bottom: 10px; }
+.challengeCode input {
+  flex: 1; min-width: 0; font: inherit; font-size: 0.82rem; letter-spacing: 0.04em;
+  padding: 6px 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.challengeError { font-size: 0.82rem; color: var(--bad); margin-top: 6px; }
+
+/* Teach-back — your own explanation, kept in this browser and played back
+   against the definition once the answer is revealed. */
+.teachBack { margin: 12px 0; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.teachControls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.teachControls small { font-size: 0.8rem; color: var(--faint); }
+.recordDot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--bad); margin-right: 6px; vertical-align: middle;
+}
+.teachAudio { display: block; width: 100%; max-width: 420px; margin-top: 10px; }
+.teachPrevious { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.teachPrevious strong { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.teachError { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
