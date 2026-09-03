@@ -25,6 +25,17 @@ describe('alias index', () => {
     }
   });
 
+  // A curated alias is a hand-asserted claim that this surface form means this
+  // concept, so it should not be demoted for being short.
+  it('treats a hand-curated surface form as a strong match', () => {
+    expect(index.get('p95')?.strength).toBe('strong');
+    expect(index.get('n+1')?.strength).toBe('strong');
+  });
+
+  it('does not demote a short but unmistakable title', () => {
+    expect(index.get('webhook')?.strength).toBe('strong');
+  });
+
   it('reads an acronym out of a title', () => {
     expect(index.get('llm')?.termId).toBe('llm');
     expect(index.get('large language model')?.termId).toBe('llm');
@@ -52,9 +63,12 @@ describe('scanning real material', () => {
   });
 
   it('picks the concepts out of a bug report', () => {
-    const found = ids('Dashboard is slow. p95 went from 200ms to 4s after the deploy. Looks like an N+1 in the tenant query.');
-    expect(found).toContain('latency');
-    expect(found).toContain('n-plus-one');
+    const result = scan('Dashboard is slow. p95 went from 200ms to 4s after the deploy. Looks like an N+1 in the tenant query.');
+    const strong = result.hits.filter((hit) => hit.strength === 'strong').map((hit) => hit.term.id);
+    expect(strong).toContain('latency');
+    expect(strong).toContain('n-plus-one');
+    // "query" and "tenant" are real titles but ordinary words here.
+    expect(strong).not.toContain('query');
   });
 
   // "dead letter queue" must not also register as a plain "queue": the generic
