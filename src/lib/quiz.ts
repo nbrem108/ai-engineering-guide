@@ -1,3 +1,4 @@
+import { rankingsFor } from '../data/rankings';
 import { relationKinds, relationsFor, type RelationKind, type TypedEdge } from '../data/relations';
 import type { Term } from '../data/types';
 import { createRng, hashSeed, pick, sample, shuffle, weightedSample, type Rng } from './rng';
@@ -29,7 +30,8 @@ export type QuizMode =
   | 'recall'
   | 'false-claim'
   | 'translate'
-  | 'relationship';
+  | 'relationship'
+  | 'ranking';
 
 export type ChoiceQuestion = {
   kind: 'choice';
@@ -43,16 +45,23 @@ export type ChoiceQuestion = {
   answer: string;
 };
 
+/**
+ * Anything the learner puts back into an order: a pipeline's steps, or four
+ * things ranked by scale. One shape because the interaction is identical; two
+ * modes because what is being tested is not.
+ */
 export type SequenceQuestion = {
   kind: 'sequence';
   id: string;
-  mode: 'sequence';
+  mode: 'sequence' | 'ranking';
   term: Term;
   prompt: string;
   lead: string;
   /** Presented out of order; the learner clicks them back into sequence. */
   shuffled: string[];
   answer: string[];
+  /** Per-position explanation, revealed only after committing. */
+  notes?: string[];
 };
 
 export type RecallQuestion = {
@@ -102,6 +111,7 @@ export const quizModes: QuizMode[] = [
   'false-claim',
   'translate',
   'relationship',
+  'ranking',
 ];
 
 export const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
@@ -159,6 +169,11 @@ export const quizModeCopy: Record<QuizMode, { label: string; title: string; desc
     label: 'Relationship',
     title: 'Name the connection',
     description: 'Two concepts and the link between them. Say what one actually does to the other.',
+  },
+  ranking: {
+    label: 'Order of magnitude',
+    title: 'Put them in order',
+    description: 'Rank four things by latency, cost or blast radius. No definition to recall, only a sense of scale.',
   },
 };
 
@@ -289,6 +304,8 @@ export function canBuild(mode: QuizMode, term: Term): boolean {
       return typeof term.scenario === 'string' && plainProse(term.scenario, term) !== null;
     case 'relationship':
       return relationsFor(term.id).length > 0;
+    case 'ranking':
+      return rankingsFor(term.id).length > 0;
     case 'recall':
       return true;
     case 'odd-one-out':
@@ -322,9 +339,46 @@ function buildForMode(mode: QuizMode, term: Term, pool: Term[], rng: Rng): Quest
       return buildTranslate(term, pool, rng);
     case 'relationship':
       return buildRelationship(term, pool, rng);
+    case 'ranking':
+      return buildRanking(term, rng);
     default:
       return null;
   }
+}
+
+/**
+ * Four things and an axis to sort them on.
+ *
+ * Unlike a sequence, the order is not a pipeline anyone wrote down — it is a
+ * claim about how big things are, so each position carries a note explaining
+ * the gap. The notes are withheld until the learner commits; handing them over
+ * first would hand over the ordering.
+ */
+function buildRanking(term: Term, rng: Rng): SequenceQuestion | null {
+  const sets = rankingsFor(term.id);
+  if (sets.length === 0) return null;
+  const set = pick(sets, rng);
+  const answer = set.items.map((item) => item.label);
+  if (answer.length < 3 || new Set(answer).size !== answer.length) return null;
+
+  let shuffled = shuffle(answer, rng);
+  let guard = 0;
+  while (shuffled.every((label, index) => label === answer[index]) && guard < 8) {
+    shuffled = shuffle(answer, rng);
+    guard += 1;
+  }
+
+  return {
+    kind: 'sequence',
+    id: `ranking:${set.id}`,
+    mode: 'ranking',
+    term,
+    lead: 'No definition to recall here — only a sense of scale.',
+    prompt: set.prompt,
+    shuffled,
+    answer,
+    notes: set.items.map((item) => item.note),
+  };
 }
 
 /**

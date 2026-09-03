@@ -316,6 +316,7 @@ function SequenceInput({
               <span className="slotNumber">{slot + 1}</span>
               <span className="slotText">{step ?? <em>empty</em>}</span>
               {committed && wrongHere && <span className="slotActual">should be: {question.answer[slot]}</span>}
+              {committed && question.notes?.[slot] && <span className="slotNote">{question.notes[slot]}</span>}
             </li>
           );
         })}
