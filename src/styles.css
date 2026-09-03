@@ -580,3 +580,39 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Calibration — claimed confidence against measured accuracy.
+   The claim is a tick on the same track as the outcome bar, so the gap is the
+   shape you read rather than a subtraction you perform. */
+.calibrationHeadline { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; max-width: var(--measure); }
+.calibrationPanel.tone-over .calibrationHeadline { color: var(--attention); }
+.calibrationPanel.tone-good .calibrationHeadline { color: var(--good); }
+.panelCount { color: var(--faint); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+.calibrationRows { display: flex; flex-direction: column; }
+.calibrationRow {
+  display: grid; grid-template-columns: minmax(120px, 170px) 1fr minmax(90px, auto);
+  gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.calibrationRow:last-child { border-bottom: 0; }
+.calibrationLabel { display: flex; flex-direction: column; }
+.calibrationLabel strong { font-size: 0.95rem; font-weight: 600; }
+.calibrationLabel small { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.calibrationTrack { position: relative; height: 10px; background: var(--bg-hover); border-radius: 2px; }
+.calibrationFill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--accent); }
+/* Overclaiming is the failure worth seeing; underclaiming is merely wasteful. */
+.calibrationFill.over { background: var(--attention); }
+.calibrationClaim {
+  position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px;
+  background: var(--text);
+}
+.calibrationNumbers { display: flex; flex-direction: column; align-items: flex-end; }
+.calibrationNumbers strong { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.calibrationNumbers small, .calibrationThin { font-size: 0.78rem; color: var(--faint); }
+.calibrationFoot { margin: 12px 0 0; }
+
+@media (max-width: 720px) {
+  .calibrationRow { grid-template-columns: 1fr; gap: 6px; }
+  .calibrationNumbers { flex-direction: row; align-items: baseline; gap: 8px; }
+}
