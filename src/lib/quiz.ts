@@ -177,6 +177,30 @@ export const quizModeCopy: Record<QuizMode, { label: string; title: string; desc
   },
 };
 
+/**
+ * A stable one-character token per mode, for encoding a drill into a short
+ * code. Deliberately explicit rather than an index into `quizModes`: adding a
+ * mode must never change what an existing code means.
+ */
+export const quizModeToken: Record<QuizMode, string> = {
+  definition: 'd',
+  reverse: 'r',
+  example: 'x',
+  pitfall: 'p',
+  scenario: 's',
+  'odd-one-out': 'o',
+  sequence: 'q',
+  recall: 'c',
+  'false-claim': 'f',
+  translate: 't',
+  relationship: 'l',
+  ranking: 'k',
+};
+
+export const quizModeByToken = new Map(
+  (Object.entries(quizModeToken) as [QuizMode, string][]).map(([mode, token]) => [token, mode]),
+);
+
 export type BuildOptions = {
   terms: Term[];
   count?: number;
