@@ -646,3 +646,25 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
   font-size: 0.88rem; color: var(--muted); margin-top: 4px; max-width: var(--measure);
   border-left: 2px solid var(--border-strong); padding-left: 10px;
 }
+
+/* Gap routes — a footpath from ground the learner holds to the concept they
+   keep missing. Known steps read solid, the target reads unfinished. */
+.gapRoute { padding: 12px 0; border-bottom: 1px solid var(--border); }
+.gapRoute:last-child { border-bottom: 0; }
+.gapHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gapHead strong { font-size: 1rem; }
+.gapHead small { font-size: 0.8rem; color: var(--muted); }
+.gapRoute.warn .gapHead small { color: var(--attention); }
+
+.gapSteps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 8px 0 0; padding: 0; }
+.gapSteps li { display: flex; align-items: center; gap: 4px; }
+.gapArrow { color: var(--faint); }
+.gapStep {
+  font: inherit; font-size: 0.85rem; cursor: pointer;
+  padding: 3px 8px; border-radius: var(--button-radius);
+  color: var(--muted); background: var(--bg);
+  border: 1px solid var(--border-strong); border-style: dashed;
+}
+.gapSteps li.known .gapStep { color: var(--text); border-style: solid; background: var(--surface-2); }
+.gapStep:hover { background: var(--bg-hover); }
+.gapNote { font-size: 0.85rem; color: var(--muted); margin: 8px 0; max-width: var(--measure); }
