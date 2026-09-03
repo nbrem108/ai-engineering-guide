@@ -79,11 +79,21 @@ The look is a plain tool, defined entirely by tokens at the top of
 - One `--font` token per theme, always a system stack. No web fonts and no
   `@font-face`; the app works offline. No decorative eyebrows or tracked
   uppercase outside a theme's own `--label-transform`.
-- Separate sections with a `--border` rule, not a boxed card. Buttons, inputs
-  and chips are the only things with borders on all four sides.
+- Three surface planes, no shadows. The page is `--bg`; a structural container
+  (filter bar, concept list, term card, a view's sidebar) sits on `--surface-1`;
+  a block nested inside one of those sits on `--surface-2`. Depth comes from
+  tone, never from `box-shadow`. Within a container, keep separating sections
+  with a `--border` rule rather than nesting another box.
+- Buttons, inputs and chips are the only things with borders on all four sides.
+  A control sitting on a surface takes `background: var(--bg)` so it reads as
+  interactive against its container.
 - Cap prose containers at `--measure` (70ch).
 - `--attention` (red) means exactly one thing: a confident miss. `--bad` is a
   wrong answer. Do not reuse either for emphasis.
+- `--accent` is a fill colour; `--accent-text` is the same idea at text
+  contrast. Accent-coloured *text* and links must use `--accent-text`, because a
+  theme is free to make `--accent` a bright fill — brutalist yellow is
+  unreadable as text on white, so it overrides `--accent-text` to blue.
 - The five `--band-*` colours are the shared mastery key. Any new surface that
   shows mastery must use them rather than inventing its own scale.
 - Themes are token blocks under `:root[data-theme=...]` in `src/styles.css`,
