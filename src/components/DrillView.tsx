@@ -2,6 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { terms as allTerms, categories, type Category } from '../data/terms';
 import type { Term } from '../data/types';
 import { relationCopy } from '../data/relations';
+import {
+  buildChallengeDrill,
+  decodeChallenge,
+  encodeChallenge,
+  newChallenge,
+  type Challenge,
+} from '../lib/challenge';
 import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
@@ -29,6 +36,8 @@ export function DrillView({
   const [length, setLength] = useState(10);
   const [seed, setSeed] = useState(() => `${Date.now()}`);
   const [responses, setResponses] = useState<Record<string, Response>>({});
+  // When set, the drill comes from a shared code instead of the sidebar.
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
 
   const pool = useMemo(() => {
     const base = focusTerms ?? allTerms;
@@ -36,18 +45,24 @@ export function DrillView({
   }, [focusTerms, category]);
 
   const questions = useMemo(
-    () => buildDrill({ terms: pool, count: length, modes, seed, records }),
+    () =>
+      challenge
+        ? buildChallengeDrill(challenge, allTerms)
+        : buildDrill({ terms: pool, count: length, modes, seed, records }),
     // `records` is deliberately excluded: re-weighting mid-drill would rebuild
     // the questions under the learner as they answer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pool, length, modes, seed],
+    [pool, length, modes, seed, challenge],
   );
 
   useEffect(() => {
     setResponses({});
   }, [questions]);
 
-  const newDrill = useCallback(() => setSeed(`${Date.now()}-${Math.random()}`), []);
+  const newDrill = useCallback(() => {
+    setChallenge(null);
+    setSeed(`${Date.now()}-${Math.random()}`);
+  }, []);
 
   const toggleMode = (mode: QuizMode) => {
     setModes((current) => {
@@ -83,7 +98,20 @@ export function DrillView({
           </small>
         </div>
 
-        {focusTerms && (
+        {challenge && (
+          <div className="focusBanner">
+            <strong>Challenge drill</strong>
+            <p>
+              Built from a shared code, so these are the same {challenge.length} questions in everyone's browser. Your
+              own review history is not used to pick them.
+            </p>
+            <button type="button" className="linkButton" onClick={newDrill}>
+              Back to your own drill
+            </button>
+          </div>
+        )}
+
+        {focusTerms && !challenge && (
           <div className="focusBanner">
             <strong>Focused drill</strong>
             <p>{focusLabel}</p>
@@ -124,6 +152,14 @@ export function DrillView({
         <button type="button" className="primary" onClick={newDrill}>
           New drill
         </button>
+
+        <ChallengePanel
+          challenge={challenge}
+          modes={modes}
+          category={category === ALL_CATEGORIES ? null : category}
+          length={length}
+          onChallenge={setChallenge}
+        />
       </aside>
 
       <div className="questionStack">
@@ -430,5 +466,107 @@ function Feedback({ question, correct, confidence }: { question: Question; corre
       </p>
       {!correct && <p className="feedbackPitfall">Watch for: {question.term.pitfall}</p>}
     </div>
+  );
+}
+
+/**
+ * Share a drill as a code.
+ *
+ * The builder is already seeded and deterministic, so a seed *is* a drill —
+ * which means two people can answer identical questions with no account, no
+ * server and nothing to sync. Minting a challenge deliberately starts a new
+ * seed rather than encoding the drill already on screen: the one on screen was
+ * weighted by this learner's review history and would not survive the trip.
+ */
+function ChallengePanel({
+  challenge,
+  modes,
+  category,
+  length,
+  onChallenge,
+}: {
+  challenge: Challenge | null;
+  modes: QuizMode[];
+  category: string | null;
+  length: number;
+  onChallenge: (challenge: Challenge | null) => void;
+}) {
+  const [minted, setMinted] = useState<string | null>(null);
+  const [entry, setEntry] = useState('');
+  const [rejected, setRejected] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const code = challenge ? encodeChallenge(challenge) : minted;
+
+  const mint = () => {
+    const next = newChallenge(modes, category, length);
+    setMinted(encodeChallenge(next));
+    setCopied(false);
+    onChallenge(next);
+  };
+
+  const open = () => {
+    const decoded = decodeChallenge(entry, categories);
+    setRejected(!decoded);
+    if (decoded) {
+      setMinted(null);
+      setEntry('');
+      onChallenge(decoded);
+    }
+  };
+
+  return (
+    <section className="challengePanel">
+      <h3>Challenge someone</h3>
+      <p>Same questions, same order, in any browser. Nothing is uploaded — the code is the drill.</p>
+
+      {code ? (
+        <div className="challengeCode">
+          <input readOnly value={code} aria-label="Challenge code" onFocus={(event) => event.target.select()} />
+          <button
+            type="button"
+            className="secondary"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                setCopied(true);
+              } catch {
+                // Clipboard access can be refused; the field is selectable.
+                setCopied(false);
+              }
+            }}
+          >
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="secondary" onClick={mint}>
+          Create a challenge
+        </button>
+      )}
+
+      <label className="sidebarField">
+        Or open one
+        <input
+          type="text"
+          value={entry}
+          placeholder="FG1-…"
+          spellCheck={false}
+          onChange={(event) => {
+            setEntry(event.target.value);
+            setRejected(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') open();
+          }}
+        />
+      </label>
+      {entry.trim().length > 0 && (
+        <button type="button" className="secondary" onClick={open}>
+          Open challenge
+        </button>
+      )}
+      {rejected && <p className="challengeError">That is not a challenge code.</p>}
+    </section>
   );
 }

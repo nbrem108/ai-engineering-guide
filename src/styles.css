@@ -668,3 +668,15 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .gapSteps li.known .gapStep { color: var(--text); border-style: solid; background: var(--surface-2); }
 .gapStep:hover { background: var(--bg-hover); }
 .gapNote { font-size: 0.85rem; color: var(--muted); margin: 8px 0; max-width: var(--measure); }
+
+/* Challenge codes — the seed is the drill, so sharing needs no server. */
+.challengePanel { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.challengePanel h3 { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: var(--label-transform); letter-spacing: 0.02em; }
+.challengePanel > p { font-size: 0.82rem; color: var(--muted); margin: 6px 0 10px; }
+.challengeCode { display: flex; gap: 6px; margin-bottom: 10px; }
+.challengeCode input {
+  flex: 1; min-width: 0; font: inherit; font-size: 0.82rem; letter-spacing: 0.04em;
+  padding: 6px 8px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+}
+.challengeError { font-size: 0.82rem; color: var(--bad); margin-top: 6px; }
