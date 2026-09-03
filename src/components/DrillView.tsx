@@ -10,6 +10,7 @@ import {
   type Challenge,
 } from '../lib/challenge';
 import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
+import { useTeachBack } from '../hooks/useTeachBack';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
 import { Empty } from './primitives';
@@ -402,6 +403,8 @@ function RecallInput({
       <p className="recallTerm">{question.prompt}</p>
       <p className="recallHint">Say or write your own definition, an example, and how it goes wrong. Then reveal.</p>
 
+      <TeachBack termId={question.term.id} revealed={revealed || committed} />
+
       {!revealed && !committed ? (
         <button type="button" className="secondary" onClick={() => setRevealed(true)} disabled={!canReveal} title={canReveal ? undefined : 'Say how sure you are first'}>
           Reveal the answer
@@ -569,4 +572,64 @@ function ChallengePanel({
       {rejected && <p className="challengeError">That is not a challenge code.</p>}
     </section>
   );
+}
+
+/**
+ * Record the explanation, then meet the one you gave last time.
+ *
+ * Self-grading free recall is the weakest signal in the app, because nobody is
+ * a fair judge of an explanation they have already forgotten giving. Hearing
+ * what you actually said three weeks ago, next to what the definition actually
+ * says, is a harsher and more useful referee than a pair of buttons — and it
+ * needs no transcription, no scoring and no upload to work.
+ *
+ * The previous clip stays hidden until the answer is revealed, so it cannot be
+ * used as a hint for the attempt in progress.
+ */
+function TeachBack({ termId, revealed }: { termId: string; revealed: boolean }) {
+  const teach = useTeachBack(termId);
+  if (!teach.supported) return null;
+
+  return (
+    <div className="teachBack">
+      <div className="teachControls">
+        {teach.recording ? (
+          <button type="button" className="secondary recording" onClick={teach.stop}>
+            <span className="recordDot" aria-hidden="true" /> Stop recording
+          </button>
+        ) : (
+          <button type="button" className="secondary" onClick={teach.start}>
+            {teach.current ? 'Record again' : 'Record your explanation'}
+          </button>
+        )}
+        {teach.current && !teach.recording && (
+          <small>
+            {teach.current.seconds}s, kept in this browser only
+          </small>
+        )}
+      </div>
+
+      {teach.error && <p className="teachError">{teach.error}</p>}
+
+      {teach.current && !teach.recording && (
+        <audio className="teachAudio" controls src={teach.current.url} aria-label="Your explanation just now" />
+      )}
+
+      {revealed && teach.previous && teach.previousUrl && (
+        <div className="teachPrevious">
+          <strong>You explained this {relativeDays(teach.previous.at)}</strong>
+          <audio className="teachAudio" controls src={teach.previousUrl} aria-label="Your previous explanation" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function relativeDays(at: number, now = Date.now()): string {
+  const days = Math.floor((now - at) / 86_400_000);
+  if (days <= 0) return 'earlier today';
+  if (days === 1) return 'yesterday';
+  if (days < 14) return `${days} days ago`;
+  if (days < 60) return `${Math.round(days / 7)} weeks ago`;
+  return `${Math.round(days / 30)} months ago`;
 }

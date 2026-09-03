@@ -680,3 +680,17 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
   border: 1px solid var(--border-strong); border-radius: var(--radius);
 }
 .challengeError { font-size: 0.82rem; color: var(--bad); margin-top: 6px; }
+
+/* Teach-back — your own explanation, kept in this browser and played back
+   against the definition once the answer is revealed. */
+.teachBack { margin: 12px 0; padding: 12px; background: var(--surface-2); border-radius: var(--radius); }
+.teachControls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.teachControls small { font-size: 0.8rem; color: var(--faint); }
+.recordDot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--bad); margin-right: 6px; vertical-align: middle;
+}
+.teachAudio { display: block; width: 100%; max-width: 420px; margin-top: 10px; }
+.teachPrevious { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.teachPrevious strong { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.teachError { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
