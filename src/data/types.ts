@@ -77,3 +77,36 @@ export type PathStage = {
   goal: string;
   termIds: string[];
 };
+
+/**
+ * A role's success profile, expressed as competency areas over catalog terms.
+ *
+ * `basis` distinguishes a profile transcribed from a supplied role document
+ * from one assembled out of how the supplied documents describe a neighbouring
+ * role. The UI shows the difference rather than implying an authority the
+ * second kind does not have.
+ */
+export type SuccessProfile = {
+  id: string;
+  title: string;
+  basis: 'profile-document' | 'inferred';
+  blurb: string;
+  /** The sentence the role is actually judged on. */
+  successLooksLike: string;
+  /** What the profile explicitly rules out. Shown as-is; it is the sharpest part. */
+  notSuccess: string[];
+  areas: ProfileArea[];
+};
+
+/**
+ * One competency inside a profile. Areas count equally toward readiness
+ * whatever their size — a role is a set of things you must be able to do, not
+ * a pile of vocabulary.
+ */
+export type ProfileArea = {
+  id: string;
+  title: string;
+  /** What the role document asks of you here, in its own register. */
+  expectation: string;
+  termIds: string[];
+};

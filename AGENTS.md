@@ -47,9 +47,10 @@ loudly if it happens again.
 | `src/data/catalog/*.ts` | The concepts, split by domain |
 | `src/data/terms.ts` | Combines catalogs, derives indexes |
 | `src/data/paths.ts` | Curated learning routes |
+| `src/data/profiles.ts` | Role success profiles: competency areas over catalog terms |
 | `src/data/relations.ts` | Typed edges: what one concept does to another |
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -74,6 +75,50 @@ and `data/rankings.ts`, and are additive: an untyped `related` link stays valid
 everywhere, and a term with no ranking set simply never draws that mode. Both
 are hand-written rather than inferred, because adjacency does not tell you which
 way a verb points and no catalog field tells you how big things are.
+
+**A category has to carry a whole drill on its own.** The Drill view filters by
+category, so a thin one degenerates into the same definition question every
+session — which is what "LLMs & Prompting" did while it held nine terms, no
+`visual`, and no ranking set. Two tests in `lib/quiz.test.ts` enforce the floor:
+every category must be able to build, and actually draw, all ten modes that do
+not structurally require a second category. Adding a category, or a term to a
+thin one, means adding the `visual` and the ranking set that go with it.
+(`odd-one-out` and `false-claim` are the two exempt modes: both need a term from
+a *different* category, so neither can be built inside a single-category
+filter. That is a genuine hole in a filtered drill, not a content gap.)
+
+## Role readiness
+
+`data/profiles.ts` describes what a role is judged on, as competency areas over
+real catalog terms; `lib/readiness.ts` scores those areas from the same review
+records everything else uses. There is no separate quiz score to keep, which is
+the point — readiness cannot be claimed without having answered questions.
+
+Three decisions carry the honesty of the number, and each has a test in
+`lib/readiness.test.ts`. Do not "fix" any of them into a friendlier score:
+
+- **An unreviewed term counts as zero, not as absent.** Averaging only what the
+  learner has studied would report 90% readiness to somebody who answered four
+  questions. `coverage` is reported next to the score so a low number can be
+  read as *untested* rather than *wrong*.
+- **The verdict is capped by the weakest area, not lifted by the average.** A
+  role is a set of things you must be able to do; an average is precisely the
+  statistic that hides a hole in one of them. The cap is `developing` rather
+  than `early`, because telling somebody with six solid areas that they are
+  "early" is its own kind of dishonesty.
+- **Every applicable reason is reported, not just the binding one.** `limits`
+  collects a sentence per cap. Recording only the lowest would hide a real
+  problem behind a worse one, and both have to be fixed.
+
+Areas count equally whatever their size, and no term appears twice inside one
+profile — an area's score has to mean something on its own for the weakest-area
+verdict to be readable. `profiles.test.ts` enforces both, plus that every area
+can actually build a drill: an area that cannot produce questions is a score
+nobody could ever move.
+
+A profile's `basis` says whether it was transcribed from a supplied role
+document or assembled from how those documents describe a neighbouring role.
+The UI shows the difference. Do not quietly promote an inferred profile.
 
 ## Scanning pasted text
 
