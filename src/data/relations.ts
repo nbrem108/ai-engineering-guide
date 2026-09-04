@@ -267,6 +267,120 @@ export const typedEdges: TypedEdge[] = [
   edge('stakeholder-map', 'precedes', 'workflow-mapping'),
   edge('acceptance-criteria', 'precedes', 'definition-of-done'),
   edge('fallback-workflow', 'prevents', 'incident'),
+  // --- LLM mechanics ------------------------------------------------------
+  edge('message-role', 'enables', 'system-prompt'),
+  edge('prompt-template', 'enables', 'prompt-versioning'),
+  edge('sampling-parameters', 'part-of', 'non-determinism'),
+  edge('temperature', 'part-of', 'sampling-parameters'),
+  edge('stop-sequence', 'prevents', 'token-budget'),
+  edge('extended-thinking', 'kind-of', 'chain-of-thought'),
+  edge('extended-thinking', 'trades-off', 'time-to-first-token'),
+  edge('non-determinism', 'prevents', 'regression-test'),
+  edge('multimodal-input', 'enables', 'document-parsing'),
+  edge('prompt-versioning', 'measures', 'prompt-engineering'),
+
+  // --- Retrieval ----------------------------------------------------------
+  edge('document-parsing', 'precedes', 'chunking'),
+  edge('query-rewriting', 'precedes', 'retrieval'),
+  edge('metadata-filter', 'precedes', 'reranking'),
+  edge('metadata-filter', 'enables', 'tenant-boundary'),
+  edge('top-k', 'precedes', 'reranking'),
+  edge('top-k', 'trades-off', 'token-budget'),
+  edge('index-freshness', 'measures', 'ingestion-pipeline'),
+  edge('context-compaction', 'prevents', 'context-window'),
+  edge('context-compaction', 'part-of', 'context-engineering'),
+  edge('context-engineering', 'enables', 'rag'),
+  edge('provenance', 'prevents', 'hallucination'),
+
+  // --- Agents -------------------------------------------------------------
+  edge('task-decomposition', 'precedes', 'agent-loop'),
+  edge('subagent', 'prevents', 'context-window'),
+  edge('step-limit', 'prevents', 'agent-loop'),
+  edge('tool-error-recovery', 'part-of', 'agent-loop'),
+  edge('agent-permission-scope', 'prevents', 'jailbreak'),
+  edge('agent-permission-scope', 'kind-of', 'least-privilege'),
+  edge('deterministic-workflow', 'trades-off', 'agent'),
+  edge('mcp', 'enables', 'tool-calling'),
+
+  // --- Evaluation ---------------------------------------------------------
+  edge('failure-taxonomy', 'precedes', 'golden-dataset'),
+  edge('inter-rater-agreement', 'measures', 'model-evaluation-rubric'),
+  edge('model-evaluation-rubric', 'enables', 'llm-as-judge'),
+  edge('ab-test', 'kind-of', 'online-evaluation'),
+  edge('ab-test', 'measures', 'canary-release'),
+  edge('precision-and-recall', 'measures', 'confidence-threshold'),
+  edge('quality-drift', 'measures', 'index-freshness'),
+  edge('online-evaluation', 'prevents', 'quality-drift'),
+  edge('llm-tracing', 'kind-of', 'distributed-tracing'),
+  edge('llm-tracing', 'measures', 'agent-loop'),
+
+  // --- Serving ------------------------------------------------------------
+  edge('model-version-pinning', 'prevents', 'quality-drift'),
+  edge('model-deprecation', 'precedes', 'model-version-pinning'),
+  edge('batch-inference', 'trades-off', 'latency'),
+  edge('throughput', 'trades-off', 'cost-per-request'),
+  edge('model-routing', 'enables', 'cost-per-request'),
+  edge('fallback-model', 'enables', 'graceful-degradation'),
+  edge('backoff', 'part-of', 'retry-policy'),
+  edge('semantic-cache', 'prevents', 'throughput'),
+
+  // --- AI security --------------------------------------------------------
+  edge('indirect-injection', 'kind-of', 'prompt-injection'),
+  edge('pii-redaction', 'enables', 'model-data-boundary'),
+  edge('model-supply-chain', 'part-of', 'supply-chain'),
+
+  // --- Service decomposition ----------------------------------------------
+  edge('database-per-service', 'enables', 'microservice'),
+  edge('database-per-service', 'prevents', 'distributed-monolith'),
+  edge('anti-corruption-layer', 'part-of', 'bounded-context'),
+  edge('anti-corruption-layer', 'enables', 'strangler-fig'),
+  edge('strangler-fig', 'kind-of', 'rollout-plan'),
+  edge('cqrs', 'enables', 'denormalization'),
+  edge('event-sourcing', 'enables', 'cqrs'),
+  edge('event-sourcing', 'kind-of', 'audit-log'),
+  edge('capability-map', 'precedes', 'service-boundary'),
+  edge('service-owner', 'part-of', 'capability-map'),
+
+  // --- Messaging ----------------------------------------------------------
+  edge('pub-sub', 'enables', 'choreography'),
+  edge('event-bus', 'part-of', 'pub-sub'),
+  edge('domain-event', 'precedes', 'event-bus'),
+  edge('at-least-once-delivery', 'precedes', 'idempotent-consumer'),
+  edge('consumer-group', 'enables', 'throughput'),
+  edge('message-ordering', 'prevents', 'race-condition'),
+  edge('consumer-group', 'trades-off', 'message-ordering'),
+  edge('backpressure', 'prevents', 'cascading-failure'),
+  edge('schema-registry', 'prevents', 'version-skew'),
+  edge('schema-registry', 'measures', 'backward-compatibility'),
+
+  // --- Distributed resilience ---------------------------------------------
+  edge('bulkhead', 'prevents', 'cascading-failure'),
+  edge('timeout-budget', 'prevents', 'retry-storm'),
+  edge('retry-policy', 'trades-off', 'retry-storm'),
+  edge('load-shedding', 'kind-of', 'graceful-degradation'),
+  edge('load-shedding', 'prevents', 'backpressure'),
+  edge('timeout-budget', 'measures', 'latency'),
+
+  // --- Platform -----------------------------------------------------------
+  edge('rolling-update', 'kind-of', 'rollout-plan'),
+  edge('rolling-update', 'precedes', 'version-skew'),
+  edge('replica', 'part-of', 'horizontal-scaling'),
+  edge('resource-limits', 'prevents', 'restart-loop'),
+  edge('configmap', 'kind-of', 'environment-variable'),
+  edge('namespace-isolation', 'enables', 'tenant-boundary'),
+  edge('network-policy', 'part-of', 'namespace-isolation'),
+  edge('network-policy', 'kind-of', 'least-privilege'),
+  edge('sticky-session', 'trades-off', 'stateless-service'),
+  edge('sticky-session', 'part-of', 'load-balancer'),
+  // --- Code quality -------------------------------------------------------
+  edge('continuous-integration', 'prevents', 'merge-conflict'),
+  edge('flaky-test', 'prevents', 'continuous-integration'),
+  edge('test-fixture', 'part-of', 'unit-test'),
+  edge('test-coverage', 'measures', 'unit-test'),
+  edge('code-review', 'part-of', 'pull-request'),
+  edge('refactor', 'prevents', 'technical-debt'),
+  edge('regression-test', 'enables', 'refactor'),
+  edge('technical-debt', 'trades-off', 'acceptance-criteria'),
 ];
 
 /** Every typed edge touching a term, in either direction. */

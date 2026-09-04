@@ -236,6 +236,264 @@ export const rankingSets: RankingSet[] = [
       { label: 'A total outage lasting six hours', note: 'Past the budget for most monthly targets, in one afternoon.' },
     ],
   },
+  // --- AI systems: scale intuition the definitions do not carry -----------
+  {
+    id: 'grounding-strength',
+    termId: 'hallucination',
+    prompt: 'Order these measures by how much they reduce invented answers, least first.',
+    items: [
+      { label: 'Telling the model in the prompt not to make things up', note: 'Costs nothing and buys almost nothing, because the model cannot tell which of its claims are invented.' },
+      { label: 'Adding examples of good answers to the prompt', note: 'Shapes the style and the shape of an answer far more than it shapes its truth.' },
+      { label: 'Retrieving source passages and requiring citations', note: 'The first real change: there is now something a claim can be checked against.' },
+      { label: 'Refusing to answer when nothing relevant was retrieved', note: 'The only one that removes the failure rather than making it less likely.' },
+    ],
+  },
+  {
+    id: 'eval-confidence',
+    termId: 'eval',
+    prompt: 'Order these ways of knowing a change worked by how much confidence they give, least first.',
+    items: [
+      { label: 'Trying three examples by hand and liking the output', note: 'Measures the three cases you happened to think of while feeling optimistic.' },
+      { label: 'Running a frozen set of cases with known answers', note: 'Repeatable and comparable across changes, but only over the cases somebody wrote down.' },
+      { label: 'Grading a sample of real production traffic', note: 'Real distribution, including the inputs nobody would have invented.' },
+      { label: 'Splitting live traffic and comparing an outcome metric', note: 'Measures what users actually did differently, which is the only claim that survives a board meeting.' },
+    ],
+  },
+  {
+    id: 'guardrail-strength',
+    termId: 'guardrail',
+    prompt: 'Order these controls by how hard they are to talk past, weakest first.',
+    items: [
+      { label: 'An instruction in the prompt saying not to do it', note: 'Advisory. Anything written in text can be argued with in text.' },
+      { label: 'A filter scanning the output before it is shown', note: 'Catches the obvious shapes and misses the paraphrase.' },
+      { label: 'A schema the output must parse into', note: 'Structurally enforced, so a refusal is a parse failure rather than a judgement call.' },
+      { label: 'A credential that cannot perform the action at all', note: 'Nothing to talk past. The service refuses regardless of what the model was convinced of.' },
+    ],
+  },
+  {
+    id: 'autonomy-risk',
+    termId: 'agent-loop',
+    prompt: 'Order these designs by how much can go wrong in a single run, least first.',
+    items: [
+      { label: 'One call, no tools, output shown to a person', note: 'The worst case is a bad sentence that somebody reads before acting on it.' },
+      { label: 'A fixed sequence of steps with a model in one of them', note: 'The path is known, so the blast radius is whatever that one step touches.' },
+      { label: 'A loop choosing its own steps with read-only access', note: 'It can waste time and money, and it can read things you did not picture it reading.' },
+      { label: 'A loop with write access and no ceiling on its steps', note: 'It can do unbounded damage, unboundedly many times, before anyone notices.' },
+    ],
+  },
+  {
+    id: 'multimodal-token-cost',
+    termId: 'multimodal-input',
+    prompt: 'Order these by roughly how many tokens they consume, fewest first.',
+    items: [
+      { label: 'A one-line question', note: 'A dozen tokens. Free, in practice.' },
+      { label: 'A page of plain text', note: 'Around 500 tokens, and the model reads every word of it.' },
+      { label: 'A screenshot of that same page', note: 'Well over a thousand — the picture of the words costs several times what the words cost.' },
+      { label: 'A short video clip', note: 'Sampled into many frames, each priced like an image. This is where budgets disappear.' },
+    ],
+  },
+  {
+    id: 'answer-architecture-cost',
+    termId: 'cost-per-request',
+    prompt: 'Order these architectures by what one answer costs to serve, cheapest first.',
+    items: [
+      { label: 'A cache hit on an identical question', note: 'No model runs at all, so the only cost is the lookup.' },
+      { label: 'A single call to a small model', note: 'One generation, priced at the cheapest tier that can do the job.' },
+      { label: 'Retrieval, a rerank, then a generation', note: 'Three or four billable calls, and the retrieved context makes the last one the expensive one.' },
+      { label: 'The same pipeline with long reasoning and a grader', note: 'Reasoning tokens nobody reads, plus a second model call to check the first.' },
+    ],
+  },
+  {
+    id: 'data-exposure',
+    termId: 'model-data-boundary',
+    prompt: 'Order these deployments by how much customer data leaves their control, least first.',
+    items: [
+      { label: 'Weights running inside the customer’s own network', note: 'Nothing leaves. This is what regulated buyers ask for and rarely want to pay for.' },
+      { label: 'A vendor API with contractual zero retention', note: 'Data crosses the boundary and is not kept, which is a promise rather than a mechanism.' },
+      { label: 'A vendor API retaining inputs for abuse review', note: 'Copies exist on somebody else’s disk for a stated window, and that window is in the contract.' },
+      { label: 'A consumer product that trains on what is typed into it', note: 'The data becomes part of a model other people use. There is no recall from here.' },
+    ],
+  },
+  {
+    id: 'injection-exposure',
+    termId: 'indirect-injection',
+    prompt: 'Order these content sources by how safe they are to feed a model that holds tools, safest first.',
+    items: [
+      { label: 'Instruction text your own team wrote and reviewed', note: 'Trusted because somebody is accountable for every line of it.' },
+      { label: 'Internal documents from an approved system', note: 'Trusted in practice, and still a path in if anyone can edit that wiki.' },
+      { label: 'A file uploaded by the customer', note: 'Chosen by someone outside your organisation, and read with your permissions.' },
+      { label: 'A web page the model decided to fetch', note: 'Content chosen by the model from a source chosen by nobody. Assume it is hostile.' },
+    ],
+  },
+
+  // --- Microservices: the same, for distributed systems -------------------
+  {
+    id: 'failure-spread',
+    termId: 'cascading-failure',
+    prompt: 'Order these failures by how far they spread, least first.',
+    items: [
+      { label: 'One instance killed for exceeding its memory ceiling', note: 'The platform replaces it and the other instances absorb the traffic.' },
+      { label: 'A slow dependency called through its own connection pool', note: 'Calls to it queue and fail; everything not calling it carries on.' },
+      { label: 'A slow dependency called through a shared pool', note: 'It occupies every connection in the process, so unrelated work starves behind it.' },
+      { label: 'The database every service reads from saturating', note: 'Nothing has an alternative, so the whole product is down at once.' },
+    ],
+  },
+  {
+    id: 'consistency-coordination',
+    termId: 'saga',
+    prompt: 'Order these approaches by how much coordination they need, least first.',
+    items: [
+      { label: 'A transaction inside one service and one store', note: 'The database does the work. Nothing has to be designed.' },
+      { label: 'A write plus an outbox row, published afterwards', note: 'One transaction still, with delivery made somebody else’s problem after it commits.' },
+      { label: 'A sequence of local steps with a compensation for each', note: 'Every step needs an undo written by hand, and the undo can fail too.' },
+      { label: 'A distributed commit across several stores at once', note: 'Every participant blocks on every other. This is why almost nobody does it.' },
+    ],
+  },
+  {
+    id: 'delivery-guarantees',
+    termId: 'at-least-once-delivery',
+    prompt: 'Order these delivery guarantees from weakest to strongest.',
+    items: [
+      { label: 'Send and never check', note: 'The message may simply not arrive, and nothing anywhere will say so.' },
+      { label: 'Delivered at most one time', note: 'Never duplicated, sometimes lost. Fine for a metric, wrong for a payment.' },
+      { label: 'Delivered one or more times', note: 'Never lost, sometimes doubled. What almost every real broker actually offers.' },
+      { label: 'Delivered one or more times, into a consumer that deduplicates', note: 'Never lost and never applied twice — built by you, on top of the line above.' },
+    ],
+  },
+  {
+    id: 'ship-independence',
+    termId: 'distributed-monolith',
+    prompt: 'Order these architectures by how independently one team can ship, least first.',
+    items: [
+      { label: 'Separate deployables sharing one database schema', note: 'Worse than a monolith: a coordinated release, plus the network in between.' },
+      { label: 'A single deployable with one release train', note: 'Everyone ships together, but at least the coupling is visible and the calls are local.' },
+      { label: 'Services owning their own stores, calling each other synchronously', note: 'Deployable alone, but a slow neighbour is still your outage.' },
+      { label: 'Services owning their own stores, reacting to published facts', note: 'A consumer can be added, changed, or removed without touching the producer.' },
+    ],
+  },
+  {
+    id: 'timeout-chain',
+    termId: 'timeout-budget',
+    prompt: 'Order these call chains by how long a user can end up waiting, shortest first.',
+    items: [
+      { label: 'One hop with a 300 millisecond ceiling', note: 'The worst case is stated, and it is a third of a second.' },
+      { label: 'Three hops sharing a two-second allowance', note: 'The total is fixed in advance and divided up, so depth does not change it.' },
+      { label: 'Five hops each allowing themselves ten seconds', note: 'Nobody chose fifty seconds. It is what independently reasonable numbers multiply to.' },
+      { label: 'The same five hops, each retrying three times', note: 'The multiplication now happens twice, and the user gave up long ago.' },
+    ],
+  },
+  {
+    id: 'tenant-separation',
+    termId: 'tenant-boundary',
+    prompt: 'Order these separations by how strongly they keep customers apart, weakest first.',
+    items: [
+      { label: 'A tenant column filtered by application code', note: 'One forgotten clause in one query is a cross-customer leak.' },
+      { label: 'A separate schema per customer in one database', note: 'The connection decides what is reachable, so a missing clause returns nothing rather than somebody else’s rows.' },
+      { label: 'Separate namespaces with network rules between them', note: 'A compromised workload cannot open a connection to the neighbour at all.' },
+      { label: 'A separate cluster per customer', note: 'Nothing is shared, and you now operate one estate per customer.' },
+    ],
+  },
+  {
+    id: 'overload-response',
+    termId: 'backpressure',
+    prompt: 'Order these responses to overload by how well the system comes through it, worst first.',
+    items: [
+      { label: 'Accept everything and buffer it in memory', note: 'The failure arrives later, further away, and as an out-of-memory kill.' },
+      { label: 'Accept everything into a bigger buffer', note: 'The same failure, bought an hour of delay, with more work lost when it lands.' },
+      { label: 'Refuse low-priority work immediately', note: 'Something is turned away on purpose, and the rest is still served properly.' },
+      { label: 'Refuse early and tell upstream to slow down', note: 'The queue stops growing at the source, which is the only place it can actually stop.' },
+    ],
+  },
+  {
+    id: 'parseability',
+    termId: 'structured-output',
+    prompt: 'Order these techniques by how reliably the response parses, least first.',
+    items: [
+      { label: 'Asking in the prompt for JSON', note: 'Works most of the time, and the failures arrive as an apology wrapped around the object.' },
+      { label: 'Asking, plus an example of the exact shape', note: 'The example pins down the field names, which is most of what goes wrong.' },
+      { label: 'Passing a schema the provider enforces', note: 'The shape becomes a constraint on generation rather than a request in prose.' },
+      { label: 'Constrained decoding that cannot emit an invalid token', note: 'Invalid output is not unlikely, it is unreachable. Parsing stops being a failure mode.' },
+    ],
+  },
+  {
+    id: 'variation-tolerance',
+    termId: 'temperature',
+    prompt: 'Order these tasks by how much output variation they can tolerate, least first.',
+    items: [
+      { label: 'Pulling a date out of a contract into a database column', note: 'One right answer. Any variation at all is a bug.' },
+      { label: 'Sorting a ticket into one of six labels', note: 'A small fixed set, where the same input should always land in the same place.' },
+      { label: 'Drafting a reply for a person to edit', note: 'Several good answers exist, and a human sees it before anyone else does.' },
+      { label: 'Suggesting subject lines to choose between', note: 'Variation is the product. Identical suggestions would be the failure.' },
+    ],
+  },
+  {
+    id: 'chunk-precision',
+    termId: 'chunking',
+    prompt: 'Order these splits by how precisely one clause can be located, worst first.',
+    items: [
+      { label: 'The whole eighty-page contract as one piece', note: 'Retrieval either returns everything or nothing, and the window cannot hold it.' },
+      { label: 'One chapter per piece', note: 'Better, and the model still has to find the clause inside ten pages of neighbours.' },
+      { label: 'One section per piece, with its heading attached', note: 'The heading is what makes the piece make sense on its own once it is out of context.' },
+      { label: 'One paragraph per piece, carrying its heading and source', note: 'Precise, at the cost of pieces that need their neighbours — which is what the overlap is for.' },
+    ],
+  },
+  // --- Closing the last four categories, so a single-category drill can
+  // --- reach every mode the engine offers ---------------------------------
+  {
+    id: 'integration-freshness',
+    termId: 'webhook',
+    prompt: 'Order these integration styles by how soon the caller learns something changed, slowest first.',
+    items: [
+      { label: 'A file dropped on a server overnight', note: 'Up to a day behind, and nobody finds out on a bank holiday.' },
+      { label: 'Polling for changes every fifteen minutes', note: 'Bounded lag, paid for with requests that almost always find nothing.' },
+      { label: 'A callback fired when the change happens', note: 'Seconds, and the cost moves to handling retries and duplicates.' },
+      { label: 'A connection held open and streamed to', note: 'As close to immediate as it gets, and something now has to keep the connection alive.' },
+    ],
+  },
+  {
+    id: 'failure-visibility',
+    termId: 'error-handling',
+    prompt: 'Order these responses to an unexpected value by how much they help whoever debugs it, worst first.',
+    items: [
+      { label: 'Catching it and carrying on silently', note: 'The symptom appears somewhere else entirely, hours later, with no trail back.' },
+      { label: 'Logging it and carrying on', note: 'There is evidence, provided somebody thinks to go looking for it.' },
+      { label: 'Returning a typed failure the caller has to handle', note: 'The caller cannot ignore it by accident, because the compiler will not let them.' },
+      { label: 'Making the bad state impossible to represent', note: 'Nothing to handle, because the case cannot be constructed in the first place.' },
+    ],
+  },
+  {
+    id: 'type-safety-ladder',
+    termId: 'type-assertion',
+    prompt: 'Order these ways of typing an unknown value by how much checking survives, least first.',
+    items: [
+      { label: 'Casting it to any', note: 'Every check downstream is switched off, silently, for the rest of its life.' },
+      { label: 'Asserting it is the shape you expect', note: 'One unchecked claim. The compiler believes you, and nothing verifies it at runtime.' },
+      { label: 'Narrowing it with a hand-written guard', note: 'A real check runs, and its correctness is now your problem rather than the compiler’s.' },
+      { label: 'Parsing it with a schema that returns a typed result', note: 'The check and the type come from one declaration, so they cannot disagree.' },
+    ],
+  },
+  {
+    id: 'requirement-firmness',
+    termId: 'acceptance-criteria',
+    prompt: 'Order these statements of what to build by how little room they leave for argument, least first.',
+    items: [
+      { label: '“Make the approvals flow better”', note: 'Two people will read this as two different projects and both will be right.' },
+      { label: 'A list of the features it should have', note: 'Names the parts, says nothing about when any of them is finished.' },
+      { label: 'Checkable statements about observable behaviour', note: 'Each one is true or false when you look at the running system.' },
+      { label: 'The same statements, plus what happens when each fails', note: 'Covers the half of the work that only ever surfaces during the demo.' },
+    ],
+  },
+  {
+    id: 'auth-strength',
+    termId: 'authentication',
+    prompt: 'Order these ways of proving who someone is by how hard they are to defeat, weakest first.',
+    items: [
+      { label: 'A password on its own', note: 'Reused across sites, and already in a breach dump somewhere.' },
+      { label: 'A password plus a code sent by text', note: 'Stops the reused password, and not the person who moved the phone number.' },
+      { label: 'A password plus a code from an authenticator app', note: 'No phone number to steal, but the code can still be typed into a convincing fake page.' },
+      { label: 'A hardware key bound to the site’s origin', note: 'The key refuses to answer the fake page at all, so there is nothing to phish.' },
+    ],
+  },
 ];
 
 export const rankingsByTerm = (() => {
