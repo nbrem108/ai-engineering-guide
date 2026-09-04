@@ -46,7 +46,7 @@ describe('catalog integrity', () => {
   });
 
   it('carries visuals with enough steps to be orderable', () => {
-    expect(visualTerms.length).toBeGreaterThanOrEqual(60);
+    expect(visualTerms.length).toBeGreaterThanOrEqual(120);
     for (const term of visualTerms) {
       expect(term.visual!.steps.length, term.id).toBeGreaterThanOrEqual(3);
       expect(term.visual!.caption.trim(), term.id).not.toBe('');
@@ -65,7 +65,7 @@ describe('catalog integrity', () => {
   });
 
   it('holds a foundation tier substantial enough to start from', () => {
-    expect(terms.filter((term) => term.difficulty === 'foundation').length).toBeGreaterThanOrEqual(45);
+    expect(terms.filter((term) => term.difficulty === 'foundation').length).toBeGreaterThanOrEqual(85);
   });
 });
 

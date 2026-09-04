@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { termById, terms } from '../data/terms';
+import { categories, termById, terms } from '../data/terms';
 import { rankingSets, rankingsFor } from '../data/rankings';
 import { relationKinds, relationsFor, typedEdges } from '../data/relations';
 import {
@@ -12,6 +12,7 @@ import {
   trueStatements,
   type ChoiceQuestion,
   type Question,
+  type QuizMode,
   type SequenceQuestion,
 } from './quiz';
 import { createRecord, review } from './srs';
@@ -171,6 +172,44 @@ describe('buildDrill', () => {
     expect(counts.size).toBe(quizModes.length);
     const values = [...counts.values()];
     expect(Math.min(...values) / Math.max(...values)).toBeGreaterThan(0.6);
+  });
+
+  // Regression: a drill filtered to one category used to collapse into
+  // recognition. "LLMs & Prompting" carried nine terms, no visual, no ranking
+  // set and few typed edges, so four of the twelve modes could not be built
+  // from it at all and the learner saw the same definition question every
+  // session. Two modes are structurally cross-category and excluded here:
+  // odd-one-out needs a second category to draw an outlier from, and a false
+  // claim is only honestly false when it comes from one.
+  it('lets every category support every mode that does not need a second one', () => {
+    const crossCategory: QuizMode[] = ['odd-one-out', 'false-claim'];
+    const withinCategory = quizModes.filter((mode) => !crossCategory.includes(mode));
+    const thin: string[] = [];
+    for (const category of categories) {
+      const pool = terms.filter((term) => term.category === category);
+      expect(pool.length, category).toBeGreaterThanOrEqual(6);
+      for (const mode of withinCategory) {
+        if (!pool.some((term) => canBuild(mode, term))) thin.push(`${category} cannot build ${mode}`);
+      }
+    }
+    expect(thin).toEqual([]);
+  });
+
+  // The gate above only asks whether one term could support a mode. This asks
+  // whether a real drill over that category actually produces it.
+  it('actually produces those modes when a category is drilled on its own', () => {
+    const crossCategory: QuizMode[] = ['odd-one-out', 'false-claim'];
+    const withinCategory = quizModes.filter((mode) => !crossCategory.includes(mode));
+    const missing: string[] = [];
+    for (const category of categories) {
+      const pool = terms.filter((term) => term.category === category);
+      const seen = new Set<QuizMode>();
+      for (let i = 0; i < 8; i += 1) {
+        for (const question of buildDrill({ terms: pool, count: 12, seed: `${category}-${i}` })) seen.add(question.mode);
+      }
+      for (const mode of withinCategory) if (!seen.has(mode)) missing.push(`${category} never drew ${mode}`);
+    }
+    expect(missing).toEqual([]);
   });
 
   it('builds an odd-one-out whose answer really is from another category', () => {

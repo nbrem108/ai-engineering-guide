@@ -75,6 +75,17 @@ everywhere, and a term with no ranking set simply never draws that mode. Both
 are hand-written rather than inferred, because adjacency does not tell you which
 way a verb points and no catalog field tells you how big things are.
 
+**A category has to carry a whole drill on its own.** The Drill view filters by
+category, so a thin one degenerates into the same definition question every
+session — which is what "LLMs & Prompting" did while it held nine terms, no
+`visual`, and no ranking set. Two tests in `lib/quiz.test.ts` enforce the floor:
+every category must be able to build, and actually draw, all ten modes that do
+not structurally require a second category. Adding a category, or a term to a
+thin one, means adding the `visual` and the ranking set that go with it.
+(`odd-one-out` and `false-claim` are the two exempt modes: both need a term from
+a *different* category, so neither can be built inside a single-category
+filter. That is a genuine hole in a filtered drill, not a content gap.)
+
 ## Scanning pasted text
 
 `src/lib/scan.ts` matches the catalog against material the learner brings.
