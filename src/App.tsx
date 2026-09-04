@@ -7,10 +7,11 @@ import { DrillView } from './components/DrillView';
 import { MapView } from './components/MapView';
 import { PathsView } from './components/PathsView';
 import { ProgressView } from './components/ProgressView';
+import { ReadinessView } from './components/ReadinessView';
 import { ScanView } from './components/ScanView';
 import { TodayView } from './components/TodayView';
 
-type View = 'today' | 'browse' | 'drill' | 'scan' | 'map' | 'paths' | 'progress';
+type View = 'today' | 'browse' | 'drill' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
 
 const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
 type Theme = (typeof themes)[number];
@@ -31,6 +32,7 @@ const views: { id: View; label: string; hint: string }[] = [
   { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
   { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
   { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },
+  { id: 'readiness', label: 'Readiness', hint: 'How ready are you for a given role?' },
   { id: 'progress', label: 'Progress', hint: 'Mastery, streaks, weak spots' },
 ];
 
@@ -139,6 +141,14 @@ export default function App() {
         {view === 'paths' && (
           <PathsView
             graph={study.graph}
+            records={study.records}
+            onSelectTerm={openTerm}
+            onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
+          />
+        )}
+
+        {view === 'readiness' && (
+          <ReadinessView
             records={study.records}
             onSelectTerm={openTerm}
             onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}

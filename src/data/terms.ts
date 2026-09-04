@@ -9,7 +9,7 @@ import { versionControlTerms } from './catalog/versioncontrol';
 import { terminalTerms } from './catalog/terminal';
 import type { Category, Difficulty, FdeTrack, Term } from './types';
 
-export type { Category, Difficulty, FdeTrack, Term, VisualExplanation, LearningPath, PathStage } from './types';
+export type { Category, Difficulty, FdeTrack, Term, VisualExplanation, LearningPath, PathStage, SuccessProfile, ProfileArea } from './types';
 
 export const terms: Term[] = [
   ...foundationsTerms,
