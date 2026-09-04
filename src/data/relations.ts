@@ -381,6 +381,45 @@ export const typedEdges: TypedEdge[] = [
   edge('refactor', 'prevents', 'technical-debt'),
   edge('regression-test', 'enables', 'refactor'),
   edge('technical-debt', 'trades-off', 'acceptance-criteria'),
+  // --- Role craft ---------------------------------------------------------
+  edge('paved-road', 'prevents', 'bespoke-solution'),
+  edge('productization', 'prevents', 'bespoke-solution'),
+  edge('reusable-pattern', 'precedes', 'productization'),
+  edge('configuration-over-code', 'prevents', 'technical-debt'),
+  edge('internal-developer-platform', 'enables', 'paved-road'),
+  edge('scaffold', 'part-of', 'internal-developer-platform'),
+  edge('self-service-platform', 'kind-of', 'internal-developer-platform'),
+  edge('deprecation-policy', 'part-of', 'change-management'),
+  edge('deprecation-policy', 'enables', 'api-versioning'),
+
+  edge('discovery-spike', 'precedes', 'estimation'),
+  edge('risk-retirement', 'prevents', 'unknown-unknown'),
+  edge('proof-of-concept', 'kind-of', 'discovery-spike'),
+  edge('proof-of-concept', 'trades-off', 'production-readiness'),
+  edge('blast-radius', 'measures', 'rollout-plan'),
+  edge('blast-radius', 'precedes', 'canary-release'),
+
+  edge('backlog-grooming', 'precedes', 'sequencing'),
+  edge('estimation', 'part-of', 'forecast'),
+  edge('sequencing', 'enables', 'risk-retirement'),
+  edge('increment', 'enables', 'adoption'),
+  edge('acceptance-criteria', 'measures', 'increment'),
+
+  edge('cycle-time', 'measures', 'increment'),
+  edge('defect-escape-rate', 'measures', 'test-coverage'),
+  edge('adoption', 'measures', 'jobs-to-be-done'),
+  edge('telemetry', 'enables', 'adoption'),
+  edge('telemetry', 'part-of', 'observability'),
+
+  edge('production-readiness', 'precedes', 'support-readiness'),
+  edge('runbook', 'part-of', 'production-readiness'),
+  edge('support-readiness', 'enables', 'first-line-diagnosis'),
+  edge('first-line-diagnosis', 'precedes', 'escalation-path'),
+  edge('release-notes', 'part-of', 'support-readiness'),
+  edge('handoff', 'kind-of', 'escalation-path'),
+  edge('ai-assisted-development', 'trades-off', 'code-review'),
+  edge('data-pipeline', 'kind-of', 'ingestion-pipeline'),
+  edge('data-pipeline', 'enables', 'backfill'),
 ];
 
 /** Every typed edge touching a term, in either direction. */
