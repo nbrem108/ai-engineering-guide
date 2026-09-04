@@ -86,6 +86,10 @@ a real conversation. The claim and the outcome sit on one track so the gap is a
 shape rather than a subtraction, and overconfidence is called out first because
 it is the failure that costs you in the field.
 
+## Product backlog
+
+The next product direction is captured in [`docs/mobile-learning-mechanics.md`](docs/mobile-learning-mechanics.md): additive mobile-first learning mechanics for swipe decks, production-readiness decisions, trace debugging, knowledge decay review, and boss fights.
+
 ## How review scheduling works
 
 SM-2 spaced repetition, graded on correctness *and* stated confidence:
