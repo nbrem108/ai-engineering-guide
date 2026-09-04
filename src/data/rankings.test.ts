@@ -37,9 +37,9 @@ describe('ranking sets', () => {
   });
 
   it('spans more than one kind of scale', () => {
-    expect(rankingSets.length).toBeGreaterThanOrEqual(15);
+    expect(rankingSets.length).toBeGreaterThanOrEqual(40);
     const anchors = new Set(rankingSets.map((set) => termById.get(set.termId)?.category));
-    expect(anchors.size).toBeGreaterThanOrEqual(8);
+    expect(anchors.size).toBeGreaterThanOrEqual(15);
   });
 
   it('indexes by term', () => {

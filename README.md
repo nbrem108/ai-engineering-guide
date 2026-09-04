@@ -1,7 +1,7 @@
 # Field Guide
 
 An interactive trainer for the engineering vocabulary you need when you arrive
-from the product side — 335 concepts, twelve kinds of drill, 183 typed links
+from the product side — 426 concepts, twelve kinds of drill, 311 typed links
 between them, and a spaced repetition schedule so what you learn actually
 stays learned.
 
@@ -15,7 +15,7 @@ nothing you paste or say leaves the tab.
 for review, which concepts you got wrong while feeling certain, and what you
 have never seen. Plus a streak and a daily goal.
 
-**Browse** — the dictionary. Search and filter 335 concepts by category, level,
+**Browse** — the dictionary. Search and filter 426 concepts by category, level,
 and FDE track. Each card carries a definition, a real example, why it matters,
 how it goes wrong, a step-by-step walkthrough where one helps, and connected
 concepts you can click straight through to.
@@ -61,19 +61,33 @@ separate list you opt into: the scan proposes, you decide.
 **Map** — the catalog as territory, two ways. *Around one concept* puts a
 concept at the centre with its direct connections on the inner ring and
 two-hop concepts on the outer ring; every line drawn is a real link. *Whole
-atlas* lays out all 335 concepts at once, clustered by category and coloured
+atlas* lays out all 426 concepts at once, clustered by category and coloured
 by how well you know each one, so gaps are visible at a glance. Pan and zoom,
 route between any two concepts, overlay a learning path, and drill whatever
 neighbourhood you are looking at.
 
-**Paths** — five curated routes for when you don't know what to learn next:
+**Paths** — seven curated routes for when you don't know what to learn next:
 Product to engineering, Ship your first AI feature, Debug alongside engineers,
-Frontend literacy, Enterprise readiness. Each stage can be drilled on its own.
+Frontend literacy, Enterprise readiness, Run an LLM feature in production,
+Operate a service fleet. Each stage can be drilled on its own.
 
 Above them sit *routes out of your own gaps*, built from your record rather than
 an author's plan: the shortest way through the concept graph from something you
 already hold to something you keep missing. Every step is a link the catalog
 actually claims.
+
+**Readiness** — "how ready am I for this role?", answered from your own review
+record rather than a self-assessment. Four success profiles (AI Product
+Builder, Forward Deployed Engineer, Harness Engineer, AI Engineer) are each
+broken into competency areas over real catalog concepts, so readiness is
+something you demonstrate by answering questions rather than something you
+claim. It is built to refuse to flatter: a concept you have never been asked
+about counts as zero rather than being dropped from the average, every area
+counts the same regardless of size, and the verdict is capped by your *weakest*
+area — being strong in six of seven is not readiness for a role judged on all
+seven. The reasons the verdict is not higher are shown as sentences, not
+averaged out of sight. From there you can take the whole check as a drill, drill
+one area, or go straight at the concepts you got wrong while certain.
 
 **Progress** — average mastery, a 12-week activity grid, your weakest
 categories and tracks ranked worst-first, and a list of confident misses.
@@ -152,7 +166,7 @@ npm run dev
 ## Verification
 
 ```bash
-npm run test       # 97 tests
+npm run test       # 226 tests
 npm run typecheck
 npm run build
 ```

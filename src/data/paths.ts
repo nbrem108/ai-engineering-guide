@@ -3,7 +3,7 @@ import type { LearningPath } from './types';
 /**
  * Curated routes through the catalog.
  *
- * Browsing 255 terms alphabetically tells you nothing about what to learn
+ * Browsing 395 terms alphabetically tells you nothing about what to learn
  * first. A path is an opinionated order: each stage assumes the one before it.
  */
 export const learningPaths: LearningPath[] = [
@@ -144,6 +144,72 @@ export const learningPaths: LearningPath[] = [
         title: 'Standing behind it',
         goal: 'Commit to numbers you can actually meet.',
         termIds: ['sla-slo', 'error-budget', 'supply-chain', 'secret-management'],
+      },
+    ],
+  },
+  {
+    id: 'llm-in-production',
+    title: 'Run an LLM feature in production',
+    blurb: 'What changes once the demo has customers, a bill, and a security review attached to it.',
+    outcome: 'Operate an AI feature: control the call, ground it, bound it, measure it, and pay for it.',
+    stages: [
+      {
+        title: 'Control the call',
+        goal: 'Stop treating the model as a black box you talk to politely.',
+        termIds: ['message-role', 'prompt-template', 'sampling-parameters', 'stop-sequence', 'structured-output', 'non-determinism'],
+      },
+      {
+        title: 'Give it the right context',
+        goal: 'Understand why retrieval quality, not model choice, is usually the ceiling.',
+        termIds: ['document-parsing', 'chunking', 'query-rewriting', 'metadata-filter', 'top-k', 'index-freshness'],
+      },
+      {
+        title: 'Let it act, within limits',
+        goal: 'Know which of your controls survive a hostile input.',
+        termIds: ['deterministic-workflow', 'task-decomposition', 'step-limit', 'tool-error-recovery', 'agent-permission-scope', 'indirect-injection'],
+      },
+      {
+        title: 'Know whether it works',
+        goal: 'Replace an argument about quality with a number two people would agree on.',
+        termIds: ['failure-taxonomy', 'inter-rater-agreement', 'precision-and-recall', 'ab-test', 'quality-drift', 'online-evaluation'],
+      },
+      {
+        title: 'Keep it affordable and alive',
+        goal: 'Answer what it costs and what happens when the vendor changes something.',
+        termIds: ['cost-per-request', 'model-routing', 'batch-inference', 'throughput', 'model-version-pinning', 'model-deprecation'],
+      },
+    ],
+  },
+  {
+    id: 'service-fleet',
+    title: 'Operate a service fleet',
+    blurb: 'The concepts behind why a system split into services is harder to run than the thing it replaced.',
+    outcome: 'Reason about a distributed system under load, under change, and under an incident.',
+    stages: [
+      {
+        title: 'Draw the boundaries',
+        goal: 'Tell a real split apart from one that only added network calls.',
+        termIds: ['service-boundary', 'bounded-context', 'database-per-service', 'distributed-monolith', 'capability-map'],
+      },
+      {
+        title: 'Move facts between them',
+        goal: 'Know what a queue actually guarantees before you depend on it.',
+        termIds: ['domain-event', 'pub-sub', 'at-least-once-delivery', 'idempotent-consumer', 'message-ordering', 'schema-registry'],
+      },
+      {
+        title: 'Survive a bad afternoon',
+        goal: 'Recognise the failures your own callers cause.',
+        termIds: ['timeout-budget', 'bulkhead', 'retry-storm', 'backpressure', 'load-shedding', 'circuit-breaker'],
+      },
+      {
+        title: 'Run it on a platform',
+        goal: 'Understand what the platform does to your service without asking.',
+        termIds: ['rolling-update', 'readiness-probe', 'resource-limits', 'namespace-isolation', 'network-policy', 'sticky-session'],
+      },
+      {
+        title: 'Change it without an outage',
+        goal: 'Ship a breaking change to a system nobody can stop.',
+        termIds: ['contract-test', 'version-skew', 'backward-compatible-migration', 'anti-corruption-layer', 'strangler-fig'],
       },
     ],
   },

@@ -49,8 +49,8 @@ describe('typed edges', () => {
 
   it('covers enough of the catalog to drill against', () => {
     const touched = new Set(typedEdges.flatMap((item) => [item.from, item.to]));
-    expect(touched.size).toBeGreaterThanOrEqual(120);
-    expect(typedEdges.length).toBeGreaterThanOrEqual(150);
+    expect(touched.size).toBeGreaterThanOrEqual(300);
+    expect(typedEdges.length).toBeGreaterThanOrEqual(260);
   });
 
   it('spans more than one corner of the catalog', () => {
