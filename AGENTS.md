@@ -50,6 +50,7 @@ loudly if it happens again.
 | `src/data/profiles.ts` | Role success profiles: competency areas over catalog terms |
 | `src/data/relations.ts` | Typed edges: what one concept does to another |
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
+| `src/data/screens.ts` | Mock screen geometry for the `annotate` drill |
 | `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
@@ -174,9 +175,35 @@ transform in `AtlasMap.tsx`.
 1. Extend `QuizMode` and `quizModeCopy` in `src/lib/quiz.ts`.
 2. Add its case to `canBuild` — be strict about what the term must carry.
 3. Add its case to `buildForMode`.
-4. Render it in `src/components/DrillView.tsx`.
-5. The "supports every declared mode" and mode-balance tests will pick it up
+4. Give it a stable character in `quizModeToken`; never reuse one.
+5. Render it in `src/components/DrillView.tsx`.
+6. The "supports every declared mode" and mode-balance tests will pick it up
    automatically; make sure both still pass.
+7. If it cannot be built inside a single-category drill, add it to
+   `structurallyExempt` in `quiz.test.ts` **and** write a test proving it works
+   in the category it does belong to. The exemption list is a claim that needs
+   an argument, not a place to put a mode that is merely short of content.
+
+A mode that grades more than one concept returns several results from
+`gradedOutcomes`, and `DrillView` records each. `isCorrect` stays
+whole-question, so the drill score is unchanged while the schedule gets the
+finer signal — you can be marked Missed on a screen and still have five of six
+concepts recorded correct. That is the truth about what happened, and it is why
+one screen counts as several reviews toward the day.
+
+## Mock screens
+
+`data/screens.ts` is authored geometry, not artwork: boxes in a fixed 320 x 200
+space, each tagged with the concept it *is*. `ScreenFigure.tsx` draws them from
+design tokens in three passes — shapes largest-first so a container never
+paints over its contents, then every label so no surface can cover text, then
+the markers on top. A single pass loses things; a dialog used to swallow the
+help line printed inside it.
+
+Two content rules have tests. A region's drawn text never contains its own
+concept's name — the `hideTitle` rule applied to pixels, since a dropdown
+labelled "Dropdown" is an answer key. And no concept appears twice on one
+screen, or the puzzle cannot be graded.
 
 ## Design conventions
 
