@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { terms } from '../data/terms';
-import { buildAliasIndex, scanText, tokenize } from './scan';
+import { buildAliasIndex, CURATED, scanText, tokenize } from './scan';
 
 const index = buildAliasIndex(terms);
 const scan = (text: string) => scanText(text, terms, index);
@@ -23,6 +23,24 @@ describe('alias index', () => {
       expect(owners.has(key)).toBe(false);
       owners.set(key, alias.termId);
     }
+  });
+
+  // Regression: `blast radius` was curated onto `partial-failure` before a term
+  // of that name existed. Once it did, two concepts claimed the key and the
+  // ambiguity rule dropped it — so the phrase silently matched nothing at all.
+  // Growing the catalog can invalidate a curated alias; this is the guard.
+  it('never leaves a curated surface form claimed by two concepts', () => {
+    const contested: string[] = [];
+    for (const surface of Object.keys(CURATED)) {
+      const key = tokenize(surface).map((token) => token.value).join(' ');
+      if (key.length < 3) continue;
+      if (!index.has(key)) contested.push(surface);
+    }
+    expect(contested).toEqual([]);
+  });
+
+  it('reads a phrase that is now a concept of its own as that concept', () => {
+    expect(index.get('blast radius')?.termId).toBe('blast-radius');
   });
 
   // A curated alias is a hand-asserted claim that this surface form means this

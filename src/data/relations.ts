@@ -420,6 +420,53 @@ export const typedEdges: TypedEdge[] = [
   edge('ai-assisted-development', 'trades-off', 'code-review'),
   edge('data-pipeline', 'kind-of', 'ingestion-pipeline'),
   edge('data-pipeline', 'enables', 'backfill'),
+  // --- Interface patterns -------------------------------------------------
+  // Enough of these connect two UI concepts directly, rather than reaching out
+  // to CSS, that a drill filtered to this category can still build the
+  // relationship mode — which needs both ends inside the pool.
+  edge('dropdown', 'kind-of', 'popover'),
+  edge('menu', 'kind-of', 'popover'),
+  edge('tooltip', 'kind-of', 'popover'),
+  edge('drawer', 'kind-of', 'panel'),
+  edge('drawer', 'trades-off', 'modal-dialog'),
+  edge('confirmation-dialog', 'kind-of', 'modal-dialog'),
+  edge('confirmation-dialog', 'prevents', 'destructive-action'),
+  edge('toast', 'trades-off', 'confirmation-dialog'),
+  edge('interaction-state', 'part-of', 'affordance'),
+  edge('primary-action', 'part-of', 'visual-hierarchy'),
+  edge('panel', 'part-of', 'layout-primitive'),
+  edge('elevation', 'part-of', 'visual-hierarchy'),
+  edge('accordion', 'kind-of', 'progressive-disclosure'),
+  edge('wizard', 'kind-of', 'progressive-disclosure'),
+  edge('tabs', 'trades-off', 'accordion'),
+  edge('progressive-disclosure', 'enables', 'density'),
+  edge('skeleton-screen', 'precedes', 'data-table'),
+  edge('empty-state', 'precedes', 'data-table'),
+  edge('badge', 'part-of', 'data-table'),
+  edge('density', 'trades-off', 'data-table'),
+  edge('infinite-scroll', 'trades-off', 'pagination'),
+  edge('inline-validation', 'part-of', 'form-field'),
+  edge('form-field', 'part-of', 'form-state'),
+  edge('url-state', 'enables', 'breadcrumb'),
+  edge('affordance', 'enables', 'primary-action'),
+  edge('semantic-html', 'enables', 'affordance'),
+  edge('focus-management', 'part-of', 'interaction-state'),
+
+  // --- Design systems -----------------------------------------------------
+  edge('semantic-color', 'kind-of', 'design-tokens'),
+  edge('semantic-color', 'enables', 'color-theme'),
+  edge('dark-mode', 'kind-of', 'color-theme'),
+  edge('color-theme', 'part-of', 'design-system'),
+  edge('contrast-ratio', 'measures', 'accessibility'),
+  edge('contrast-ratio', 'prevents', 'dark-mode'),
+  edge('spacing-scale', 'part-of', 'design-system'),
+  edge('type-scale', 'part-of', 'design-system'),
+  edge('type-scale', 'enables', 'visual-hierarchy'),
+  edge('spacing-scale', 'enables', 'layout-primitive'),
+  edge('layout-primitive', 'enables', 'responsive-design'),
+  edge('component-library', 'part-of', 'design-system'),
+  edge('component-api', 'part-of', 'component-library'),
+  edge('composition-over-configuration', 'trades-off', 'component-api'),
 ];
 
 /** Every typed edge touching a term, in either direction. */

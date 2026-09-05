@@ -213,4 +213,42 @@ export const learningPaths: LearningPath[] = [
       },
     ],
   },
+  {
+    id: 'speak-design',
+    title: 'Speak design',
+    blurb: 'The words for what is on the screen, from naming a dropdown to owning a theme.',
+    outcome: 'Give precise interface feedback, and understand what a design system is actually buying you.',
+    stages: [
+      {
+        title: 'Name what is on the screen',
+        goal: 'Point at something in a review and be understood.',
+        termIds: ['panel', 'dropdown', 'menu', 'tooltip', 'toast', 'badge'],
+      },
+      {
+        title: 'Structure and navigation',
+        goal: 'Know which container suits which shape of content.',
+        termIds: ['tabs', 'accordion', 'breadcrumb', 'drawer', 'popover', 'wizard'],
+      },
+      {
+        title: 'The states nobody designs',
+        goal: 'Cover the screens that only appear when something is empty, slow, or about to go wrong.',
+        termIds: ['empty-state', 'skeleton-screen', 'interaction-state', 'inline-validation', 'confirmation-dialog', 'destructive-action'],
+      },
+      {
+        title: 'Judgement, not components',
+        goal: 'Say why a screen is hard to use, not just what is on it.',
+        termIds: ['affordance', 'visual-hierarchy', 'progressive-disclosure', 'density', 'data-table', 'infinite-scroll'],
+      },
+      {
+        title: 'Containers and scales',
+        goal: 'Understand where spacing and size decisions should live.',
+        termIds: ['layout-primitive', 'spacing-scale', 'type-scale', 'elevation', 'form-field', 'primary-action'],
+      },
+      {
+        title: 'A system, not a pile of screens',
+        goal: 'Explain what a design system costs and what it returns.',
+        termIds: ['design-tokens', 'semantic-color', 'color-theme', 'dark-mode', 'contrast-ratio', 'design-system', 'component-api', 'composition-over-configuration'],
+      },
+    ],
+  },
 ];

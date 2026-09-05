@@ -84,6 +84,8 @@ const DISTINCTIVE = new Set([
   'aria',
   'dom',
   'flexbox',
+  'tooltip',
+  'popover',
   'keyof',
   'tmux',
   'ssh',
@@ -97,7 +99,7 @@ const DISTINCTIVE = new Set([
  * concept, a curated match is always strong — "p95" and "n+1" are far more
  * specific than their length suggests.
  */
-const CURATED: Record<string, string> = {
+export const CURATED: Record<string, string> = {
   idempotent: 'idempotency',
   rebasing: 'rebase',
   'force pushed': 'force-push',
@@ -123,7 +125,6 @@ const CURATED: Record<string, string> = {
   backfilled: 'backfill',
   'dead letter': 'dead-letter-queue',
   'circuit breaker tripped': 'circuit-breaker',
-  'blast radius': 'partial-failure',
   'on call': 'incident',
   oncall: 'incident',
   postmortems: 'postmortem',

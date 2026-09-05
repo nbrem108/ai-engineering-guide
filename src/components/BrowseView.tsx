@@ -55,7 +55,7 @@ export function BrowseView({
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search 250+ concepts: retrieval, cascade, saga, N+1…"
+            placeholder={`Search ${terms.length} concepts: retrieval, cascade, dropdown, saga, N+1…`}
           />
         </label>
         <select value={category} onChange={(event) => setCategory(event.target.value as Category)} aria-label="Category">
