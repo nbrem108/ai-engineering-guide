@@ -90,7 +90,7 @@ export const mockScreens: MockScreen[] = [
         note: 'A bounded region grouping everything about one subject, with its own edge and heading.',
       },
       {
-        termId: 'form-field', x: 24, y: 56, w: 176, h: 26, style: 'field', label: 'nic@ruckit.me',
+        termId: 'form-field', x: 24, y: 56, w: 176, h: 26, style: 'field', label: 'sam@example.com',
         note: 'The whole unit: the label above, the control, and the space where its message will go.',
       },
       {
@@ -190,11 +190,11 @@ export const mockScreens: MockScreen[] = [
     ],
     regions: [
       {
-        termId: 'confirmation-dialog', x: 70, y: 40, w: 180, h: 120, style: 'float', label: 'Remove Ruckit Haulage?',
+        termId: 'confirmation-dialog', x: 70, y: 40, w: 180, h: 120, style: 'float', label: 'Remove Northwind Haulage?',
         note: 'It blocks everything behind it and asks for the intent a second time. The friction is the feature.',
       },
       {
-        termId: 'form-field', x: 84, y: 92, w: 152, h: 22, style: 'field', label: 'Ruckit Haul…',
+        termId: 'form-field', x: 84, y: 92, w: 152, h: 22, style: 'field', label: 'Northwind Haul…',
         note: 'Typing the name is what turns a reflex click into a deliberate act.',
       },
       {
