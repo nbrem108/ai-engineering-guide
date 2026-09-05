@@ -534,6 +534,104 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .stageTerm:hover { background: var(--bg-hover); }
 .stageDrill { margin-left: 32px; }
 
+/* Deck: swipe through decisions and concepts */
+.deckView { display: flex; flex-direction: column; gap: 14px; max-width: 640px; margin: 0 auto; width: 100%; }
+
+.deckModes { display: flex; gap: 6px; flex-wrap: wrap; }
+.deckMode {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--button-radius); background: var(--bg); font-size: 0.9rem;
+}
+.deckMode:hover { background: var(--bg-hover); }
+.deckMode.active { border-color: var(--accent); background: var(--accent-tint); }
+.deckBadge { font-size: 0.75rem; padding: 0 6px; border-radius: 999px; background: var(--attention); color: var(--bg); font-variant-numeric: tabular-nums; }
+.deckBlurb { margin: 0; }
+
+.deckProgress { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deckPips { display: flex; gap: 3px; flex: 1; }
+.deckPip { flex: 1; height: 3px; background: var(--border); border-radius: 2px; }
+.deckPip.done { background: var(--border-strong); }
+.deckPip.now { background: var(--accent); }
+
+.deckCard {
+  background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: 20px; display: flex; flex-direction: column; gap: 12px;
+}
+/* Only the draggable card opts out of touch scrolling. A judgement card is
+   taller than a phone and has to stay scrollable. */
+.deckCard.kind-concept { cursor: grab; touch-action: none; }
+.deckCard.kind-concept:active { cursor: grabbing; }
+/* The card leans toward the gesture it is about to become, so a drag is
+   readable before it is released. */
+.deckCard.pending-know { border-color: var(--good); }
+.deckCard.pending-teach { border-color: var(--bad); }
+.deckCard.pending-apply { border-color: var(--warn); }
+.deckCard.pending-later { border-color: var(--border-strong); opacity: 0.7; }
+
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cardKind { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cardTitle { font-size: 1.6rem; line-height: 1.15; }
+.cardMeta { font-size: 0.85rem; color: var(--muted); }
+.cardAsk { color: var(--muted); }
+.cardPrompt { font-size: 1.05rem; line-height: 1.5; max-width: var(--measure); }
+
+.swipeActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.swipeButton {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start; text-align: left;
+  padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg);
+}
+.swipeButton:hover { background: var(--bg-hover); }
+.swipeButton strong { font-size: 0.95rem; }
+.swipeButton small { font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
+.swipe-know { border-left: 3px solid var(--good); }
+.swipe-teach { border-left: 3px solid var(--bad); }
+.swipe-apply { border-left: 3px solid var(--warn); }
+.swipe-later { border-left: 3px solid var(--border-strong); }
+
+.cardOptions { display: flex; flex-direction: column; gap: 6px; }
+.cardOptions.stacked { gap: 4px; }
+.cardOption {
+  padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--bg); text-align: left; font-size: 0.95rem;
+}
+.cardOption:hover:not(:disabled) { background: var(--bg-hover); }
+.cardOption:disabled { opacity: 0.75; }
+.cardOption.answer { border-color: var(--good); background: var(--good-tint); opacity: 1; }
+.cardOption.wrongPick { border-color: var(--bad); background: var(--bad-tint); opacity: 1; }
+
+.cardReveal { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 12px; }
+.revealDefinition { line-height: 1.55; max-width: var(--measure); }
+.revealLine { font-size: 0.9rem; color: var(--muted); max-width: var(--measure); }
+.revealLine strong { color: var(--text); }
+.revealAlso { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.revealAlso li { padding-left: 12px; border-left: 3px solid var(--border-strong); font-size: 0.9rem; color: var(--muted); max-width: var(--measure); }
+
+.cardVerdict { font-weight: 600; }
+.cardVerdict.correct { color: var(--good); }
+.cardVerdict.wrong { color: var(--bad); }
+
+.cardAfter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cardAfter .primary { margin-left: auto; }
+.cardTermList { display: flex; gap: 6px; flex-wrap: wrap; }
+.recapTerm { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius); font-size: 0.85rem; }
+.recapTerm:hover { background: var(--bg-hover); }
+
+.deckSummary { display: flex; flex-direction: column; gap: 12px; }
+.deckRecap { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.deckRecap li { display: grid; grid-template-columns: 18px 1fr; gap: 8px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.deckRecap li:last-child { border-bottom: 0; }
+.recapMark { font-weight: 600; }
+.deckRecap li.correct .recapMark { color: var(--good); }
+.deckRecap li.wrong .recapMark { color: var(--bad); }
+.deckRecap li.skipped { opacity: 0.6; }
+.recapTitle { font-size: 0.9rem; line-height: 1.4; }
+.recapTerms { grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .swipeActions { grid-template-columns: 1fr; }
+  .cardTitle { font-size: 1.35rem; }
+}
+
 /* Screens: naming the parts of a mock interface */
 .screensView { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 24px; align-items: start; }
 .screensSidebar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
