@@ -76,6 +76,19 @@ everywhere, and a term with no ranking set simply never draws that mode. Both
 are hand-written rather than inferred, because adjacency does not tell you which
 way a verb points and no catalog field tells you how big things are.
 
+When a category is mostly *named things* rather than mechanisms — `UI Patterns
+& Design` is the case — check `lib/scan.ts` as well. Short common words like
+panel, menu, badge and drawer are correctly demoted to `possible` by the length
+rule, but an unmistakable one under eight characters (`tooltip`, `popover`)
+needs adding to `DISTINCTIVE` or it matches weakly forever.
+
+**A curated alias can be invalidated by a new term.** `blast radius` was
+curated onto `partial-failure`; the day a `blast-radius` term was added, two
+concepts claimed the key, the ambiguity rule dropped it, and the phrase
+silently matched nothing at all. A test now enumerates `CURATED` and fails if
+any entry has stopped resolving — check it after adding a term whose name is a
+phrase somebody already writes.
+
 **A category has to carry a whole drill on its own.** The Drill view filters by
 category, so a thin one degenerates into the same definition question every
 session — which is what "LLMs & Prompting" did while it held nine terms, no

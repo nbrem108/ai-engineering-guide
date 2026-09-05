@@ -46,7 +46,7 @@ describe('catalog integrity', () => {
   });
 
   it('carries visuals with enough steps to be orderable', () => {
-    expect(visualTerms.length).toBeGreaterThanOrEqual(120);
+    expect(visualTerms.length).toBeGreaterThanOrEqual(135);
     for (const term of visualTerms) {
       expect(term.visual!.steps.length, term.id).toBeGreaterThanOrEqual(3);
       expect(term.visual!.caption.trim(), term.id).not.toBe('');
@@ -59,13 +59,13 @@ describe('catalog integrity', () => {
   });
 
   it('derives categories from the catalog', () => {
-    for (const expected of ['FDE Practice & Delivery', 'Systems & Architecture', 'Agents & Tool Use', 'Microservice Infrastructure', 'CSS & Styling', 'TypeScript', 'Coding Fundamentals']) {
+    for (const expected of ['FDE Practice & Delivery', 'Systems & Architecture', 'Agents & Tool Use', 'Microservice Infrastructure', 'CSS & Styling', 'UI Patterns & Design', 'TypeScript', 'Coding Fundamentals']) {
       expect(categories).toContain(expected);
     }
   });
 
   it('holds a foundation tier substantial enough to start from', () => {
-    expect(terms.filter((term) => term.difficulty === 'foundation').length).toBeGreaterThanOrEqual(85);
+    expect(terms.filter((term) => term.difficulty === 'foundation').length).toBeGreaterThanOrEqual(105);
   });
 });
 

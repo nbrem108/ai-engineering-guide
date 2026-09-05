@@ -16,6 +16,7 @@ export type Category =
   | 'Coding Fundamentals'
   | 'Frontend Engineering'
   | 'CSS & Styling'
+  | 'UI Patterns & Design'
   | 'TypeScript'
   | 'Backend Engineering'
   | 'Microservice Infrastructure'

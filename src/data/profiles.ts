@@ -58,6 +58,12 @@ export const successProfiles: SuccessProfile[] = [
         termIds: ['paved-road', 'configuration-over-code', 'refactor', 'technical-debt', 'code-review', 'interface', 'error-handling'],
       },
       {
+        id: 'build-the-interface',
+        title: 'Build the interface',
+        expectation: 'Produce screens that look like the rest of the product and hold up for the people who live in them all day.',
+        termIds: ['design-system', 'component-api', 'interaction-state', 'empty-state', 'form-field', 'data-table', 'accessibility'],
+      },
+      {
         id: 'ai-as-execution-tool',
         title: 'Use AI as an execution tool',
         expectation: 'Specify problem, constraints and success criteria clearly enough that tools and teammates can act on them.',

@@ -494,6 +494,51 @@ export const rankingSets: RankingSet[] = [
       { label: 'A hardware key bound to the site’s origin', note: 'The key refuses to answer the fake page at all, so there is nothing to phish.' },
     ],
   },
+  // --- Interface design: judgements you cannot memorise -------------------
+  {
+    id: 'clickability',
+    termId: 'affordance',
+    prompt: 'Order these by how clearly they say "this does something", least first.',
+    items: [
+      { label: 'Text in the same colour and weight as everything around it', note: 'Nothing marks it out. People find it by accident or never.' },
+      { label: 'Text that changes colour only when the pointer is over it', note: 'Discoverable by sweeping the mouse around, and completely invisible on a touch screen.' },
+      { label: 'Underlined text in the link colour', note: 'Two signals at rest, one of which survives being colour-blind.' },
+      { label: 'A filled button with a raised edge and a label', note: 'Shape, fill and words all say the same thing before anybody touches it.' },
+    ],
+  },
+  {
+    id: 'option-distance',
+    termId: 'progressive-disclosure',
+    prompt: 'Order these by how much effort it costs somebody to reach an option, least first.',
+    items: [
+      { label: 'Visible on the screen they are already looking at', note: 'Free, and it spends screen space and attention on everybody who does not need it.' },
+      { label: 'Behind a collapsed section on that same screen', note: 'One click, and the heading still tells people the option exists.' },
+      { label: 'On another view within the same feature', note: 'They have to know it is there, because nothing on this screen says so.' },
+      { label: 'In a settings area elsewhere in the product', note: 'Effectively undiscoverable. Support will be explaining where it lives for years.' },
+    ],
+  },
+  {
+    id: 'surface-separation',
+    termId: 'elevation',
+    prompt: 'Order these ways of lifting a surface off its background by how much visual weight they add, least first.',
+    items: [
+      { label: 'A slightly different tone', note: 'Almost free, and enough to separate two planes when the tones are chosen carefully.' },
+      { label: 'A hairline border', note: 'A definite edge, and one more line competing for attention on a dense screen.' },
+      { label: 'A border and a tone change together', note: 'Unmistakable, and starting to look like a box rather than a plane.' },
+      { label: 'A large soft shadow', note: 'Reads as genuinely floating, which is why it should be reserved for things that actually do.' },
+    ],
+  },
+  {
+    id: 'click-feedback',
+    termId: 'interaction-state',
+    prompt: 'Order these responses to a click by how much they reassure the person who clicked, least first.',
+    items: [
+      { label: 'Nothing visible happens at all', note: 'Indistinguishable from a broken button, which is why they will press it again.' },
+      { label: 'The control darkens for a moment', note: 'The press registered. Whether the work started is still unknown.' },
+      { label: 'The label is replaced by a spinner and the control refuses a second press', note: 'The work is under way, and a double submission is now impossible.' },
+      { label: 'The result itself appears', note: 'Nothing left to reassure anybody about. Everything above this is a stand-in for it.' },
+    ],
+  },
 ];
 
 export const rankingsByTerm = (() => {

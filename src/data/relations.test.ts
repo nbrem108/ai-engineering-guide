@@ -49,13 +49,13 @@ describe('typed edges', () => {
 
   it('covers enough of the catalog to drill against', () => {
     const touched = new Set(typedEdges.flatMap((item) => [item.from, item.to]));
-    expect(touched.size).toBeGreaterThanOrEqual(300);
-    expect(typedEdges.length).toBeGreaterThanOrEqual(260);
+    expect(touched.size).toBeGreaterThanOrEqual(370);
+    expect(typedEdges.length).toBeGreaterThanOrEqual(340);
   });
 
   it('spans more than one corner of the catalog', () => {
     const categories = new Set([...typedEdges].map((item) => termById.get(item.from)?.category));
-    expect(categories.size).toBeGreaterThanOrEqual(10);
+    expect(categories.size).toBeGreaterThanOrEqual(12);
   });
 });
 
