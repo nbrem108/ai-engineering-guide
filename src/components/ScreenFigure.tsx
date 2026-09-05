@@ -20,17 +20,22 @@ export function ScreenFigure({
   screen,
   placed,
   selected,
+  highlighted,
   committed,
   answer,
   onSelect,
+  onHover,
 }: {
   screen: MockScreen;
   /** Title placed on each marker so far, by marker index. */
   placed: (string | undefined)[];
   selected: number | null;
+  /** Marker the learner is pointing at, from here or from the slot list. */
+  highlighted: number | null;
   committed: boolean;
   answer: string[];
   onSelect: (index: number) => void;
+  onHover: (index: number | null) => void;
 }) {
   type Painted = ScreenBox & { style: RegionStyle; label?: string; muted: boolean; inset: boolean; key: string };
 
@@ -81,8 +86,12 @@ export function ScreenFigure({
         return (
           <g
             key={region.termId}
-            className={`screenRegion ${state} ${selected === index ? 'selected' : ''} ${placed[index] ? 'placed' : ''}`}
+            className={`screenRegion ${state} ${selected === index ? 'selected' : ''} ${
+              highlighted === index ? 'highlighted' : ''
+            } ${placed[index] ? 'placed' : ''}`}
             onClick={() => !committed && onSelect(index)}
+            onMouseEnter={() => onHover(index)}
+            onMouseLeave={() => onHover(null)}
           >
             <rect x={region.x} y={region.y} width={region.w} height={region.h} className="regionHit" rx={2} />
             <circle cx={region.x + 8} cy={region.y + 8} r={7} className="markerDot" />
