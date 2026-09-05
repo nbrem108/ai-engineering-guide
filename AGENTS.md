@@ -51,7 +51,8 @@ loudly if it happens again.
 | `src/data/relations.ts` | Typed edges: what one concept does to another |
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
 | `src/data/screens.ts` | Mock screen geometry for the Screens section |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling |
+| `src/data/cards.ts` | Authored judgement cards for the swipe deck |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -189,6 +190,36 @@ the score, the verdict and the schedule all agree. Screen labelling was briefly
 a thirteenth mode and had to grade six at once; that is why it is a section
 instead. If a new idea needs to move several records per answer, it probably
 wants its own view too.
+
+## The swipe deck
+
+`data/cards.ts` holds the authored judgement cards; `lib/deck.ts` builds and
+grades a deck; `DeckView.tsx` owns the gestures. Concept cards are derived from
+`Term` and need no authoring, which is what gives the deck the whole catalog to
+draw on.
+
+Three rules, each with a test:
+
+- **A skip records nothing.** `gradeOf('later')` returns null on purpose. If it
+  wrote a record, mastery could be built by flicking through a deck without
+  reading anything.
+- **A self-report is not a demonstration.** "I know this" grades at medium
+  confidence, never high, and the answer is revealed the instant it is claimed
+  so an over-confident swipe can be taken back — the same contract free recall
+  runs on. A judgement card is picked from options, so that one grades at full
+  confidence in both directions.
+- **Admitting ignorance is not a confident miss.** "Teach me" grades low, so it
+  does not attract the punishment the scheduler reserves for wrong-while-certain.
+
+A judgement card moves every concept it names. That is why the deck is a
+section and not a drill mode — see the note under "Adding a drill type".
+
+**The buttons are the control; the gesture is the shortcut.** Every swipe has a
+button doing the identical thing, and dragging must never be the only route.
+Watch for `setPointerCapture`: capturing the pointer on the card steals events
+from everything inside it, which silently killed every fallback button until
+the drag was gated on the target not being one. `touch-action: none` belongs
+only on the draggable card, or a taller card cannot be scrolled on a phone.
 
 ## Mock screens
 

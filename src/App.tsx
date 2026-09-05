@@ -3,6 +3,7 @@ import { terms } from './data/terms';
 import type { Term } from './data/types';
 import { useStudy } from './hooks/useStudy';
 import { BrowseView } from './components/BrowseView';
+import { DeckView } from './components/DeckView';
 import { DrillView } from './components/DrillView';
 import { MapView } from './components/MapView';
 import { PathsView } from './components/PathsView';
@@ -12,7 +13,7 @@ import { ScanView } from './components/ScanView';
 import { ScreensView } from './components/ScreensView';
 import { TodayView } from './components/TodayView';
 
-type View = 'today' | 'browse' | 'drill' | 'screens' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
+type View = 'today' | 'browse' | 'deck' | 'drill' | 'screens' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
 
 const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
 type Theme = (typeof themes)[number];
@@ -29,6 +30,7 @@ function loadTheme(): Theme {
 const views: { id: View; label: string; hint: string }[] = [
   { id: 'today', label: 'Today', hint: 'What to review right now' },
   { id: 'browse', label: 'Browse', hint: 'The full concept catalog' },
+  { id: 'deck', label: 'Deck', hint: 'Swipe through decisions and concepts' },
   { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
   { id: 'screens', label: 'Screens', hint: 'Name the parts of a mock interface' },
   { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
@@ -113,6 +115,10 @@ export default function App() {
             onSelect={setSelectedId}
             onToggleBookmark={study.toggleBookmark}
           />
+        )}
+
+        {view === 'deck' && (
+          <DeckView records={study.records} onSelectTerm={openTerm} onAnswer={study.recordAnswer} />
         )}
 
         {view === 'drill' && (

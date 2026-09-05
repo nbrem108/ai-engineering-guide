@@ -50,6 +50,22 @@ guess from real knowledge. For free recall you commit to a confidence before
 the answer is revealed. A term's own name is blanked out of any prose shown
 about it, so "Box Model" cannot be spotted as the only option mentioning a box.
 
+**Deck** — a phone-first way through the same catalog. Swipe right for "I know
+this", left for "teach me", up for "needs practice", down to skip; every gesture
+has a button doing the identical thing, because the buttons are the control and
+the gesture is only the shortcut.
+
+Half the deck asks for a judgement rather than a definition, which is the point
+of it: a myth to call true or false, two defensible approaches to choose
+between, a production symptom to diagnose, or an implementation to accept or
+refuse. Those grade like any other answer and move every concept they touch. A
+concept card is self-reported instead — and reveals its answer the moment you
+claim to know it, so an over-confident swipe can be taken back. Skipping records
+nothing at all.
+
+Three decks: the daily mix, decisions only, and a rescue deck of concepts you
+answered right at least once and have not seen since they came due.
+
 **Screens** — eight mock interfaces with their parts numbered, and a bank of
 names to place on them. Knowing the definition of a popover and picking one out
 of a screen sitting beside a dropdown are different abilities, and only the
