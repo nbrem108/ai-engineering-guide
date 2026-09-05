@@ -28,7 +28,7 @@ function loadTheme(): Theme {
 const views: { id: View; label: string; hint: string }[] = [
   { id: 'today', label: 'Today', hint: 'What to review right now' },
   { id: 'browse', label: 'Browse', hint: 'The full concept catalog' },
-  { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
+  { id: 'drill', label: 'Drill', hint: 'Thirteen ways to test yourself' },
   { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
   { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
   { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },

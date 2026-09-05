@@ -1,7 +1,7 @@
 # Field Guide
 
 An interactive trainer for the engineering vocabulary you need when you arrive
-from the product side — 463 concepts, twelve kinds of drill, 352 typed links
+from the product side — 463 concepts, thirteen kinds of drill, 352 typed links
 between them, and a spaced repetition schedule so what you learn actually
 stays learned.
 
@@ -20,7 +20,7 @@ and FDE track. Each card carries a definition, a real example, why it matters,
 how it goes wrong, a step-by-step walkthrough where one helps, and connected
 concepts you can click straight through to.
 
-**Drill** — twelve genuinely different question types, mixed and shuffled every
+**Drill** — thirteen genuinely different question types, mixed and shuffled every
 session:
 
 | Type | What it asks |
@@ -37,13 +37,23 @@ session:
 | Translate | Given the engineering definition, pick the customer-language version |
 | Relationship | Two concepts and a link. Say what one does to the other |
 | Order of magnitude | Rank four things by latency, cost or blast radius |
+| Label the screen | A mock interface with its parts numbered. Name each one |
 
 The first eight all do the same thing underneath — match one field of a term to
-its title. The last four do not, which is the point of them. Spot the false
+its title. The last five do not, which is the point of them. Spot the false
 claim trains catching a plausible-but-wrong statement. Relationship questions
 test the edges rather than the nodes, because "idempotency is what makes
 retrying safe" is where understanding actually lives. Order of magnitude cannot
 be memorised at all: it asks whether you know how big things are.
+
+Label the screen is the odd one out structurally: it draws a wireframe from
+authored geometry and asks you to name its parts, because knowing the
+definition of a popover and picking one out of a screen beside a dropdown are
+different abilities and only the second is any use in a design review. It is
+also the only question type that grades several concepts at once — calling a
+popover a dropdown moves both review records, rather than collapsing onto one.
+That means one screen counts as five or six reviews toward the day, because
+five or six concepts were genuinely tested.
 
 Every question also asks how sure you were, which is what separates a lucky
 guess from real knowledge. For free recall you commit to a confidence before

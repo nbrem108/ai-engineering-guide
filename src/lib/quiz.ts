@@ -1,4 +1,5 @@
 import { rankingsFor } from '../data/rankings';
+import { screensFor, type MockScreen, type ScreenRegion } from '../data/screens';
 import { relationKinds, relationsFor, type RelationKind, type TypedEdge } from '../data/relations';
 import type { Term } from '../data/types';
 import { createRng, hashSeed, pick, sample, shuffle, weightedSample, type Rng } from './rng';
@@ -31,7 +32,8 @@ export type QuizMode =
   | 'false-claim'
   | 'translate'
   | 'relationship'
-  | 'ranking';
+  | 'ranking'
+  | 'annotate';
 
 export type ChoiceQuestion = {
   kind: 'choice';
@@ -97,7 +99,32 @@ export type RelationQuestion = {
   answer: RelationKind;
 };
 
-export type Question = ChoiceQuestion | SequenceQuestion | RecallQuestion | RelationQuestion;
+/**
+ * A mock screen with its parts numbered, and a bank of concept names to place.
+ *
+ * The only question kind that grades several concepts at once, because that is
+ * what it honestly tests: recognising a popover matters mostly in that you did
+ * not call it a dropdown. `gradedOutcomes` reports one result per marker so
+ * both records move, rather than collapsing the screen onto a single term.
+ */
+export type AnnotateQuestion = {
+  kind: 'annotate';
+  id: string;
+  mode: 'annotate';
+  /** The anchor, for the single-term plumbing every other kind uses. */
+  term: Term;
+  prompt: string;
+  lead: string;
+  screen: MockScreen;
+  /** Numbered in the order the markers are drawn. */
+  targets: { region: ScreenRegion; termId: string; title: string }[];
+  /** Titles offered, shuffled, including decoys that are not on the screen. */
+  options: string[];
+  /** `answer[i]` is the title belonging to marker i + 1. */
+  answer: string[];
+};
+
+export type Question = ChoiceQuestion | SequenceQuestion | RecallQuestion | RelationQuestion | AnnotateQuestion;
 
 export const quizModes: QuizMode[] = [
   'definition',
@@ -112,6 +139,7 @@ export const quizModes: QuizMode[] = [
   'translate',
   'relationship',
   'ranking',
+  'annotate',
 ];
 
 export const quizModeCopy: Record<QuizMode, { label: string; title: string; description: string }> = {
@@ -175,6 +203,11 @@ export const quizModeCopy: Record<QuizMode, { label: string; title: string; desc
     title: 'Put them in order',
     description: 'Rank four things by latency, cost or blast radius. No definition to recall, only a sense of scale.',
   },
+  annotate: {
+    label: 'Label the screen',
+    title: 'Name the parts',
+    description: 'A mock interface with its parts numbered. Put the right name on each one.',
+  },
 };
 
 /**
@@ -195,6 +228,7 @@ export const quizModeToken: Record<QuizMode, string> = {
   translate: 't',
   relationship: 'l',
   ranking: 'k',
+  annotate: 'a',
 };
 
 export const quizModeByToken = new Map(
@@ -330,6 +364,8 @@ export function canBuild(mode: QuizMode, term: Term): boolean {
       return relationsFor(term.id).length > 0;
     case 'ranking':
       return rankingsFor(term.id).length > 0;
+    case 'annotate':
+      return screensFor(term.id).length > 0;
     case 'recall':
       return true;
     case 'odd-one-out':
@@ -365,6 +401,8 @@ function buildForMode(mode: QuizMode, term: Term, pool: Term[], rng: Rng): Quest
       return buildRelationship(term, pool, rng);
     case 'ranking':
       return buildRanking(term, rng);
+    case 'annotate':
+      return buildAnnotate(term, pool, rng);
     default:
       return null;
   }
@@ -402,6 +440,53 @@ function buildRanking(term: Term, rng: Rng): SequenceQuestion | null {
     shuffled,
     answer,
     notes: set.items.map((item) => item.note),
+  };
+}
+
+/**
+ * A screen, its parts numbered, and a bank of names to place on them.
+ *
+ * The decoys matter as much as the answers: without a couple of plausible
+ * names that are *not* on this screen, the last marker is free once the others
+ * are placed, and the puzzle grades elimination rather than recognition. They
+ * are drawn from the same category, so every wrong option is a thing somebody
+ * might genuinely mistake this part for.
+ */
+function buildAnnotate(term: Term, pool: Term[], rng: Rng): AnnotateQuestion | null {
+  const screens = screensFor(term.id);
+  if (screens.length === 0) return null;
+  const screen = pick(screens, rng);
+
+  const targets: AnnotateQuestion['targets'] = [];
+  for (const region of screen.regions) {
+    const regionTerm = pool.find((candidate) => candidate.id === region.termId);
+    // A filtered drill must not ask for a concept it has filtered out.
+    if (!regionTerm) return null;
+    targets.push({ region, termId: regionTerm.id, title: regionTerm.title });
+  }
+  if (targets.length < 4) return null;
+
+  const onScreen = new Set(targets.map((target) => target.termId));
+  const decoys: string[] = [];
+  for (const candidate of pickDistractors(term, pool, rng, 10)) {
+    if (onScreen.has(candidate.id) || decoys.includes(candidate.title)) continue;
+    decoys.push(candidate.title);
+    if (decoys.length === 2) break;
+  }
+  if (decoys.length < 2) return null;
+
+  const answer = targets.map((target) => target.title);
+  return {
+    kind: 'annotate',
+    id: `annotate:${screen.id}`,
+    mode: 'annotate',
+    term,
+    lead: screen.caption,
+    prompt: `Name each numbered part of "${screen.title}".`,
+    screen,
+    targets,
+    options: shuffle([...answer, ...decoys], rng),
+    answer,
   };
 }
 
@@ -671,11 +756,35 @@ function pickDistractors(term: Term, pool: Term[], rng: Rng, count: number): Ter
 
 export function isCorrect(question: Question, response: unknown): boolean {
   if (question.kind === 'choice' || question.kind === 'relation') return response === question.answer;
-  if (question.kind === 'sequence') {
+  if (question.kind === 'sequence' || question.kind === 'annotate') {
     return Array.isArray(response) && response.length === question.answer.length && response.every((step, index) => step === question.answer[index]);
   }
   // Free recall is self-graded; the UI supplies the verdict.
   return response === true;
+}
+
+/**
+ * Which review records one answer should move, and in which direction.
+ *
+ * Every kind but one tests a single concept, so this is the identity: one
+ * outcome against `question.term`. A labelled screen is the exception — it
+ * tests five or six concepts in one answer, and collapsing that onto the
+ * anchor would throw away exactly the signal worth keeping. Calling a popover
+ * a dropdown should move both records, and it does.
+ *
+ * `isCorrect` stays whole-question, so the drill score and the visible verdict
+ * are unchanged: you can be marked Missed on a screen and still have five of
+ * six concepts recorded correct, which is the truth about what happened.
+ */
+export function gradedOutcomes(question: Question, response: unknown): { termId: string; correct: boolean }[] {
+  if (question.kind !== 'annotate') {
+    return [{ termId: question.term.id, correct: isCorrect(question, response) }];
+  }
+  const placed = Array.isArray(response) ? (response as (string | undefined)[]) : [];
+  return question.targets.map((target, index) => ({
+    termId: target.termId,
+    correct: placed[index] === target.title,
+  }));
 }
 
 export function scoreDrill(questions: Question[], responses: Record<string, unknown>) {

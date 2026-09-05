@@ -534,6 +534,67 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .stageTerm:hover { background: var(--bg-hover); }
 .stageDrill { margin-left: 32px; }
 
+/* Screen labelling */
+.annotateBlock { display: flex; flex-direction: column; gap: 14px; }
+.annotateStage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
+
+.screenFigure { width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius); display: block; }
+.screenGround { fill: var(--bg-alt); }
+
+.screenBox .boxShape { fill: var(--surface-1); stroke: var(--border-strong); stroke-width: 0.8; }
+.screenBox .boxLabel { fill: var(--text); font-family: var(--font); font-size: 8px; }
+.screenBox .boxRule { stroke: var(--border); stroke-width: 0.8; }
+.screenBox .boxBar { fill: var(--border); }
+.screenBox.muted .boxShape { fill: none; stroke: var(--border); }
+.screenBox.muted .boxLabel { fill: var(--faint); }
+/* A line of interface text is never a box, muted or not. Declared after the
+   muted rules above so it wins for chrome as well as for regions. */
+.screenBox.box-text .boxShape { fill: none; stroke: none; }
+.screenBox.box-bars .boxShape { fill: none; stroke: none; }
+
+.box-surface .boxShape { fill: var(--surface-1); }
+.box-float .boxShape { fill: var(--surface-2); stroke: var(--text); stroke-width: 1; }
+.box-field .boxShape { fill: var(--bg); }
+.box-button .boxShape { fill: var(--accent); stroke: var(--accent); }
+.box-button .boxLabel { fill: var(--on-accent); }
+.box-danger .boxShape { fill: var(--bad); stroke: var(--bad); }
+.box-danger .boxLabel { fill: var(--bg); }
+.box-chip .boxShape { fill: var(--bg-hover); }
+.box-chip .boxLabel { font-size: 7px; }
+.box-text .boxShape { fill: none; stroke: none; }
+.box-rows .boxShape { fill: var(--surface-1); }
+.box-bars .boxShape { fill: none; stroke: none; }
+
+.regionHit { fill: transparent; stroke: none; cursor: pointer; }
+.screenRegion .markerDot { fill: var(--bg); stroke: var(--text); stroke-width: 1.2; }
+.screenRegion .markerText { fill: var(--text); font-family: var(--font); font-size: 8px; font-weight: 600; }
+.screenRegion.placed .markerDot { fill: var(--text); }
+.screenRegion.placed .markerText { fill: var(--bg); }
+.screenRegion.selected .markerDot { fill: var(--accent); stroke: var(--accent); }
+.screenRegion.selected .markerText { fill: var(--on-accent); }
+.screenRegion.selected .regionHit { stroke: var(--accent); stroke-width: 1.5; }
+.screenRegion.correct .markerDot { fill: var(--good); stroke: var(--good); }
+.screenRegion.correct .markerText { fill: var(--bg); }
+.screenRegion.wrong .markerDot { fill: var(--bad); stroke: var(--bad); }
+.screenRegion.wrong .markerText { fill: var(--bg); }
+.screenRegion:not(.correct):not(.wrong) .regionHit:hover { stroke: var(--border-strong); stroke-width: 1.5; }
+
+.annotateSlots { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.annotateSlot { border-left: 3px solid var(--border); padding-left: 10px; }
+.annotateSlot.selected { border-left-color: var(--accent); }
+.annotateSlot.correct { border-left-color: var(--good); }
+.annotateSlot.wrong { border-left-color: var(--bad); }
+.slotButton { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 4px 0; }
+.slotButton .slotText { font-size: 0.9rem; }
+.slotButton em { color: var(--faint); font-style: normal; }
+.annotateSlot .slotActual { display: block; font-size: 0.8rem; color: var(--bad); }
+.annotateSlot .slotNote { display: block; font-size: 0.8rem; color: var(--muted); max-width: 46ch; }
+.annotateNames { margin-top: 4px; }
+
+@media (max-width: 900px) {
+  .annotateStage { grid-template-columns: 1fr; }
+}
+
 /* Readiness */
 .readinessView { display: flex; flex-direction: column; gap: 20px; }
 
