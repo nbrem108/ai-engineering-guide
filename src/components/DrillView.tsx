@@ -56,8 +56,13 @@ export function DrillView({
     [pool, length, modes, seed, challenge],
   );
 
+  // One question at a time. Stacking all of them made the Drill eight and a
+  // half phone screens long, which is why it felt like scrolling forever.
+  const [position, setPosition] = useState(0);
+
   useEffect(() => {
     setResponses({});
+    setPosition(0);
   }, [questions]);
 
   const newDrill = useCallback(() => {
@@ -78,9 +83,15 @@ export function DrillView({
     onAnswer(question.term.id, isCorrect(question, value), confidence);
   };
 
+  const goTo = (next: number) => setPosition(Math.max(0, Math.min(next, questions.length)));
+
   const answered = questions.filter((question) => responses[question.id]?.committed);
   const correctCount = answered.filter((question) => isCorrect(question, responses[question.id]?.value)).length;
   const finished = questions.length > 0 && answered.length === questions.length;
+  // Stepping past the last question opens the review, so `position` doubles as
+  // the cursor and the end-of-drill state.
+  const reviewing = questions.length > 0 && position >= questions.length;
+  const current = questions[Math.min(position, questions.length - 1)];
 
   return (
     <div className="drillView">
@@ -169,28 +180,68 @@ export function DrillView({
             title="No questions can be built from these settings"
             body="That combination of question types and focus area has too little material. Widen the focus or enable more question types."
           />
-        ) : (
-          questions.map((question, index) => (
-            <QuestionCard
-              key={question.id}
-              index={index}
-              question={question}
-              response={responses[question.id]}
-              onCommit={commit}
-            />
-          ))
-        )}
-
-        {finished && (
+        ) : reviewing ? (
           <div className="drillSummary">
             <strong>
               {correctCount}/{questions.length} correct
             </strong>
             <p>Every answer has been folded into your review schedule. Weak concepts will come back sooner.</p>
+            <ol className="drillRecap">
+              {questions.map((question, index) => {
+                const right = isCorrect(question, responses[question.id]?.value);
+                return (
+                  <li key={question.id} className={right ? 'correct' : 'wrong'}>
+                    <span className="recapMark" aria-hidden="true">{right ? '✓' : '✗'}</span>
+                    <button type="button" className="recapOpen" onClick={() => goTo(index)}>
+                      <span className="recapKind">{quizModeCopy[question.mode].label}</span>
+                      <span className="recapTitle">{question.term.title}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
             <button type="button" className="primary" onClick={newDrill}>
               Another drill
             </button>
           </div>
+        ) : (
+          <>
+            <div className="drillStep">
+              <span>
+                {position + 1} of {questions.length}
+              </span>
+              <div className="deckPips" aria-hidden="true">
+                {questions.map((question, index) => (
+                  <span
+                    key={question.id}
+                    className={`deckPip ${responses[question.id]?.committed ? 'done' : ''} ${index === position ? 'now' : ''}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <QuestionCard
+              key={current.id}
+              index={position}
+              question={current}
+              response={responses[current.id]}
+              onCommit={commit}
+            />
+
+            <div className="drillStepNav">
+              <button type="button" className="secondary" disabled={position === 0} onClick={() => goTo(position - 1)}>
+                Back
+              </button>
+              <button
+                type="button"
+                className="primary"
+                disabled={!responses[current.id]?.committed}
+                onClick={() => goTo(position + 1)}
+              >
+                {position + 1 >= questions.length ? 'See your score' : 'Next'}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

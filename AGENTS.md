@@ -248,6 +248,34 @@ concept's name — the `hideTitle` rule applied to pixels, since a dropdown
 labelled "Dropdown" is an answer key. And no concept appears twice on one
 screen, or the puzzle cannot be graded.
 
+## Navigation
+
+Four sections — Today, Practice, Learn, Progress — each holding one or more
+views, declared in `App.tsx`. Ten flat items wrapped to two rows on a phone and
+spent a tenth of the screen saying where you could go; the group names also
+carry meaning the flat list did not, because practising, looking something up
+and seeing where you stand are different intentions.
+
+Two rules worth keeping. A section with a single view renders no second row, so
+Today is not given a sub-nav of one. And switching sections returns you to
+whichever view you last had open there — `lastInSection` in `App.tsx` — because
+a section is a place, not a menu.
+
+Adding a view means putting it in a section. If it does not fit one, that is
+worth a conversation before it becomes a fifth.
+
+## How long a screen should be
+
+Some views are meant to scroll: Browse is a catalog, Mastery is a report. A
+view that asks you to *do* something is not, and the Drill was the offender —
+it rendered all ten questions in one column, eight and a half phone screens
+deep. It now shows one at a time with a stepper and a review at the end, the
+same shape the Deck already had.
+
+Rough budget, measured at 390x844: anything the learner acts on should fit in
+one or two screenfuls, and a report can run to five. If a new view drifts past
+that, the fix is usually pagination rather than smaller type.
+
 ## Design conventions
 
 The look is a plain tool, defined entirely by tokens at the top of

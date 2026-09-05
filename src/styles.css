@@ -171,7 +171,7 @@ small { font-size: 0.8rem; color: var(--muted); }
 .topMeta { display: flex; gap: 16px; font-size: 0.85rem; color: var(--muted); }
 
 .viewNav {
-  display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0 28px;
+  display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0 0;
   border-bottom: 1px solid var(--border);
 }
 .viewNav button {
@@ -180,6 +180,35 @@ small { font-size: 0.8rem; color: var(--muted); }
 }
 .viewNav button:hover { color: var(--text); }
 .viewNav button.active { color: var(--text); border-bottom-color: var(--text); }
+.viewNav button { font-weight: 500; }
+
+/* The views inside the open section. One row, and absent entirely when the
+   section holds a single view. */
+.sectionNav { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 24px; }
+.sectionNav button {
+  padding: 5px 12px; font-size: 0.875rem; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px;
+}
+.sectionNav button:hover { color: var(--text); background: var(--bg-hover); }
+.sectionNav button.active { color: var(--text); border-color: var(--border-strong); background: var(--surface-1); }
+
+/* A section with no second row still needs the space the second row occupied. */
+.viewNav + main { margin-top: 28px; }
+
+/* Drill: one question at a time */
+/* Capped to the same measure as the question so the stepper sits under the
+   options rather than stranding Next at the far edge of a wide screen. */
+.drillStep { display: flex; align-items: center; gap: 12px; max-width: var(--measure); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+.drillStepNav { display: flex; gap: 8px; max-width: var(--measure); margin-top: 18px; }
+.drillStepNav .primary { margin-left: auto; }
+.drillRecap { display: flex; flex-direction: column; gap: 2px; list-style: none; max-width: var(--measure); margin: 14px 0; }
+.drillRecap li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.drillRecap li:last-child { border-bottom: 0; }
+.drillRecap li.correct .recapMark { color: var(--good); }
+.drillRecap li.wrong .recapMark { color: var(--bad); }
+.recapOpen { display: flex; align-items: baseline; gap: 10px; flex: 1; text-align: left; }
+.recapOpen:hover .recapTitle { text-decoration: underline; }
+.recapKind { font-size: 0.75rem; color: var(--muted); min-width: 110px; }
 
 /* Controls */
 .primary, .secondary, .danger {

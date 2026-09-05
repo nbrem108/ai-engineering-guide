@@ -11,6 +11,11 @@ nothing you paste or say leaves the tab.
 
 ## What it does
 
+Everything lives under four sections — **Today**, **Practice** (Deck, Drill,
+Screens), **Learn** (Browse, Paths, Map, Scan) and **Progress** (Mastery, Role
+readiness). Switching sections returns you to whichever view you last had open
+there.
+
 **Today** — the landing view answers "what should I do right now": what is due
 for review, which concepts you got wrong while feeling certain, and what you
 have never seen. Plus a streak and a daily goal.
