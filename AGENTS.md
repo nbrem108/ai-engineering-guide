@@ -243,6 +243,16 @@ the SVG marker's shape and state colours, and pointing at either end highlights
 the other. Without that a placed name is a number with nothing to attach it to
 — which is exactly how the first version read.
 
+**Illustrative data is invented, never borrowed.** A settings screen once
+shipped showing the author's own email address and their employer's name,
+because those were the values in front of whoever wrote the card. Names,
+companies and addresses in any authored content have to be obviously fictional,
+and addresses use the `example.com` domain reserved for exactly this.
+`content.test.ts` scans every authored string in the catalog, cards, screens,
+rankings, paths and profiles for an address or link outside those reserved
+domains. The fictional-name half is a judgement no test can make — make it
+anyway.
+
 Two content rules have tests. A region's drawn text never contains its own
 concept's name — the `hideTitle` rule applied to pixels, since a dropdown
 labelled "Dropdown" is an answer key. And no concept appears twice on one
