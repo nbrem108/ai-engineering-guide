@@ -534,9 +534,25 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .stageTerm:hover { background: var(--bg-hover); }
 .stageDrill { margin-left: 32px; }
 
-/* Screen labelling */
-.annotateBlock { display: flex; flex-direction: column; gap: 14px; }
-.annotateStage { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
+/* Screens: naming the parts of a mock interface */
+.screensView { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.screensSidebar { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.screenList { display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.screenListItem { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 8px; border-radius: var(--radius); }
+.screenListItem:hover { background: var(--bg-hover); }
+.screenListItem.active { background: var(--bg-hover); box-shadow: inset 3px 0 0 var(--accent); }
+.screenListTitle { font-size: 0.9rem; }
+.screenListCount { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.screenListItem .meter { margin-top: 2px; }
+
+.screenStage { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.screenHeader { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.screenCaption { color: var(--muted); max-width: var(--measure); margin-top: 2px; }
+.screenScore { text-align: right; flex-shrink: 0; }
+.screenScore strong { display: block; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.screenScore small { font-size: 0.8rem; color: var(--muted); }
+
+.screenBoard { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
 
 .screenFigure { width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: var(--radius); display: block; }
 .screenGround { fill: var(--bg-alt); }
@@ -561,9 +577,7 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .box-danger .boxLabel { fill: var(--bg); }
 .box-chip .boxShape { fill: var(--bg-hover); }
 .box-chip .boxLabel { font-size: 7px; }
-.box-text .boxShape { fill: none; stroke: none; }
 .box-rows .boxShape { fill: var(--surface-1); }
-.box-bars .boxShape { fill: none; stroke: none; }
 
 .regionHit { fill: transparent; stroke: none; cursor: pointer; }
 .screenRegion .markerDot { fill: var(--bg); stroke: var(--text); stroke-width: 1.2; }
@@ -579,20 +593,27 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .screenRegion.wrong .markerText { fill: var(--bg); }
 .screenRegion:not(.correct):not(.wrong) .regionHit:hover { stroke: var(--border-strong); stroke-width: 1.5; }
 
-.annotateSlots { display: flex; flex-direction: column; gap: 6px; list-style: none; }
-.annotateSlot { border-left: 3px solid var(--border); padding-left: 10px; }
-.annotateSlot.selected { border-left-color: var(--accent); }
-.annotateSlot.correct { border-left-color: var(--good); }
-.annotateSlot.wrong { border-left-color: var(--bad); }
-.slotButton { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 4px 0; }
-.slotButton .slotText { font-size: 0.9rem; }
-.slotButton em { color: var(--faint); font-style: normal; }
-.annotateSlot .slotActual { display: block; font-size: 0.8rem; color: var(--bad); }
-.annotateSlot .slotNote { display: block; font-size: 0.8rem; color: var(--muted); max-width: 46ch; }
-.annotateNames { margin-top: 4px; }
+.screenSlots { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+.screenSlot { border-left: 3px solid var(--border); padding-left: 10px; }
+.screenSlot.selected { border-left-color: var(--accent); }
+.screenSlot.correct { border-left-color: var(--good); }
+.screenSlot.wrong { border-left-color: var(--bad); }
+.screenSlot .slotButton { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 2px 0; }
+.screenSlot .slotText { font-size: 0.95rem; }
+.screenSlot em { color: var(--faint); font-style: normal; }
+.slotReveal { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.slotReveal .slotActual { font-size: 0.85rem; color: var(--bad); }
+.slotReveal .slotNote { font-size: 0.85rem; color: var(--muted); max-width: 46ch; }
+.slotLink { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; font-size: 0.85rem; color: var(--accent-text); }
+.slotLink:hover { text-decoration: underline; }
 
-@media (max-width: 900px) {
-  .annotateStage { grid-template-columns: 1fr; }
+.screenControls { display: flex; flex-direction: column; gap: 16px; }
+.screenNames { margin: 0; }
+.screenAfter { color: var(--muted); max-width: var(--measure); }
+
+@media (max-width: 1100px) {
+  .screensView { grid-template-columns: 1fr; }
+  .screenBoard { grid-template-columns: 1fr; }
 }
 
 /* Readiness */
