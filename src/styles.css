@@ -592,6 +592,11 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .screenRegion.wrong .markerDot { fill: var(--bad); stroke: var(--bad); }
 .screenRegion.wrong .markerText { fill: var(--bg); }
 .screenRegion:not(.correct):not(.wrong) .regionHit:hover { stroke: var(--border-strong); stroke-width: 1.5; }
+/* Pointing at a slot lights its marker, and pointing at a marker lights its
+   slot. Without it a placed name is a number with nothing to attach it to. */
+.screenRegion.highlighted .regionHit { stroke: var(--text); stroke-width: 2; }
+.screenRegion.highlighted .markerDot { r: 9; stroke-width: 2; }
+.screenRegion.highlighted.selected .regionHit { stroke: var(--accent); }
 
 .screenSlots { display: flex; flex-direction: column; gap: 10px; list-style: none; }
 .screenSlot { border-left: 3px solid var(--border); padding-left: 10px; }
@@ -599,6 +604,18 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .screenSlot.correct { border-left-color: var(--good); }
 .screenSlot.wrong { border-left-color: var(--bad); }
 .screenSlot .slotButton { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 2px 0; }
+/* Drawn to match the marker on the figure, so slot 3 and marker 3 read as one
+   thing rather than as two lists that happen to be numbered. */
+.slotMarker {
+  flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--text); background: var(--bg);
+  font-size: 0.8rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.screenSlot.selected .slotMarker { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.screenSlot.correct .slotMarker { background: var(--good); border-color: var(--good); color: var(--bg); }
+.screenSlot.wrong .slotMarker { background: var(--bad); border-color: var(--bad); color: var(--bg); }
+.screenSlot.highlighted { background: var(--bg-hover); }
+.screenSlot.highlighted .slotMarker { border-width: 3px; }
 .screenSlot .slotText { font-size: 0.95rem; }
 .screenSlot em { color: var(--faint); font-style: normal; }
 .slotReveal { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
@@ -608,6 +625,8 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
 .slotLink:hover { text-decoration: underline; }
 
 .screenControls { display: flex; flex-direction: column; gap: 16px; }
+.screenControls .commitRow { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.screenControls .confidenceGrid { margin-right: auto; }
 .screenNames { margin: 0; }
 .screenAfter { color: var(--muted); max-width: var(--measure); }
 

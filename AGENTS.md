@@ -206,6 +206,12 @@ paints over its contents, then every label so no surface can cover text, then
 the markers on top. A single pass loses things; a dialog used to swallow the
 help line printed inside it.
 
+A numbered marker on the figure and the numbered slot beside it are one thing
+in two places, so they are drawn to match: `.slotMarker` deliberately mirrors
+the SVG marker's shape and state colours, and pointing at either end highlights
+the other. Without that a placed name is a number with nothing to attach it to
+— which is exactly how the first version read.
+
 Two content rules have tests. A region's drawn text never contains its own
 concept's name — the `hideTitle` rule applied to pixels, since a dropdown
 labelled "Dropdown" is an answer key. And no concept appears twice on one

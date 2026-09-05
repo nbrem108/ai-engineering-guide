@@ -104,6 +104,10 @@ function Puzzle({
   const puzzle = useMemo(() => buildPuzzle(screen, `${screen.id}-${attempt}`), [screen, attempt]);
   const [placed, setPlaced] = useState<(string | undefined)[]>(() => screen.regions.map(() => undefined));
   const [selected, setSelected] = useState<number | null>(null);
+  // Which marker the learner is pointing at, from the figure or from the list.
+  // Linking the two is what makes a placed name legible: the number alone does
+  // not tell you which part of the screen you just named.
+  const [highlighted, setHighlighted] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
   const [committed, setCommitted] = useState(false);
 
@@ -147,10 +151,18 @@ function Puzzle({
     for (const outcome of gradePuzzle(puzzle, placed)) onAnswer(outcome.termId, outcome.correct, confidence);
   };
 
+  /** Clear the placements, keeping this arrangement of the same puzzle. */
+  const clearAll = () => {
+    setPlaced(screen.regions.map(() => undefined));
+    setSelected(null);
+  };
+
+  /** Start the screen over with a freshly shuffled bank. */
   const retry = () => {
     setAttempt(attempt + 1);
     setPlaced(screen.regions.map(() => undefined));
     setSelected(null);
+    setHighlighted(null);
     setConfidence(null);
     setCommitted(false);
   };
@@ -179,7 +191,9 @@ function Puzzle({
           selected={selected}
           committed={committed}
           answer={puzzle.answer}
+          highlighted={highlighted}
           onSelect={(index) => (committed ? undefined : setSelected(selected === index ? null : index))}
+          onHover={setHighlighted}
         />
 
         <ol className="screenSlots">
@@ -190,10 +204,21 @@ function Puzzle({
             return (
               <li
                 key={target.termId}
-                className={`screenSlot ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''} ${selected === index ? 'selected' : ''}`}
+                className={`screenSlot ${correct ? 'correct' : ''} ${wrong ? 'wrong' : ''} ${
+                  selected === index ? 'selected' : ''
+                } ${highlighted === index ? 'highlighted' : ''}`}
+                onMouseEnter={() => setHighlighted(index)}
+                onMouseLeave={() => setHighlighted(null)}
               >
-                <button type="button" className="slotButton" disabled={committed} onClick={() => toggleSlot(index)}>
-                  <span className="slotNumber">{index + 1}</span>
+                <button
+                  type="button"
+                  className="slotButton"
+                  disabled={committed}
+                  onClick={() => toggleSlot(index)}
+                  onFocus={() => setHighlighted(index)}
+                  onBlur={() => setHighlighted(null)}
+                >
+                  <span className="slotMarker">{index + 1}</span>
                   <span className="slotText">{chosen ?? <em>{selected === index ? 'pick a name' : 'empty'}</em>}</span>
                 </button>
 
@@ -216,17 +241,23 @@ function Puzzle({
       {!committed ? (
         <div className="screenControls">
           <div className="sequenceChoices screenNames">
-            {puzzle.options.map((title) => (
-              <button
-                key={title}
-                type="button"
-                className={`sequenceChip ${placed.includes(title) ? 'used' : ''}`}
-                disabled={complete && !placed.includes(title)}
-                onClick={() => place(title)}
-              >
-                {title}
-              </button>
-            ))}
+            {puzzle.options.map((title) => {
+              const at = placed.indexOf(title);
+              return (
+                <button
+                  key={title}
+                  type="button"
+                  className={`sequenceChip ${at !== -1 ? 'used' : ''}`}
+                  disabled={complete && at === -1}
+                  onClick={() => place(title)}
+                  onMouseEnter={() => at !== -1 && setHighlighted(at)}
+                  onMouseLeave={() => setHighlighted(null)}
+                >
+                  {at !== -1 && <span className="chipOrder">{at + 1}</span>}
+                  {title}
+                </button>
+              );
+            })}
           </div>
 
           <div className="commitRow">
@@ -243,6 +274,9 @@ function Puzzle({
                 </button>
               ))}
             </fieldset>
+            <button type="button" className="secondary" disabled={placed.every((entry) => entry === undefined)} onClick={clearAll}>
+              Clear all
+            </button>
             <button type="button" className="primary" disabled={!complete || confidence === null} onClick={commit}>
               Lock in
             </button>
