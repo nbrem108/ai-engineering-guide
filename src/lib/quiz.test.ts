@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { screensFor } from '../data/screens';
 import { categories, termById, terms } from '../data/terms';
 import { rankingSets, rankingsFor } from '../data/rankings';
 import { relationKinds, relationsFor, typedEdges } from '../data/relations';
@@ -7,7 +6,6 @@ import {
   buildDrill,
   hideTitle,
   canBuild,
-  gradedOutcomes,
   isCorrect,
   quizModes,
   scoreDrill,
@@ -26,7 +24,7 @@ const choices = (questions: Question[]) => questions.filter((q): q is ChoiceQues
  * reason, not for want of content. Adding to this list is a claim that needs
  * an argument, and a positive test elsewhere proving the mode still works.
  */
-const structurallyExempt: QuizMode[] = ['odd-one-out', 'false-claim', 'annotate'];
+const structurallyExempt: QuizMode[] = ['odd-one-out', 'false-claim'];
 
 describe('buildDrill', () => {
   it('returns the requested number of questions', () => {
@@ -148,103 +146,6 @@ describe('buildDrill', () => {
     }
   });
 
-  describe('labelling a screen', () => {
-    const annotate = (seed: string) =>
-      buildDrill({ terms, count: 4, seed, modes: ['annotate'] }).filter(
-        (q): q is Extract<Question, { kind: 'annotate' }> => q.kind === 'annotate',
-      );
-
-    it('only builds from concepts that actually appear on a screen', () => {
-      const built = annotate('ann-1');
-      expect(built.length).toBeGreaterThan(0);
-      for (const question of built) {
-        expect(screensFor(question.term.id).length).toBeGreaterThan(0);
-        expect(question.screen.regions.map((r) => r.termId)).toContain(question.term.id);
-      }
-    });
-
-    it('asks for every region on the screen, in marker order', () => {
-      for (const question of annotate('ann-2')) {
-        expect(question.targets).toHaveLength(question.screen.regions.length);
-        expect(question.answer).toEqual(question.targets.map((t) => t.title));
-        for (const [index, target] of question.targets.entries()) {
-          expect(target.region).toBe(question.screen.regions[index]);
-          expect(termById.get(target.termId)?.title).toBe(target.title);
-        }
-      }
-    });
-
-    // Without names that are not on the screen, placing the last marker is
-    // free once the others are done, and the puzzle grades elimination.
-    it('offers decoys that are not on the screen', () => {
-      for (const question of annotate('ann-3')) {
-        const onScreen = new Set(question.answer);
-        const decoys = question.options.filter((option) => !onScreen.has(option));
-        expect(decoys.length).toBeGreaterThanOrEqual(2);
-        expect(new Set(question.options).size).toBe(question.options.length);
-        for (const title of question.answer) expect(question.options).toContain(title);
-      }
-    });
-
-    // A drill filtered to one category must never ask for a concept that
-    // filter has excluded — the learner would have no way to answer it.
-    it('refuses a screen whose parts are not all in the pool', () => {
-      const withoutPopovers = terms.filter((term) => term.id !== 'popover');
-      for (let i = 0; i < 10; i += 1) {
-        for (const question of buildDrill({ terms: withoutPopovers, count: 6, seed: `narrow-${i}`, modes: ['annotate'] })) {
-          if (question.kind !== 'annotate') continue;
-          expect(question.targets.map((t) => t.termId)).not.toContain('popover');
-        }
-      }
-    });
-
-    it('is only correct when every marker is right', () => {
-      const [question] = annotate('ann-4');
-      expect(isCorrect(question, question.answer)).toBe(true);
-      const oneWrong = [...question.answer];
-      oneWrong[0] = 'Not a real title';
-      expect(isCorrect(question, oneWrong)).toBe(false);
-      expect(isCorrect(question, [])).toBe(false);
-    });
-  });
-
-  describe('gradedOutcomes', () => {
-    it('reports one outcome against the term for every ordinary mode', () => {
-      for (const question of buildDrill({ terms, count: 10, seed: 'graded', modes: quizModes.filter((m) => m !== 'annotate') })) {
-        const outcomes = gradedOutcomes(question, question.kind === 'choice' ? question.answer : undefined);
-        expect(outcomes).toHaveLength(1);
-        expect(outcomes[0].termId).toBe(question.term.id);
-      }
-    });
-
-    // The point of the mode: calling a popover a dropdown has to move both
-    // records, not just the one the screen happens to be anchored to.
-    it('reports every concept on a screen separately', () => {
-      const [question] = buildDrill({ terms, count: 1, seed: 'graded-screen', modes: ['annotate'] }) as Extract<Question, { kind: 'annotate' }>[];
-      expect(question.kind).toBe('annotate');
-
-      const allRight = gradedOutcomes(question, question.answer);
-      expect(allRight).toHaveLength(question.targets.length);
-      expect(allRight.every((outcome) => outcome.correct)).toBe(true);
-      expect(allRight.map((o) => o.termId)).toEqual(question.targets.map((t) => t.termId));
-
-      const oneWrong = [...question.answer];
-      oneWrong[1] = question.answer[0];
-      const mixed = gradedOutcomes(question, oneWrong);
-      expect(mixed[0].correct).toBe(true);
-      expect(mixed[1].correct).toBe(false);
-      expect(mixed.filter((o) => o.correct)).toHaveLength(question.targets.length - 1);
-    });
-
-    it('counts an unplaced marker as wrong rather than skipping it', () => {
-      const [question] = buildDrill({ terms, count: 1, seed: 'graded-partial', modes: ['annotate'] }) as Extract<Question, { kind: 'annotate' }>[];
-      const outcomes = gradedOutcomes(question, [question.answer[0]]);
-      expect(outcomes).toHaveLength(question.targets.length);
-      expect(outcomes[0].correct).toBe(true);
-      expect(outcomes.slice(1).every((o) => o.correct)).toBe(false);
-    });
-  });
-
   it('gives every question four distinct options', () => {
     for (const question of choices(buildDrill({ terms, count: 20, seed: 'opts' }))) {
       expect(question.options).toHaveLength(4);
@@ -286,13 +187,10 @@ describe('buildDrill', () => {
   // from it at all and the learner saw the same definition question every
   // session.
   //
-  // Three modes are excluded, each for a structural reason rather than a
-  // content gap. `odd-one-out` needs a second category to draw an outlier
-  // from, and a `false-claim` is only honestly false when it comes from one —
-  // neither can ever be built inside a single-category filter. `annotate`
-  // needs an authored mock screen, and a screen is an interface artifact:
-  // there is no wireframe that teaches Saga. It is asserted separately below
-  // against the category it does belong to.
+  // Two modes are excluded, each for a structural reason rather than a content
+  // gap: `odd-one-out` needs a second category to draw an outlier from, and a
+  // `false-claim` is only honestly false when it comes from one. Neither can
+  // ever be built inside a single-category filter.
   it('lets every category support every mode that does not need a second one', () => {
     const withinCategory = quizModes.filter((mode) => !structurallyExempt.includes(mode));
     const thin: string[] = [];
@@ -320,17 +218,6 @@ describe('buildDrill', () => {
       for (const mode of withinCategory) if (!seen.has(mode)) missing.push(`${category} never drew ${mode}`);
     }
     expect(missing).toEqual([]);
-  });
-
-  // The exemption above is only honest if the mode is drillable somewhere. A
-  // screen is an interface artifact, so this is the category that owes it.
-  it('draws the screen-labelling mode when the interface category is drilled', () => {
-    const pool = terms.filter((term) => term.category === 'UI Patterns & Design');
-    const seen = new Set<QuizMode>();
-    for (let i = 0; i < 8; i += 1) {
-      for (const question of buildDrill({ terms: pool, count: 12, seed: `ui-${i}` })) seen.add(question.mode);
-    }
-    expect(seen.has('annotate')).toBe(true);
   });
 
   it('builds an odd-one-out whose answer really is from another category', () => {

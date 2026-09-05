@@ -9,9 +9,10 @@ import { PathsView } from './components/PathsView';
 import { ProgressView } from './components/ProgressView';
 import { ReadinessView } from './components/ReadinessView';
 import { ScanView } from './components/ScanView';
+import { ScreensView } from './components/ScreensView';
 import { TodayView } from './components/TodayView';
 
-type View = 'today' | 'browse' | 'drill' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
+type View = 'today' | 'browse' | 'drill' | 'screens' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
 
 const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
 type Theme = (typeof themes)[number];
@@ -28,7 +29,8 @@ function loadTheme(): Theme {
 const views: { id: View; label: string; hint: string }[] = [
   { id: 'today', label: 'Today', hint: 'What to review right now' },
   { id: 'browse', label: 'Browse', hint: 'The full concept catalog' },
-  { id: 'drill', label: 'Drill', hint: 'Thirteen ways to test yourself' },
+  { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
+  { id: 'screens', label: 'Screens', hint: 'Name the parts of a mock interface' },
   { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
   { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
   { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },
@@ -120,6 +122,15 @@ export default function App() {
             focusLabel={focus?.label ?? null}
             onAnswer={study.recordAnswer}
             onClearFocus={() => setFocus(null)}
+          />
+        )}
+
+        {view === 'screens' && (
+          <ScreensView
+            records={study.records}
+            onSelectTerm={openTerm}
+            onAnswer={study.recordAnswer}
+            onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
           />
         )}
 

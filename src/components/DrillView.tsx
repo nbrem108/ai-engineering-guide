@@ -9,12 +9,11 @@ import {
   newChallenge,
   type Challenge,
 } from '../lib/challenge';
-import { buildDrill, gradedOutcomes, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
+import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
 import { useTeachBack } from '../hooks/useTeachBack';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
 import { Empty } from './primitives';
-import { ScreenFigure } from './ScreenFigure';
 
 type Response = { value: unknown; confidence?: Confidence; committed: boolean };
 
@@ -76,9 +75,7 @@ export function DrillView({
   const commit = (question: Question, value: unknown, confidence: Confidence) => {
     if (responses[question.id]?.committed) return;
     setResponses((current) => ({ ...current, [question.id]: { value, confidence, committed: true } }));
-    // A labelled screen tests several concepts at once, so one answer can move
-    // several review records. Every other mode returns exactly one outcome.
-    for (const outcome of gradedOutcomes(question, value)) onAnswer(outcome.termId, outcome.correct, confidence);
+    onAnswer(question.term.id, isCorrect(question, value), confidence);
   };
 
   const answered = questions.filter((question) => responses[question.id]?.committed);
@@ -283,10 +280,6 @@ function QuestionCard({
         <SequenceInput question={question} committed={committed} value={value as string[] | undefined} onChange={setDraft} />
       )}
 
-      {question.kind === 'annotate' && (
-        <AnnotateInput question={question} committed={committed} value={value as (string | undefined)[] | undefined} onChange={setDraft} />
-      )}
-
       {question.kind === 'recall' && (
         <RecallInput
           question={question}
@@ -324,7 +317,7 @@ function QuestionCard({
         </div>
       )}
 
-      {committed && <Feedback question={question} correct={correct} confidence={response?.confidence} response={response?.value} />}
+      {committed && <Feedback question={question} correct={correct} confidence={response?.confidence} />}
     </section>
   );
 }
@@ -379,106 +372,6 @@ function SequenceInput({
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/**
- * Click a marker on the screen, then click a name to put it there.
- *
- * Same click-to-place idiom as the sequence drill rather than drag and drop,
- * which keeps it operable from a keyboard and on a touch screen. With no
- * marker selected a name goes to the first empty one, so the fast path is just
- * clicking names in order.
- */
-function AnnotateInput({
-  question,
-  committed,
-  value,
-  onChange,
-}: {
-  question: Extract<Question, { kind: 'annotate' }>;
-  committed: boolean;
-  value?: (string | undefined)[];
-  onChange: (next: (string | undefined)[]) => void;
-}) {
-  const [selected, setSelected] = useState<number | null>(null);
-  const placed = value ?? question.targets.map(() => undefined);
-  const filled = placed.filter(Boolean).length;
-
-  const place = (title: string) => {
-    if (committed) return;
-    const next = [...placed];
-    const already = next.indexOf(title);
-    // A name can only sit in one place, so moving it clears where it was.
-    if (already !== -1) next[already] = undefined;
-    const slot = selected ?? next.findIndex((entry) => entry === undefined);
-    if (slot === -1 || slot === undefined) return;
-    next[slot] = title;
-    onChange(next);
-    setSelected(null);
-  };
-
-  const clear = (index: number) => {
-    if (committed) return;
-    if (placed[index] === undefined) {
-      setSelected(selected === index ? null : index);
-      return;
-    }
-    const next = [...placed];
-    next[index] = undefined;
-    onChange(next);
-    setSelected(index);
-  };
-
-  return (
-    <div className="annotateBlock">
-      <p className="questionPrompt">{question.prompt}</p>
-
-      <div className="annotateStage">
-        <ScreenFigure
-          screen={question.screen}
-          placed={placed}
-          selected={selected}
-          committed={committed}
-          answer={question.answer}
-          onSelect={(index) => (committed ? undefined : setSelected(selected === index ? null : index))}
-        />
-
-        <ol className="annotateSlots">
-          {question.targets.map((target, index) => {
-            const chosen = placed[index];
-            const right = committed && chosen === target.title;
-            const wrong = committed && chosen !== target.title;
-            return (
-              <li key={target.termId} className={`annotateSlot ${right ? 'correct' : ''} ${wrong ? 'wrong' : ''} ${selected === index ? 'selected' : ''}`}>
-                <button type="button" className="slotButton" disabled={committed} onClick={() => clear(index)}>
-                  <span className="slotNumber">{index + 1}</span>
-                  <span className="slotText">{chosen ?? <em>{selected === index ? 'pick a name' : 'empty'}</em>}</span>
-                </button>
-                {committed && wrong && <span className="slotActual">actually: {target.title}</span>}
-                {committed && <span className="slotNote">{target.region.note}</span>}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-
-      {!committed && (
-        <div className="sequenceChoices annotateNames">
-          {question.options.map((title) => (
-            <button
-              key={title}
-              type="button"
-              className={`sequenceChip ${placed.includes(title) ? 'used' : ''}`}
-              disabled={committed || (filled === placed.length && !placed.includes(title))}
-              onClick={() => place(title)}
-            >
-              {title}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -555,38 +448,8 @@ function RecallInput({
   );
 }
 
-function Feedback({
-  question,
-  correct,
-  confidence,
-  response,
-}: {
-  question: Question;
-  correct: boolean;
-  confidence?: Confidence;
-  response?: unknown;
-}) {
+function Feedback({ question, correct, confidence }: { question: Question; correct: boolean; confidence?: Confidence }) {
   const dangerous = !correct && confidence === 'high';
-
-  // A labelled screen grades several concepts, so singling one out to explain
-  // would be arbitrary — and the per-marker notes have already explained each
-  // of them. Report the tally instead, which is the part the markers cannot
-  // show: how much of this actually went into the schedule as known.
-  if (question.kind === 'annotate') {
-    const outcomes = gradedOutcomes(question, response);
-    const right = outcomes.filter((outcome) => outcome.correct).length;
-    return (
-      <div className={`feedback ${dangerous ? 'dangerous' : ''}`}>
-        {dangerous && <strong>You were certain and wrong. Those come back today.</strong>}
-        <p>
-          <strong>
-            {right} of {outcomes.length} placed correctly.
-          </strong>{' '}
-          Each one is scheduled on its own, so the parts you named right are not held back by the parts you did not.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className={`feedback ${dangerous ? 'dangerous' : ''}`}>

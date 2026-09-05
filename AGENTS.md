@@ -50,8 +50,8 @@ loudly if it happens again.
 | `src/data/profiles.ts` | Role success profiles: competency areas over catalog terms |
 | `src/data/relations.ts` | Typed edges: what one concept does to another |
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
-| `src/data/screens.ts` | Mock screen geometry for the `annotate` drill |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness |
+| `src/data/screens.ts` | Mock screen geometry for the Screens section |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -184,14 +184,20 @@ transform in `AtlasMap.tsx`.
    in the category it does belong to. The exemption list is a claim that needs
    an argument, not a place to put a mode that is merely short of content.
 
-A mode that grades more than one concept returns several results from
-`gradedOutcomes`, and `DrillView` records each. `isCorrect` stays
-whole-question, so the drill score is unchanged while the schedule gets the
-finer signal — you can be marked Missed on a screen and still have five of six
-concepts recorded correct. That is the truth about what happened, and it is why
-one screen counts as several reviews toward the day.
+**A drill question grades exactly one concept.** That is what lets `isCorrect`,
+the score, the verdict and the schedule all agree. Screen labelling was briefly
+a thirteenth mode and had to grade six at once; that is why it is a section
+instead. If a new idea needs to move several records per answer, it probably
+wants its own view too.
 
 ## Mock screens
+
+The Screens section, not a drill mode. `lib/labelling.ts` builds and grades a
+puzzle; `ScreensView.tsx` owns the interaction. A screen grades every one of its
+parts separately — naming a popover as a dropdown has to move both records — and
+the standing shown against each screen is read back out of those same records
+rather than from a "solved" flag, so it says whether you could name the parts
+today rather than whether you once could.
 
 `data/screens.ts` is authored geometry, not artwork: boxes in a fixed 320 x 200
 space, each tagged with the concept it *is*. `ScreenFigure.tsx` draws them from
