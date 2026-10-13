@@ -21,7 +21,7 @@ import type { SuccessProfile } from './types';
  *     both, making the weakest-area verdict unreadable.
  *
  * `basis` records where a profile came from. Two are transcribed from supplied
- * role documents; two are assembled from how those documents describe the
+ * role documents; three are assembled from how those documents describe the
  * neighbouring roles, and say so rather than implying an authority they do not
  * have.
  */
@@ -256,6 +256,70 @@ export const successProfiles: SuccessProfile[] = [
         title: 'Run it once it is live',
         expectation: 'Keep it working when the vendor, the corpus and the traffic all change underneath it.',
         termIds: ['model-version-pinning', 'model-deprecation', 'online-evaluation', 'llm-tracing', 'shadow-mode', 'fallback-model', 'human-in-the-loop'],
+      },
+    ],
+  },
+
+  {
+    id: 'agentic-engineer',
+    title: 'Agentic Engineer',
+    basis: 'inferred',
+    blurb: 'Builds and runs systems where the model chooses its own next step, and is answerable for what those steps do.',
+    successLooksLike:
+      'An autonomous workflow with enforced limits, a reproducible evaluation of both its outcomes and its path, and a cost per completed task the business has signed off.',
+    notSuccess: [
+      'Reaching for several cooperating agents where a fixed sequence of calls would have done.',
+      'Trusting a run\'s own report of success instead of checking the state it left behind.',
+      'Enforcing a safety rule with an instruction when a hook or a credential could enforce it.',
+    ],
+    areas: [
+      {
+        id: 'choose-the-architecture',
+        title: 'Choose the architecture',
+        expectation: 'Pick the least autonomous design that solves the problem, and say what the extra autonomy buys when you need it.',
+        termIds: ['deterministic-workflow', 'prompt-chaining', 'intent-router', 'parallel-fan-out', 'orchestrator-worker', 'evaluator-optimizer', 'multi-agent-system'],
+      },
+      {
+        id: 'design-the-loop',
+        title: 'Design the loop',
+        expectation: 'Build a run that reasons against real observations, recovers from failed calls, and stops.',
+        termIds: ['agent-loop', 'react-pattern', 'plan-and-execute', 'self-critique', 'task-decomposition', 'tool-error-recovery', 'step-limit'],
+      },
+      {
+        id: 'keep-long-runs-alive',
+        title: 'Keep long runs alive',
+        expectation: 'Carry state across crashes, human waits and transfers without repeating side effects.',
+        termIds: ['durable-execution', 'checkpoint-resume', 'conversation-handoff', 'subagent', 'agent-memory', 'context-compaction'],
+      },
+      {
+        id: 'build-the-harness',
+        title: 'Build the harness',
+        expectation: 'Own the layer around the model: its tools, the knowledge it starts with, and what runs automatically.',
+        termIds: ['agent-harness', 'tool-schema', 'mcp', 'context-file', 'packaged-skill', 'lifecycle-hook', 'computer-use'],
+      },
+      {
+        id: 'delegate-coding-work',
+        title: 'Delegate coding work',
+        expectation: 'Hand a coding task to an assistant and get back something you can review and trust.',
+        termIds: ['coding-agent', 'background-agent', 'spec-driven-development', 'plan-mode', 'worktree-isolation', 'verification-loop'],
+      },
+      {
+        id: 'autonomy-within-limits',
+        title: 'Grant autonomy within limits',
+        expectation: 'Know which combinations of access are dangerous, and enforce limits where the model cannot talk past them.',
+        termIds: ['permission-mode', 'agent-permission-scope', 'sandbox', 'lethal-trifecta', 'tool-poisoning', 'confused-deputy', 'indirect-injection'],
+      },
+      {
+        id: 'measure-agents',
+        title: 'Measure what it does',
+        expectation: 'Grade outcomes and paths in a reproducible environment, and keep the suite hard enough to mean something.',
+        termIds: ['eval-environment', 'outcome-grading', 'trajectory-evaluation', 'tool-call-accuracy', 'simulated-user', 'reward-hacking', 'transcript-review', 'benchmark-contamination', 'eval-saturation'],
+      },
+      {
+        id: 'answer-for-reliability-and-cost',
+        title: 'Answer for reliability and cost',
+        expectation: 'Say how often it succeeds on the first try, and what a completed task costs end to end.',
+        termIds: ['task-success-rate', 'pass-at-k', 'cost-per-task', 'token-budget', 'model-routing', 'prompt-caching'],
       },
     ],
   },
