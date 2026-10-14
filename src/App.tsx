@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { terms } from './data/terms';
 import type { Term } from './data/types';
 import { useStudy } from './hooks/useStudy';
@@ -15,18 +15,6 @@ import { ScreensView } from './components/ScreensView';
 import { TodayView } from './components/TodayView';
 
 type View = 'today' | 'browse' | 'deck' | 'drill' | 'screens' | 'loops' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
-
-const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
-type Theme = (typeof themes)[number];
-const THEME_KEY = 'fg.theme';
-function loadTheme(): Theme {
-  try {
-    const t = localStorage.getItem(THEME_KEY);
-    return themes.includes(t as Theme) ? (t as Theme) : 'brutalist';
-  } catch {
-    return 'brutalist';
-  }
-}
 
 /**
  * Ten views is more than a nav bar can hold — it wrapped to two rows on a
@@ -97,12 +85,6 @@ export default function App() {
   });
   const [selectedId, setSelectedId] = useState(terms[0]?.id ?? '');
   const [focus, setFocus] = useState<{ terms: Term[]; label: string } | null>(null);
-  const [theme, setTheme] = useState<Theme>(loadTheme);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem(THEME_KEY, theme); } catch { /* private mode */ }
-  }, [theme]);
 
   const go = (next: View) => {
     setView(next);
@@ -129,29 +111,35 @@ export default function App() {
         <div className="brand">
           <h1>Field Guide</h1>
         </div>
+
+        <nav className="viewNav" aria-label="Sections">
+          {sections.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              className={activeSection === section.id ? 'active' : ''}
+              onClick={() => go(lastInSection[section.id])}
+              title={section.hint}
+              aria-current={activeSection === section.id ? 'page' : undefined}
+            >
+              <SectionIcon id={section.id} />
+              <span>{section.label}</span>
+            </button>
+          ))}
+        </nav>
+
         <div className="topMeta">
-          <span title="Consecutive days with at least one review">{study.streak} day streak</span>
-          <span>{study.todayCount} reviewed today</span>
-          <select aria-label="Theme" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-            {themes.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
+          <span className="streakChip" title="Consecutive days with at least one review">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4" />
+            </svg>
+            <strong>{study.streak}</strong> day streak
+          </span>
+          <span className="todayChip">
+            <strong>{study.todayCount}</strong> today
+          </span>
         </div>
       </header>
-
-      <nav className="viewNav" aria-label="Sections">
-        {sections.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            className={activeSection === section.id ? 'active' : ''}
-            onClick={() => go(lastInSection[section.id])}
-            title={section.hint}
-            aria-current={activeSection === section.id ? 'page' : undefined}
-          >
-            {section.label}
-          </button>
-        ))}
-      </nav>
 
       {openSection.views.length > 1 && (
         <nav className="sectionNav" aria-label={openSection.label}>
@@ -175,12 +163,12 @@ export default function App() {
           <TodayView
             state={study.state}
             records={study.records}
-            streak={study.streak}
             todayCount={study.todayCount}
             persistent={study.persistent}
             onStartDrill={startDrill}
             onSelectTerm={openTerm}
             onSetGoal={study.setDailyGoal}
+            onOpen={go}
           />
         )}
 
@@ -272,5 +260,20 @@ export default function App() {
         )}
       </main>
     </div>
+  );
+}
+
+/** One glyph per section, for the phone tab bar where a word alone is cramped. */
+function SectionIcon({ id }: { id: SectionId }) {
+  const paths: Record<SectionId, string> = {
+    today: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+    practice: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 10h8M8 14h5',
+    learn: 'M4 5h7v14H4zM13 5h7v14h-7z',
+    progress: 'M5 19v-8M12 19V5M19 19v-6',
+  };
+  return (
+    <svg className="sectionIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[id]} />
+    </svg>
   );
 }

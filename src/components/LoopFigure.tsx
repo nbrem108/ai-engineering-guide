@@ -33,7 +33,7 @@ const pointAt = (deg: number) => ({ x: CX + RADIUS * Math.cos(toRad(deg)), y: CY
  * A causal loop drawn as a circle of quantities, from the design tokens.
  *
  * Plain SVG for the same reason as the map and the screens: every colour is a
- * variable, so it reads in all four themes. Nodes sit on one circle and each
+ * variable, so it follows the theme tokens. Nodes sit on one circle and each
  * arrow follows that circle to the next node. The arc is trimmed by how far
  * the label box extends *along the direction of travel*, which is why a wide
  * label at the top costs more of the arc than the same label at the side — a
