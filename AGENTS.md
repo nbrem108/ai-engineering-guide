@@ -78,6 +78,13 @@ everywhere, and a term with no ranking set simply never draws that mode. Both
 are hand-written rather than inferred, because adjacency does not tell you which
 way a verb points and no catalog field tells you how big things are.
 
+`amplifies` and `dampens` are the feedback verbs, and they are claims about
+*quantities*: as one level rises, the other rises or falls. Use them only
+between things that have a level (utilization, queueing delay, retry volume),
+never as a stronger `enables` or a softer `prevents`. They are rendered as
+co-movement on purpose, so a capability edge offered them as distractors reads
+as plainly wrong rather than arguably right.
+
 When a category is mostly *named things* rather than mechanisms — `UI Patterns
 & Design` is the case — check `lib/scan.ts` as well. Short common words like
 panel, menu, badge and drawer are correctly demoted to `possible` by the length

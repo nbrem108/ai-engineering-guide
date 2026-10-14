@@ -24,7 +24,9 @@ export type RelationKind =
   | 'kind-of'
   | 'precedes'
   | 'trades-off'
-  | 'measures';
+  | 'measures'
+  | 'amplifies'
+  | 'dampens';
 
 export type TypedEdge = { from: string; to: string; rel: RelationKind };
 
@@ -36,6 +38,8 @@ export const relationKinds: RelationKind[] = [
   'precedes',
   'trades-off',
   'measures',
+  'amplifies',
+  'dampens',
 ];
 
 export const relationCopy: Record<RelationKind, { label: string; sentence: (from: string, to: string) => string }> = {
@@ -46,6 +50,12 @@ export const relationCopy: Record<RelationKind, { label: string; sentence: (from
   precedes: { label: 'comes before', sentence: (a, b) => `${a} happens before ${b} in the same flow.` },
   'trades-off': { label: 'trades off against', sentence: (a, b) => `Choosing ${a} costs you ${b}.` },
   measures: { label: 'measures', sentence: (a, b) => `${a} is how you measure ${b}.` },
+  // The two feedback verbs are about quantities, not capabilities: they say
+  // which way one level moves when another rises, which is what a causal loop
+  // is drawn from. Phrased as co-movement so they never read as "enables" or
+  // "prevents", which are claims about whether something can happen at all.
+  amplifies: { label: 'amplifies', sentence: (a, b) => `As ${a} rises, ${b} rises with it.` },
+  dampens: { label: 'dampens', sentence: (a, b) => `As ${a} rises, ${b} falls.` },
 };
 
 const edge = (from: string, rel: RelationKind, to: string): TypedEdge => ({ from, rel, to });
@@ -516,6 +526,34 @@ export const typedEdges: TypedEdge[] = [
   edge('tool-poisoning', 'kind-of', 'indirect-injection'),
   edge('agent-permission-scope', 'prevents', 'lethal-trifecta'),
   edge('authorization', 'prevents', 'confused-deputy'),
+
+  // --- Systems thinking ---------------------------------------------------
+  edge('reinforcing-loop', 'kind-of', 'feedback-loop'),
+  edge('balancing-loop', 'kind-of', 'feedback-loop'),
+  edge('feedback-delay', 'part-of', 'balancing-loop'),
+  edge('retry-storm', 'kind-of', 'reinforcing-loop'),
+  edge('horizontal-pod-autoscaler', 'kind-of', 'balancing-loop'),
+  edge('cascading-failure', 'kind-of', 'emergent-behaviour'),
+  edge('bottleneck', 'kind-of', 'leverage-point'),
+  edge('reward-hacking', 'kind-of', 'goodharts-law'),
+  edge('chestertons-fence', 'prevents', 'second-order-effect'),
+  edge('technical-debt', 'amplifies', 'cycle-time'),
+
+  // --- Capacity and performance -------------------------------------------
+  edge('utilization', 'amplifies', 'queueing-delay'),
+  edge('queueing-delay', 'amplifies', 'tail-latency'),
+  edge('parallel-fan-out', 'amplifies', 'tail-latency'),
+  edge('retry-storm', 'amplifies', 'utilization'),
+  edge('headroom', 'dampens', 'queueing-delay'),
+  edge('backpressure', 'dampens', 'queueing-delay'),
+  edge('load-shedding', 'dampens', 'utilization'),
+  edge('horizontal-scaling', 'dampens', 'utilization'),
+  edge('backoff', 'dampens', 'retry-storm'),
+  edge('percentile', 'measures', 'tail-latency'),
+  edge('littles-law', 'part-of', 'capacity-planning'),
+  edge('back-of-envelope', 'precedes', 'capacity-planning'),
+  edge('load-test', 'precedes', 'capacity-planning'),
+  edge('headroom', 'part-of', 'capacity-planning'),
 ];
 
 /** Every typed edge touching a term, in either direction. */

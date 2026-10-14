@@ -21,7 +21,7 @@ import type { SuccessProfile } from './types';
  *     both, making the weakest-area verdict unreadable.
  *
  * `basis` records where a profile came from. Two are transcribed from supplied
- * role documents; three are assembled from how those documents describe the
+ * role documents; four are assembled from how those documents describe the
  * neighbouring roles, and say so rather than implying an authority they do not
  * have.
  */
@@ -320,6 +320,58 @@ export const successProfiles: SuccessProfile[] = [
         title: 'Answer for reliability and cost',
         expectation: 'Say how often it succeeds on the first try, and what a completed task costs end to end.',
         termIds: ['task-success-rate', 'pass-at-k', 'cost-per-task', 'token-budget', 'model-routing', 'prompt-caching'],
+      },
+    ],
+  },
+
+  {
+    id: 'systems-thinker',
+    title: 'Systems Thinker',
+    basis: 'inferred',
+    blurb: 'Reasons about how parts interact over time, and predicts how a change will ripple before it ships.',
+    successLooksLike:
+      'Design reviews where the second-order effects were named in advance, capacity was sized with arithmetic, and the fix went to the constraint rather than the most visible symptom.',
+    notSuccess: [
+      'Hunting for the one broken component behind behaviour that only exists between components.',
+      'Optimising whatever is easiest to change while the real constraint sets the pace.',
+      'Judging a system by its averages while users live in its slowest requests.',
+    ],
+    areas: [
+      {
+        id: 'read-the-dynamics',
+        title: 'Read the dynamics',
+        expectation: 'Draw the loops, accumulations and lags that make a system behave the way it does over time.',
+        termIds: ['feedback-loop', 'reinforcing-loop', 'balancing-loop', 'feedback-delay', 'stock-and-flow', 'backpressure'],
+      },
+      {
+        id: 'anticipate-consequences',
+        title: 'Anticipate consequences',
+        expectation: 'Name what people and systems will do in response to a change, not only what the change does.',
+        termIds: ['second-order-effect', 'emergent-behaviour', 'goodharts-law', 'chestertons-fence', 'cascading-failure', 'retry-storm'],
+      },
+      {
+        id: 'intervene-where-it-counts',
+        title: 'Intervene where it counts',
+        expectation: 'Find the constraint and the lever, and know when the organisation is part of the architecture.',
+        termIds: ['bottleneck', 'leverage-point', 'conways-law', 'hyrums-law', 'galls-law', 'blast-radius'],
+      },
+      {
+        id: 'reason-with-numbers',
+        title: 'Reason with numbers',
+        expectation: 'Turn users and actions into load, and load into waits, before anything is built.',
+        termIds: ['back-of-envelope', 'littles-law', 'utilization', 'queueing-delay', 'amdahls-law', 'throughput'],
+      },
+      {
+        id: 'measure-honestly',
+        title: 'Measure the experience honestly',
+        expectation: 'Report the slow end of the distribution, and know when the measurement itself is lying.',
+        termIds: ['percentile', 'tail-latency', 'coordinated-omission', 'golden-signals', 'sla-slo', 'observability'],
+      },
+      {
+        id: 'prepare-for-the-peak',
+        title: 'Prepare for the peak',
+        expectation: 'Prove capacity on your own schedule and keep the margin that absorbs a bad day.',
+        termIds: ['capacity-planning', 'load-test', 'headroom', 'horizontal-scaling', 'load-shedding', 'graceful-degradation'],
       },
     ],
   },

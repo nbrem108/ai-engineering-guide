@@ -33,6 +33,8 @@ export type Category =
   | 'Agent Architecture'
   | 'Agentic Coding'
   | 'Agent Evaluation'
+  | 'Systems Thinking'
+  | 'Capacity & Performance'
   | 'Evaluation & Reliability'
   | 'MLOps & Deployment';
 
