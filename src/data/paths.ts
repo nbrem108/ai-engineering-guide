@@ -289,4 +289,37 @@ export const learningPaths: LearningPath[] = [
       },
     ],
   },
+  {
+    id: 'systems-thinking',
+    title: 'Think in systems',
+    blurb: 'How a whole behaves differently from its parts, and the numbers that let you predict it.',
+    outcome: 'Predict how a change will ripple through a system, and back the prediction with arithmetic before anything is built.',
+    stages: [
+      {
+        title: 'See the loops',
+        goal: 'Draw the circular chains of cause and effect that drive behaviour over time.',
+        termIds: ['feedback-loop', 'reinforcing-loop', 'balancing-loop', 'feedback-delay', 'stock-and-flow'],
+      },
+      {
+        title: 'Expect the consequences',
+        goal: 'Ask "and then what?" before shipping, and recognise the patterns behind surprises.',
+        termIds: ['second-order-effect', 'emergent-behaviour', 'goodharts-law', 'chestertons-fence', 'retry-storm', 'cascading-failure'],
+      },
+      {
+        title: 'Change it where it counts',
+        goal: 'Find the few places where effort actually moves the whole system.',
+        termIds: ['bottleneck', 'leverage-point', 'conways-law', 'hyrums-law', 'galls-law'],
+      },
+      {
+        title: 'Do the arithmetic',
+        goal: 'Size a system and predict its waits from a handful of numbers.',
+        termIds: ['back-of-envelope', 'littles-law', 'utilization', 'queueing-delay', 'amdahls-law'],
+      },
+      {
+        title: 'Measure the slow end',
+        goal: 'Judge a system by the requests users remember, and prove capacity before the peak.',
+        termIds: ['percentile', 'tail-latency', 'coordinated-omission', 'load-test', 'headroom', 'capacity-planning'],
+      },
+    ],
+  },
 ];
