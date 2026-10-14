@@ -5,9 +5,8 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../data/screens';
  * A mock screen, drawn as plain SVG from the design tokens.
  *
  * Same rule as the concept map: no drawing library, no baked palette. Every
- * fill and stroke is a CSS variable, so a wireframe is legible in all four
- * themes and correct in dark mode without a second asset. The geometry is
- * authored data; this file only decides what each `RegionStyle` looks like.
+ * fill and stroke is a CSS variable, so a wireframe follows the theme without
+ * a second asset. The geometry is authored data; this file only decides what each `RegionStyle` looks like.
  *
  * Drawn in three passes, because a screen is a stack of overlapping boxes and
  * one pass loses whatever is underneath. Shapes go down first, largest to
