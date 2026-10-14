@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { deckCards } from './cards';
+import { causalLoops } from './loops';
 import { learningPaths } from './paths';
 import { successProfiles } from './profiles';
 import { rankingSets } from './rankings';
@@ -59,6 +60,15 @@ function authoredStrings(): { where: string; text: string }[] {
       add(`ranking ${set.id}`, item.label);
       add(`ranking ${set.id}`, item.note);
     }
+  }
+
+  for (const loop of causalLoops) {
+    add(`loop ${loop.id}`, loop.title);
+    add(`loop ${loop.id}`, loop.setting);
+    add(`loop ${loop.id}`, loop.note);
+    for (const node of loop.nodes) add(`loop ${loop.id}`, node.label);
+    for (const link of loop.links) add(`loop ${loop.id}`, link.why);
+    for (const lever of loop.levers) add(`loop ${loop.id}`, lever.note);
   }
 
   for (const path of learningPaths) {
