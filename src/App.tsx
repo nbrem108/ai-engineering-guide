@@ -5,6 +5,7 @@ import { useStudy } from './hooks/useStudy';
 import { BrowseView } from './components/BrowseView';
 import { DeckView } from './components/DeckView';
 import { DrillView } from './components/DrillView';
+import { LoopsView } from './components/LoopsView';
 import { MapView } from './components/MapView';
 import { PathsView } from './components/PathsView';
 import { ProgressView } from './components/ProgressView';
@@ -13,7 +14,7 @@ import { ScanView } from './components/ScanView';
 import { ScreensView } from './components/ScreensView';
 import { TodayView } from './components/TodayView';
 
-type View = 'today' | 'browse' | 'deck' | 'drill' | 'screens' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
+type View = 'today' | 'browse' | 'deck' | 'drill' | 'screens' | 'loops' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
 
 const themes = ['brutalist', 'paper', 'manual', 'terminal'] as const;
 type Theme = (typeof themes)[number];
@@ -55,6 +56,7 @@ const sections: { id: SectionId; label: string; hint: string; views: { id: View;
       { id: 'deck', label: 'Deck', hint: 'Swipe through decisions and concepts' },
       { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
       { id: 'screens', label: 'Screens', hint: 'Name the parts of a mock interface' },
+      { id: 'loops', label: 'Loops', hint: 'Trace cause and effect round a circle' },
     ],
   },
   {
@@ -209,6 +211,15 @@ export default function App() {
 
         {view === 'screens' && (
           <ScreensView
+            records={study.records}
+            onSelectTerm={openTerm}
+            onAnswer={study.recordAnswer}
+            onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
+          />
+        )}
+
+        {view === 'loops' && (
+          <LoopsView
             records={study.records}
             onSelectTerm={openTerm}
             onAnswer={study.recordAnswer}
