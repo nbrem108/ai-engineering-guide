@@ -52,7 +52,8 @@ loudly if it happens again.
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
 | `src/data/screens.ts` | Mock screen geometry for the Screens section |
 | `src/data/cards.ts` | Authored judgement cards for the swipe deck |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck |
+| `src/data/loops.ts` | Authored causal loops for the Loops section |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck, loops |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -256,7 +257,7 @@ because those were the values in front of whoever wrote the card. Names,
 companies and addresses in any authored content have to be obviously fictional,
 and addresses use the `example.com` domain reserved for exactly this.
 `content.test.ts` scans every authored string in the catalog, cards, screens,
-rankings, paths and profiles for an address or link outside those reserved
+loops, rankings, paths and profiles for an address or link outside those reserved
 domains. The fictional-name half is a judgement no test can make — make it
 anyway.
 
@@ -264,6 +265,32 @@ Two content rules have tests. A region's drawn text never contains its own
 concept's name — the `hideTitle` rule applied to pixels, since a dropdown
 labelled "Dropdown" is an answer key. And no concept appears twice on one
 screen, or the puzzle cannot be graded.
+
+## Causal loops
+
+The Loops section, not a drill mode, for the same reason as Screens: one
+attempt grades several concepts. `data/loops.ts` holds authored circles of
+quantities; `lib/loops.ts` builds and grades them; `LoopsView.tsx` owns the
+interaction and `LoopFigure.tsx` draws the circle.
+
+The learner traces each link (as this rises, does the next rise or fall?) and
+then classifies the whole circle. Each link grades the concept it names, and
+the classification grades `reinforcing-loop` or `balancing-loop`. A concept on
+two links is right only if both are. Four rules, each with a test:
+
+- **The kind is derived, never authored.** An even number of falling links is
+  reinforcing and an odd number is balancing, computed by `kindOf`. A hand-typed
+  kind could disagree with its own links.
+- **Nothing shown before committing gives the kind away.** Titles, settings and
+  node labels are scanned for words like "spiral" or "self-correcting". Node
+  labels are quantities, never directions.
+- **Reinforcing loops with falling links have to exist.** Without them,
+  "any fall means balancing" scores perfectly without counting anything.
+- **A loop agrees with the typed edges.** Where both ends of a link are
+  concepts joined by `amplifies` or `dampens`, the link's direction must match.
+
+Where tracing starts on the circle is seeded per attempt, so a retry is not a
+memorised sequence of answers.
 
 ## Navigation
 
