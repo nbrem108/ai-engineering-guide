@@ -467,6 +467,55 @@ export const typedEdges: TypedEdge[] = [
   edge('component-library', 'part-of', 'design-system'),
   edge('component-api', 'part-of', 'component-library'),
   edge('composition-over-configuration', 'trades-off', 'component-api'),
+
+  // --- Agent architecture -------------------------------------------------
+  edge('prompt-chaining', 'kind-of', 'deterministic-workflow'),
+  edge('intent-router', 'precedes', 'prompt-chaining'),
+  edge('orchestrator-worker', 'kind-of', 'multi-agent-system'),
+  edge('conversation-handoff', 'part-of', 'multi-agent-system'),
+  edge('parallel-fan-out', 'trades-off', 'throughput'),
+  edge('llm-as-judge', 'part-of', 'evaluator-optimizer'),
+  edge('evaluator-optimizer', 'trades-off', 'latency'),
+  edge('react-pattern', 'kind-of', 'agent-loop'),
+  edge('react-pattern', 'trades-off', 'plan-and-execute'),
+  edge('task-decomposition', 'part-of', 'plan-and-execute'),
+  edge('multi-agent-system', 'trades-off', 'token-budget'),
+  edge('durable-execution', 'enables', 'checkpoint-resume'),
+  edge('durable-execution', 'prevents', 'partial-failure'),
+  edge('checkpoint-resume', 'enables', 'human-in-the-loop'),
+
+  // --- Agentic coding -----------------------------------------------------
+  edge('coding-agent', 'kind-of', 'agent'),
+  edge('agent-harness', 'enables', 'coding-agent'),
+  edge('background-agent', 'kind-of', 'coding-agent'),
+  edge('context-file', 'part-of', 'context-engineering'),
+  edge('lifecycle-hook', 'kind-of', 'policy-enforcement-point'),
+  edge('lifecycle-hook', 'part-of', 'agent-harness'),
+  edge('permission-mode', 'part-of', 'agent-harness'),
+  edge('plan-mode', 'kind-of', 'permission-mode'),
+  edge('worktree-isolation', 'enables', 'background-agent'),
+  edge('verification-loop', 'precedes', 'pull-request'),
+  edge('acceptance-criteria', 'part-of', 'spec-driven-development'),
+  edge('computer-use', 'kind-of', 'tool-calling'),
+
+  // --- Agent evaluation ---------------------------------------------------
+  edge('trajectory-evaluation', 'kind-of', 'eval'),
+  edge('outcome-grading', 'measures', 'task-success-rate'),
+  edge('eval-environment', 'enables', 'outcome-grading'),
+  edge('simulated-user', 'part-of', 'eval-environment'),
+  edge('tool-call-accuracy', 'measures', 'tool-schema'),
+  edge('pass-at-k', 'measures', 'non-determinism'),
+  edge('golden-dataset', 'prevents', 'benchmark-contamination'),
+  edge('transcript-review', 'precedes', 'failure-taxonomy'),
+  edge('transcript-review', 'prevents', 'reward-hacking'),
+  edge('step-limit', 'trades-off', 'task-success-rate'),
+  edge('cost-per-request', 'part-of', 'cost-per-task'),
+  edge('task-success-rate', 'trades-off', 'cost-per-task'),
+
+  // --- Agent security -----------------------------------------------------
+  edge('tool-poisoning', 'kind-of', 'indirect-injection'),
+  edge('agent-permission-scope', 'prevents', 'lethal-trifecta'),
+  edge('authorization', 'prevents', 'confused-deputy'),
 ];
 
 /** Every typed edge touching a term, in either direction. */

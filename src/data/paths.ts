@@ -251,4 +251,42 @@ export const learningPaths: LearningPath[] = [
       },
     ],
   },
+  {
+    id: 'agentic-engineering',
+    title: 'Agentic engineering',
+    blurb: 'What it takes to build, run and trust software that decides its own next step.',
+    outcome: 'Choose the simplest agent design that works, run it safely in a real codebase, and prove whether it does its job.',
+    stages: [
+      {
+        title: 'Pick the simplest pattern that works',
+        goal: 'Know which designs keep the control flow in code, and when handing it to the model is worth the cost.',
+        termIds: ['deterministic-workflow', 'prompt-chaining', 'intent-router', 'parallel-fan-out', 'orchestrator-worker', 'evaluator-optimizer'],
+      },
+      {
+        title: 'Shape how the loop reasons',
+        goal: 'Make a run that reasons against what its tools actually return, and stops when it should.',
+        termIds: ['react-pattern', 'plan-and-execute', 'self-critique', 'tool-error-recovery', 'step-limit'],
+      },
+      {
+        title: 'Survive long and shared runs',
+        goal: 'Keep state intact across restarts, waits for people, and transfers between roles.',
+        termIds: ['durable-execution', 'checkpoint-resume', 'conversation-handoff', 'multi-agent-system', 'subagent'],
+      },
+      {
+        title: 'Work inside a codebase',
+        goal: 'Set up the runner, the project knowledge and the checks that make delegated coding reviewable.',
+        termIds: ['coding-agent', 'agent-harness', 'context-file', 'packaged-skill', 'verification-loop', 'worktree-isolation', 'background-agent', 'spec-driven-development'],
+      },
+      {
+        title: 'Bound what it can do',
+        goal: 'Put limits where the runtime enforces them, and know the combinations that are dangerous.',
+        termIds: ['permission-mode', 'plan-mode', 'lifecycle-hook', 'lethal-trifecta', 'tool-poisoning', 'confused-deputy'],
+      },
+      {
+        title: 'Prove it works',
+        goal: 'Grade what the run did to the world and how it got there, at a cost and reliability you can defend.',
+        termIds: ['eval-environment', 'outcome-grading', 'trajectory-evaluation', 'pass-at-k', 'reward-hacking', 'transcript-review', 'cost-per-task'],
+      },
+    ],
+  },
 ];

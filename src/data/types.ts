@@ -30,6 +30,9 @@ export type Category =
   | 'LLMs & Prompting'
   | 'RAG & Context Engineering'
   | 'Agents & Tool Use'
+  | 'Agent Architecture'
+  | 'Agentic Coding'
+  | 'Agent Evaluation'
   | 'Evaluation & Reliability'
   | 'MLOps & Deployment';
 

@@ -5,6 +5,7 @@ import { uiTerms } from './catalog/ui';
 import { backendTerms } from './catalog/backend';
 import { microservicesTerms } from './catalog/microservices';
 import { aiTerms } from './catalog/ai';
+import { agenticTerms } from './catalog/agentic';
 import { practiceTerms } from './catalog/practice';
 import { versionControlTerms } from './catalog/versioncontrol';
 import { terminalTerms } from './catalog/terminal';
@@ -20,6 +21,7 @@ export const terms: Term[] = [
   ...backendTerms,
   ...microservicesTerms,
   ...aiTerms,
+  ...agenticTerms,
   ...practiceTerms,
   ...versionControlTerms,
   ...terminalTerms,
