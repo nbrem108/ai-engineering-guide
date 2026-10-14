@@ -616,6 +616,62 @@ export const rankingSets: RankingSet[] = [
       { label: 'Reads private records and inbound email, and can fetch any web address', note: 'All three legs are present: one crafted email can send the records to an attacker in a URL.' },
     ],
   },
+  {
+    id: 'leverage-ladder',
+    termId: 'leverage-point',
+    prompt: 'Order these interventions by how much they tend to change a system\'s behaviour, least first.',
+    items: [
+      { label: 'Changing a number, such as a timeout, a threshold or a headcount', note: 'The easiest lever to pull and the weakest: the structure producing the behaviour is untouched.' },
+      { label: 'Adding a buffer, such as a bigger queue or more stock', note: 'Buys time against variation, but the same pressures fill it eventually.' },
+      { label: 'Changing who sees what, such as showing each team its own costs', note: 'Information that reaches the people who can act on it closes a loop that was open.' },
+      { label: 'Changing the rules, such as who carries the pager for a service', note: 'Rules decide incentives, and incentives decide what everyone does next.' },
+      { label: 'Changing the goal the system is pursuing', note: 'Every loop inside the system reorganises around a new target.' },
+    ],
+  },
+  {
+    id: 'feedback-lag',
+    termId: 'feedback-delay',
+    prompt: 'Order these autoscalers by how far they overshoot after a traffic spike, least first.',
+    items: [
+      { label: 'Reads metrics every 10 seconds and adds capacity in 20 seconds', note: 'Sees the effect of its own action almost immediately, so it stops close to the target.' },
+      { label: 'Reads metrics every minute and adds capacity in 2 minutes', note: 'Keeps adding for a couple of minutes after it already has enough.' },
+      { label: 'Reads 5-minute averages and adds capacity in 5 minutes', note: 'By the time the extra capacity shows up in its data, it has asked for far too much.' },
+      { label: 'Reads 15-minute averages and adds capacity in 10 minutes', note: 'Reacting to a world that no longer exists, it swings between too many and too few.' },
+    ],
+  },
+  {
+    id: 'queue-wait-by-utilization',
+    termId: 'utilization',
+    prompt: 'Order these by average time spent waiting in the queue, shortest first.',
+    items: [
+      { label: 'A server that is 50% busy', note: 'On average a request waits about as long as the work itself takes.' },
+      { label: 'A server that is 80% busy', note: 'About four times the work time. Still fine, but bursts are now visible.' },
+      { label: 'A server that is 95% busy', note: 'About nineteen times the work time. This is where users start to complain.' },
+      { label: 'A server that is 99% busy', note: 'About ninety-nine times the work time, and any burst makes it far worse.' },
+    ],
+  },
+  {
+    id: 'requests-per-second',
+    termId: 'back-of-envelope',
+    prompt: 'Order these workloads by average requests per second, fewest first.',
+    items: [
+      { label: 'A million requests a day', note: 'About 12 per second. One small server, with room to spare.' },
+      { label: '10,000 people each making one request a minute', note: 'About 170 per second. Still a single well-built service.' },
+      { label: '100 million requests a day', note: 'About 1,200 per second, and several times that at peak.' },
+      { label: 'A billion requests a day', note: 'About 12,000 per second: now the design has to be spread across many machines.' },
+    ],
+  },
+  {
+    id: 'amdahl-ceiling',
+    termId: 'amdahls-law',
+    prompt: 'Order these jobs by the most speedup unlimited machines could give them, smallest first.',
+    items: [
+      { label: 'Half the job must run on one machine', note: 'At most twice as fast, however many machines you add.' },
+      { label: 'A tenth of the job must run on one machine', note: 'At most ten times as fast.' },
+      { label: 'A twentieth of the job must run on one machine', note: 'At most twenty times as fast.' },
+      { label: 'One hundredth of the job must run on one machine', note: 'At most a hundred times as fast, and only with a great many machines.' },
+    ],
+  },
 ];
 
 export const rankingsByTerm = (() => {
