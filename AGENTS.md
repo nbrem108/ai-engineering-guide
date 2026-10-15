@@ -358,6 +358,13 @@ are adding UI:
   screen has to leave room for it.
 - Settings a learner chooses once (question types, drill length) fold away
   behind a button, so they never sit between the learner and the question.
+- Once an answer is locked in, a one-line verdict says how it graded,
+  confidence included (`answerVerdict` in `quiz.ts`), and a run of right
+  answers is counted (`currentRun`). On a phone the verdict and Next slide up as
+  a sheet above the tab bar, so the way forward is under the thumb even when the
+  question card is taller than the screen.
+- A view that pairs a list with a puzzle (Screens, Loops) puts the puzzle first
+  on a narrow screen, with a picker above it; the list moves below.
 - Cap prose containers at `--measure` (70ch). Touch targets are at least 40px.
 
 ## Scope

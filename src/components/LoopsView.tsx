@@ -69,6 +69,18 @@ export function LoopsView({
       </aside>
 
       <main className="screenStage">
+        {/* On a narrow screen the list moves below the puzzle, so this is how
+            you switch without scrolling past it. */}
+        <label className="stagePicker">
+          <span>Loop</span>
+          <select value={active.loop.id} onChange={(event) => setOpenId(event.target.value)}>
+            {standings.map((standing) => (
+              <option key={standing.loop.id} value={standing.loop.id}>
+                {standing.loop.title} · {standing.known}/{standing.total} known
+              </option>
+            ))}
+          </select>
+        </label>
         <Trace
           key={active.loop.id}
           loop={active.loop}

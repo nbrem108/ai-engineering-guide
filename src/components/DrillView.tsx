@@ -9,7 +9,7 @@ import {
   newChallenge,
   type Challenge,
 } from '../lib/challenge';
-import { buildDrill, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
+import { answerVerdict, buildDrill, currentRun, isCorrect, quizModeCopy, quizModes, type Question, type QuizMode } from '../lib/quiz';
 import { useTeachBack } from '../hooks/useTeachBack';
 import type { ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
@@ -37,6 +37,8 @@ export function DrillView({
   const [length, setLength] = useState(10);
   const [seed, setSeed] = useState(() => `${Date.now()}`);
   const [responses, setResponses] = useState<Record<string, Response>>({});
+  // Question ids in the order they were answered, which is what a run counts.
+  const [answerOrder, setAnswerOrder] = useState<string[]>([]);
   // When set, the drill comes from a shared code instead of the sidebar.
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -63,6 +65,7 @@ export function DrillView({
 
   useEffect(() => {
     setResponses({});
+    setAnswerOrder([]);
     setPosition(0);
   }, [questions]);
 
@@ -81,6 +84,7 @@ export function DrillView({
   const commit = (question: Question, value: unknown, confidence: Confidence) => {
     if (responses[question.id]?.committed) return;
     setResponses((current) => ({ ...current, [question.id]: { value, confidence, committed: true } }));
+    setAnswerOrder((current) => [...current, question.id]);
     onAnswer(question.term.id, isCorrect(question, value), confidence);
   };
 
@@ -93,6 +97,18 @@ export function DrillView({
   // the cursor and the end-of-drill state.
   const reviewing = questions.length > 0 && position >= questions.length;
   const current = questions[Math.min(position, questions.length - 1)];
+  const byId = new Map(questions.map((question) => [question.id, question]));
+  const run = currentRun(
+    answerOrder.map((id) => {
+      const question = byId.get(id);
+      return question ? isCorrect(question, responses[id]?.value) : false;
+    }),
+  );
+  const currentResponse = current ? responses[current.id] : undefined;
+  const verdict =
+    current && currentResponse?.committed
+      ? answerVerdict(isCorrect(current, currentResponse.value), currentResponse.confidence)
+      : null;
 
   return (
     <div className="drillView">
@@ -101,6 +117,7 @@ export function DrillView({
           <strong>
             {answered.length}/{questions.length}
           </strong>
+          {run >= 2 && <span className="runChip">{run} in a row</span>}
           <span>
             {answered.length === 0
               ? 'Answer to see your score'
@@ -246,18 +263,29 @@ export function DrillView({
               onCommit={commit}
             />
 
-            <div className="drillStepNav">
-              <button type="button" className="secondary" disabled={position === 0} onClick={() => goTo(position - 1)}>
-                Back
-              </button>
-              <button
-                type="button"
-                className="primary"
-                disabled={!responses[current.id]?.committed}
-                onClick={() => goTo(position + 1)}
-              >
-                {position + 1 >= questions.length ? 'See your score' : 'Next'}
-              </button>
+            {/* On a phone this becomes a sheet that slides up once the answer is
+                locked in, so the verdict and the way forward sit under the thumb
+                instead of below a card that may be taller than the screen. */}
+            <div className={`drillStepNav ${verdict ? `answered tone-${verdict.tone}` : ''}`}>
+              {verdict && (
+                <p className="drillVerdict" role="status">
+                  {verdict.text}
+                  {verdict.tone === 'good' && run >= 2 && <span className="runChip">{run} in a row</span>}
+                </p>
+              )}
+              <div className="drillStepButtons">
+                <button type="button" className="secondary" disabled={position === 0} onClick={() => goTo(position - 1)}>
+                  Back
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={!currentResponse?.committed}
+                  onClick={() => goTo(position + 1)}
+                >
+                  {position + 1 >= questions.length ? 'See your score' : 'Next'}
+                </button>
+              </div>
             </div>
           </>
         )}
