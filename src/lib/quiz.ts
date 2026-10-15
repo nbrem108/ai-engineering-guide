@@ -4,6 +4,7 @@ import type { Term } from '../data/types';
 import { createRng, hashSeed, pick, sample, shuffle, weightedSample, type Rng } from './rng';
 import type { ReviewRecord } from './srs';
 import { urgencyOf } from './srs';
+import type { Confidence } from './types';
 
 /**
  * Drill construction.
@@ -687,4 +688,32 @@ export function scoreDrill(questions: Question[], responses: Record<string, unkn
     total: questions.length,
     percent: questions.length === 0 ? 0 : Math.round((correct / questions.length) * 100),
   };
+}
+
+/**
+ * How many answers in a row were right, counting back from the latest.
+ * `outcomes` is in the order the answers were committed, not question order,
+ * so going back to an earlier question does not rewrite the run.
+ */
+export function currentRun(outcomes: boolean[]): number {
+  let run = 0;
+  for (let index = outcomes.length - 1; index >= 0 && outcomes[index]; index -= 1) run += 1;
+  return run;
+}
+
+export type AnswerVerdict = { tone: 'good' | 'bad' | 'attention'; text: string };
+
+/**
+ * The one-line verdict shown once an answer is locked in. Confidence is part
+ * of the grade, so it is part of the sentence: wrong-while-certain is the one
+ * case that earns the confident-miss colour.
+ */
+export function answerVerdict(correct: boolean, confidence: Confidence | undefined): AnswerVerdict {
+  if (correct) {
+    if (confidence === 'high') return { tone: 'good', text: 'Right, and you were certain.' };
+    if (confidence === 'low') return { tone: 'good', text: 'Right, though you were guessing.' };
+    return { tone: 'good', text: 'Right.' };
+  }
+  if (confidence === 'high') return { tone: 'attention', text: 'Wrong while certain. This one comes back first.' };
+  return { tone: 'bad', text: 'Missed. It will come back soon.' };
 }
