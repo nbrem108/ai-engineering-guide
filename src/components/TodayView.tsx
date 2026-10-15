@@ -1,43 +1,68 @@
 import { useMemo } from 'react';
+import { learningPaths } from '../data/paths';
 import { terms } from '../data/terms';
 import type { Term } from '../data/types';
-import { dueTerms, misconceptions, overallProgress, unseenTerms } from '../lib/progress';
+import { suggestLoop } from '../lib/loops';
+import { dueTerms, misconceptions, overallProgress, suggestPath, unseenTerms } from '../lib/progress';
 import { createRng, hashSeed, shuffle } from '../lib/rng';
-import { isoDay } from '../lib/storage';
-import type { ReviewRecord } from '../lib/srs';
-import type { StudyState } from '../lib/storage';
-import { Meter, Stat } from './primitives';
+import { bandOf, type MasteryBand, type ReviewRecord } from '../lib/srs';
+import { isoDay, type StudyState } from '../lib/storage';
+
+type Destination = 'deck' | 'loops' | 'paths' | 'progress';
 
 /**
  * The landing view: what to do right now, rather than a wall of vocabulary.
+ *
+ * One card says where to start and how far today has got; everything else is
+ * a smaller card beside it. The order of the cards is the order of value:
+ * confident misses before due reviews before anything new.
  */
 export function TodayView({
   state,
   records,
-  streak,
   todayCount,
   persistent,
   onStartDrill,
   onSelectTerm,
   onSetGoal,
+  onOpen,
 }: {
   state: StudyState;
   records: Record<string, ReviewRecord>;
-  streak: number;
   todayCount: number;
   persistent: boolean;
   onStartDrill: (focus: Term[] | null, label: string | null) => void;
   onSelectTerm: (id: string) => void;
   onSetGoal: (goal: number) => void;
+  onOpen: (destination: Destination) => void;
 }) {
   const due = useMemo(() => dueTerms(terms, records), [records]);
   // Reshuffled once a day so the list is not the same eight API terms forever.
   const unseen = useMemo(() => shuffle(unseenTerms(terms, records), createRng(hashSeed(isoDay()))), [records]);
   const shaky = useMemo(() => misconceptions(terms, records), [records]);
   const overall = useMemo(() => overallProgress(terms, records), [records]);
+  const path = useMemo(() => suggestPath(learningPaths, records), [records]);
+  const loop = useMemo(() => suggestLoop(records), [records]);
 
-  const goalPercent = Math.min(1, todayCount / Math.max(1, state.dailyGoal));
+  const goal = Math.max(1, state.dailyGoal);
+  const remaining = Math.max(0, state.dailyGoal - todayCount);
   const started = overall.studied > 0;
+
+  const headline =
+    due.length > 0
+      ? `${due.length} due.${remaining > 0 ? ` ${remaining} more and today counts.` : ' Today already counts.'}`
+      : started
+        ? 'Nothing due. Good time to learn something new.'
+        : 'Nothing scheduled yet. Start anywhere.';
+  const lede =
+    shaky.length > 0
+      ? `${shaky.length} ${shaky.length === 1 ? 'is a confident miss' : 'are confident misses'}. They come first, because certainty is what you are retraining.`
+      : 'Reviews are scheduled by how well you actually knew each concept, not by how recently you saw it.';
+
+  const stage = path && path.currentStage >= 0 ? path.stages[path.currentStage] : null;
+  const stageTerms = stage
+    ? stage.termIds.map((id) => terms.find((term) => term.id === id)).filter((term): term is Term => Boolean(term))
+    : [];
 
   return (
     <div className="todayView">
@@ -47,50 +72,34 @@ export function TodayView({
         </p>
       )}
 
-      <section className="heroPanel">
-        <div className="heroCopy">
-          <h2>
-            {due.length > 0
-              ? `${due.length} concept${due.length === 1 ? '' : 's'} due for review`
-              : started
-                ? 'Nothing is due. Good time to learn something new.'
-                : 'Nothing scheduled yet. Start anywhere.'}
-          </h2>
-          <p className="heroLede">
-            {shaky.length > 0
-              ? `${shaky.length} concept${shaky.length === 1 ? '' : 's'} you were confident about but got wrong. Those come first.`
-              : 'Reviews are scheduled by how well you actually knew each concept, not by how recently you saw it.'}
-          </p>
+      <section className="todayHero">
+        <GoalRing done={todayCount} goal={goal} />
+        <div className="todayHeroCopy">
+          <h2>{headline}</h2>
+          <p className="heroLede">{lede}</p>
           <div className="heroActions">
-            <button type="button" className="primary" onClick={() => onStartDrill(due.length > 0 ? due : null, due.length > 0 ? 'Concepts due for review' : null)}>
-              {due.length > 0 ? 'Review what is due' : 'Start a mixed drill'}
+            <button
+              type="button"
+              className="primary big"
+              onClick={() =>
+                shaky.length > 0
+                  ? onStartDrill(shaky, 'Confident misses')
+                  : onStartDrill(due.length > 0 ? due : null, due.length > 0 ? 'Concepts due for review' : null)
+              }
+            >
+              {shaky.length > 0 ? 'Fix confident misses' : due.length > 0 ? 'Start review' : 'Start a mixed drill'}
             </button>
-            {shaky.length > 0 && (
-              <button type="button" className="secondary" onClick={() => onStartDrill(shaky, 'Confident misses')}>
-                Fix {shaky.length} misconception{shaky.length === 1 ? '' : 's'}
+            {shaky.length > 0 && due.length > 0 && (
+              <button type="button" className="secondary big" onClick={() => onStartDrill(due, 'Concepts due for review')}>
+                Review all {due.length} due
               </button>
             )}
-            {unseen.length > 0 && (
-              <button type="button" className="secondary" onClick={() => onStartDrill(unseen, 'Concepts you have never seen')}>
-                Learn something new
-              </button>
-            )}
+            <button type="button" className="secondary big" onClick={() => onOpen('deck')}>
+              Swipe the deck
+            </button>
           </div>
-        </div>
-
-        <div className="heroStats">
-          <Stat label="day streak" value={streak} hint="Consecutive days with at least one review" />
-          <Stat label="reviewed today" value={todayCount} />
-          <Stat label={`of ${overall.total} seen`} value={overall.studied} />
-          <Stat label="best streak" value={state.longestStreak} />
-        </div>
-      </section>
-
-      <section className="goalPanel">
-        <div className="goalHeader">
-          <h3>Daily goal</h3>
-          <label>
-            <span className="srOnly">Reviews per day</span>
+          <label className="goalField">
+            Daily goal
             <input
               type="number"
               min={5}
@@ -99,73 +108,224 @@ export function TodayView({
               value={state.dailyGoal}
               onChange={(event) => onSetGoal(Number(event.target.value))}
             />
-            <span>reviews/day</span>
+            reviews
           </label>
         </div>
-        <Meter value={goalPercent} label="Daily goal" />
-        <p>
-          {todayCount >= state.dailyGoal
-            ? `Goal met: ${todayCount} reviews today.`
-            : `${state.dailyGoal - todayCount} more to hit today's goal.`}
-        </p>
       </section>
 
-      <div className="queueGrid">
-        <QueueCard
+      <div className="todayGrid">
+        {shaky.length > 0 && (
+          <TermCard
+            title="Confident misses"
+            tone="attention"
+            items={shaky.slice(0, 4)}
+            total={shaky.length}
+            onSelectTerm={onSelectTerm}
+          />
+        )}
+
+        <TermCard
           title="Due now"
+          items={due.slice(0, 5)}
+          total={due.length}
           empty="Nothing is due. Reviews reappear as their intervals elapse."
-          items={due.slice(0, 8)}
           onSelectTerm={onSelectTerm}
         />
-        <QueueCard
-          title="Confident misses"
-          empty="No misconceptions on record. These appear when you answer wrong while certain."
-          items={shaky.slice(0, 8)}
-          onSelectTerm={onSelectTerm}
-          tone={shaky.length > 0 ? 'warn' : undefined}
-        />
-        <QueueCard
-          title="Never studied"
-          empty="You have seen every concept in the catalog at least once."
-          items={unseen.slice(0, 8)}
-          onSelectTerm={onSelectTerm}
-        />
+
+        {path && stage && (
+          <section className="todayCard">
+            <span className="cardLabel">Continue a path</span>
+            <strong className="cardHeadline">{path.path.title}</strong>
+            <div className="stageBar" aria-label={`Stage ${path.currentStage + 1} of ${path.stages.length}`}>
+              {path.stages.map((item, index) => (
+                <span
+                  key={item.title}
+                  className={index < path.currentStage ? 'done' : index === path.currentStage ? 'now' : ''}
+                />
+              ))}
+            </div>
+            <span className="cardDetail">
+              Stage {path.currentStage + 1} · {stage.title}
+            </span>
+            <div className="cardActions">
+              <button type="button" className="linkButton strong" onClick={() => onStartDrill(stageTerms, `${path.path.title}: ${stage.title}`)}>
+                Drill this stage
+              </button>
+              <button type="button" className="linkButton" onClick={() => onOpen('paths')}>
+                All paths
+              </button>
+            </div>
+          </section>
+        )}
+
+        {loop && (
+          <section className="todayCard">
+            <span className="cardLabel">Loop to trace</span>
+            <strong className="cardHeadline">{loop.title}</strong>
+            <LoopGlyph size={loop.nodes.length} />
+            <span className="cardDetail">{loop.setting}</span>
+            <div className="cardActions">
+              <button type="button" className="linkButton strong" onClick={() => onOpen('loops')}>
+                Trace it
+              </button>
+            </div>
+          </section>
+        )}
+
+        <section className="todayCard wide">
+          <div className="cardTop">
+            <span className="cardLabel">Mastery</span>
+            <span className="cardCount">
+              {overall.studied} / {overall.total} seen
+            </span>
+          </div>
+          <MasteryGrid records={records} />
+          <div className="bandKey">
+            {(['shaky', 'learning', 'solid', 'mastered'] as MasteryBand[]).map((band) => (
+              <span key={band}>
+                <i className={`band-${band}`} aria-hidden="true" />
+                {band} {overall.bands[band]}
+              </span>
+            ))}
+          </div>
+          <div className="cardActions">
+            <button type="button" className="linkButton strong" onClick={() => onOpen('progress')}>
+              See where you stand
+            </button>
+            <span className="cardDetail">Best streak {state.longestStreak} days</span>
+          </div>
+        </section>
+
+        {unseen.length > 0 && (
+          <TermCard
+            title="Never studied"
+            items={unseen.slice(0, 5)}
+            total={unseen.length}
+            action={{ label: 'Learn five new', run: () => onStartDrill(unseen.slice(0, 5), 'Concepts you have never seen') }}
+            onSelectTerm={onSelectTerm}
+          />
+        )}
       </div>
     </div>
   );
 }
 
-function QueueCard({
+/** Today's reviews against the daily goal, as a ring that fills. */
+function GoalRing({ done, goal }: { done: number; goal: number }) {
+  const radius = 66;
+  const circumference = 2 * Math.PI * radius;
+  const filled = Math.min(1, done / goal) * circumference;
+  return (
+    <svg className="goalRing" viewBox="0 0 160 160" role="img" aria-label={`${done} of ${goal} reviews today`}>
+      <circle cx="80" cy="80" r={radius} className="goalRingTrack" />
+      <circle
+        cx="80"
+        cy="80"
+        r={radius}
+        className={`goalRingFill ${done === 0 ? 'empty' : ''}`}
+        strokeDasharray={`${filled} ${circumference}`}
+        transform="rotate(-90 80 80)"
+      />
+      <text x="80" y="78" textAnchor="middle" className="goalRingValue">
+        {done}
+      </text>
+      <text x="80" y="102" textAnchor="middle" className="goalRingLabel">
+        of {goal} today
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * Every concept in the catalog as one square, coloured by mastery and grouped
+ * by category, so the whole of what there is to learn is visible at a glance.
+ */
+function MasteryGrid({ records }: { records: Record<string, ReviewRecord> }) {
+  const columns = 40;
+  const cell = 6;
+  const gap = 2;
+  const ordered = useMemo(() => [...terms].sort((a, b) => a.category.localeCompare(b.category)), []);
+  const rows = Math.ceil(ordered.length / columns);
+  return (
+    <svg
+      className="masteryGrid"
+      viewBox={`0 0 ${columns * (cell + gap)} ${rows * (cell + gap)}`}
+      role="img"
+      aria-label="Every concept as one square, coloured by mastery"
+    >
+      {ordered.map((term, index) => (
+        <rect
+          key={term.id}
+          x={(index % columns) * (cell + gap)}
+          y={Math.floor(index / columns) * (cell + gap)}
+          width={cell}
+          height={cell}
+          rx={1.5}
+          className={`band-${bandOf(records[term.id])}`}
+        />
+      ))}
+    </svg>
+  );
+}
+
+function LoopGlyph({ size }: { size: number }) {
+  const points = Array.from({ length: size }, (_, index) => {
+    const angle = ((-90 + (index * 360) / size) * Math.PI) / 180;
+    return { x: 120 + 92 * Math.cos(angle), y: 44 + 30 * Math.sin(angle) };
+  });
+  return (
+    <svg className="loopGlyph" viewBox="0 0 240 88" aria-hidden="true">
+      <ellipse cx="120" cy="44" rx="92" ry="30" />
+      {points.map((point, index) => (
+        <circle key={index} cx={point.x} cy={point.y} r="7" className={index === 0 ? 'lead' : ''} />
+      ))}
+    </svg>
+  );
+}
+
+function TermCard({
   title,
   items,
+  total,
   empty,
   tone,
+  action,
   onSelectTerm,
 }: {
   title: string;
   items: Term[];
-  empty: string;
-  tone?: 'warn';
+  total: number;
+  empty?: string;
+  tone?: 'attention';
+  action?: { label: string; run: () => void };
   onSelectTerm: (id: string) => void;
 }) {
   return (
-    <section className={`queueCard ${tone ?? ''}`}>
-      <h3>
-        {title} <span>{items.length > 0 ? items.length : ''}</span>
-      </h3>
+    <section className={`todayCard ${tone ?? ''}`}>
+      <div className="cardTop">
+        <span className="cardLabel">{title}</span>
+        {total > 0 && <span className="cardCount">{total}</span>}
+      </div>
       {items.length === 0 ? (
-        <p className="queueEmpty">{empty}</p>
+        <p className="cardDetail">{empty}</p>
       ) : (
-        <ul>
+        <ul className="termTiles">
           {items.map((term) => (
             <li key={term.id}>
               <button type="button" onClick={() => onSelectTerm(term.id)}>
-                <span>{term.title}</span>
-                <small>{term.category}</small>
+                <strong>{term.title}</strong>
+                <span>{term.category}</span>
               </button>
             </li>
           ))}
         </ul>
+      )}
+      {action && (
+        <div className="cardActions">
+          <button type="button" className="linkButton strong" onClick={action.run}>
+            {action.label}
+          </button>
+        </div>
       )}
     </section>
   );

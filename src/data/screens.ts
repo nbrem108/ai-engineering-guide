@@ -18,7 +18,7 @@
  *     which marker wanted which.
  *  3. **Geometry is data, not SVG.** Regions carry a box and a rendering
  *     style; the renderer draws them from design tokens. That is what keeps
- *     the screens legible in every theme and correct in dark mode, rather than
+ *     the screens following the theme tokens, rather than
  *     baking a palette into a drawing.
  *
  * Coordinates are in a fixed 320 x 200 space. Nothing is pixel-perfect and

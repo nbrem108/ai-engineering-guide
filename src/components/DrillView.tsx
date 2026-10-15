@@ -39,6 +39,7 @@ export function DrillView({
   const [responses, setResponses] = useState<Record<string, Response>>({});
   // When set, the drill comes from a shared code instead of the sidebar.
   const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const pool = useMemo(() => {
     const base = focusTerms ?? allTerms;
@@ -95,84 +96,101 @@ export function DrillView({
 
   return (
     <div className="drillView">
-      <aside className="drillSidebar" aria-label="Drill settings">
+      <div className="drillBar">
         <div className="drillProgress">
-          <span>{finished ? 'Drill complete' : 'Progress'}</span>
           <strong>
             {answered.length}/{questions.length}
           </strong>
-          <small>
+          <span>
             {answered.length === 0
               ? 'Answer to see your score'
               : finished
-                ? `${correctCount} correct`
+                ? `Drill complete · ${correctCount} correct`
                 : `${correctCount} correct so far`}
-          </small>
+          </span>
         </div>
+        <div className="drillBarActions">
+          <button
+            type="button"
+            className="secondary"
+            aria-expanded={settingsOpen}
+            aria-controls="drill-settings"
+            onClick={() => setSettingsOpen(!settingsOpen)}
+          >
+            {settingsOpen ? 'Done' : 'Customise'}
+          </button>
+          <button type="button" className="secondary" onClick={newDrill}>
+            New drill
+          </button>
+        </div>
+      </div>
 
-        {challenge && (
-          <div className="focusBanner">
-            <strong>Challenge drill</strong>
-            <p>
-              Built from a shared code, so these are the same {challenge.length} questions in everyone's browser. Your
-              own review history is not used to pick them.
-            </p>
-            <button type="button" className="linkButton" onClick={newDrill}>
-              Back to your own drill
-            </button>
-          </div>
-        )}
+      {challenge && (
+        <div className="focusBanner">
+          <strong>Challenge drill</strong>
+          <p>
+            Built from a shared code, so these are the same {challenge.length} questions in everyone's browser. Your
+            own review history is not used to pick them.
+          </p>
+          <button type="button" className="linkButton" onClick={newDrill}>
+            Back to your own drill
+          </button>
+        </div>
+      )}
 
-        {focusTerms && !challenge && (
-          <div className="focusBanner">
-            <strong>Focused drill</strong>
-            <p>{focusLabel}</p>
-            <button type="button" className="linkButton" onClick={onClearFocus}>
-              Drill the whole catalog instead
-            </button>
-          </div>
-        )}
+      {focusTerms && !challenge && (
+        <div className="focusBanner">
+          <strong>Focused drill</strong>
+          <p>{focusLabel}</p>
+          <button type="button" className="linkButton" onClick={onClearFocus}>
+            Drill the whole catalog instead
+          </button>
+        </div>
+      )}
 
-        <fieldset className="modeGrid">
-          <legend>Question types</legend>
-          {quizModes.map((mode) => (
-            <label key={mode} className={`modeOption ${modes.includes(mode) ? 'on' : ''}`}>
-              <input type="checkbox" checked={modes.includes(mode)} onChange={() => toggleMode(mode)} />
-              <span>
-                <strong>{quizModeCopy[mode].label}</strong>
-                <small>{quizModeCopy[mode].description}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-
-        <label className="sidebarField">
-          Focus area
-          <select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
-            <option>{ALL_CATEGORIES}</option>
-            {categories.map((item) => (
-              <option key={item}>{item}</option>
+      {/* Settings are a choice made once, not something to read past on every
+          question, so they stay folded away until asked for. */}
+      {settingsOpen && (
+        <section id="drill-settings" className="drillSettings" aria-label="Drill settings">
+          <fieldset className="modeGrid">
+            <legend>Question types</legend>
+            {quizModes.map((mode) => (
+              <label key={mode} className={`modeOption ${modes.includes(mode) ? 'on' : ''}`}>
+                <input type="checkbox" checked={modes.includes(mode)} onChange={() => toggleMode(mode)} />
+                <span>
+                  <strong>{quizModeCopy[mode].label}</strong>
+                  <small>{quizModeCopy[mode].description}</small>
+                </span>
+              </label>
             ))}
-          </select>
-        </label>
+          </fieldset>
 
-        <label className="sidebarField">
-          Questions: {length}
-          <input type="range" min={5} max={25} step={5} value={length} onChange={(event) => setLength(Number(event.target.value))} />
-        </label>
+          <div className="drillSettingsSide">
+            <label className="sidebarField">
+              Focus area
+              <select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
+                <option>{ALL_CATEGORIES}</option>
+                {categories.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
 
-        <button type="button" className="primary" onClick={newDrill}>
-          New drill
-        </button>
+            <label className="sidebarField">
+              Questions: {length}
+              <input type="range" min={5} max={25} step={5} value={length} onChange={(event) => setLength(Number(event.target.value))} />
+            </label>
 
-        <ChallengePanel
-          challenge={challenge}
-          modes={modes}
-          category={category === ALL_CATEGORIES ? null : category}
-          length={length}
-          onChallenge={setChallenge}
-        />
-      </aside>
+            <ChallengePanel
+              challenge={challenge}
+              modes={modes}
+              category={category === ALL_CATEGORIES ? null : category}
+              length={length}
+              onChallenge={setChallenge}
+            />
+          </div>
+        </section>
+      )}
 
       <div className="questionStack">
         {questions.length === 0 ? (

@@ -322,34 +322,43 @@ that, the fix is usually pagination rather than smaller type.
 
 ## Design conventions
 
-The look is a plain tool, defined entirely by tokens at the top of
-`src/styles.css`. If you are adding UI:
+The look is **Night Shift**: dark, focused, and built to make momentum visible.
+It replaced a plain light tool with four colour themes, which tested as
+"boring enough that I don't want to be on this page", even though the learning
+underneath was good. The whole look is defined by tokens at the top of
+`src/styles.css`; component rules read tokens and never name a colour. If you
+are adding UI:
 
-- One `--font` token per theme, always a system stack. No web fonts and no
-  `@font-face`; the app works offline. No decorative eyebrows or tracked
-  uppercase outside a theme's own `--label-transform`.
-- Three surface planes, no shadows. The page is `--bg`; a structural container
-  (filter bar, concept list, term card, a view's sidebar) sits on `--surface-1`;
-  a block nested inside one of those sits on `--surface-2`. Depth comes from
-  tone, never from `box-shadow`. Within a container, keep separating sections
-  with a `--border` rule rather than nesting another box.
-- Buttons, inputs and chips are the only things with borders on all four sides.
-  A control sitting on a surface takes `background: var(--bg)` so it reads as
-  interactive against its container.
-- Cap prose containers at `--measure` (70ch).
-- `--attention` (red) means exactly one thing: a confident miss. `--bad` is a
+- **One theme, no picker.** The four earlier themes and the theme selector were
+  removed on purpose. A second theme would be a new token block, and it needs a
+  reason beyond variety.
+- Fonts are system stacks only: `--font` for text, `--mono` for numbers that
+  matter (counts, scores, streaks, progress). No web fonts and no `@font-face`;
+  the app works offline.
+- Three surface planes, no shadows. The page is `--bg`; a card resting on it
+  (a Today card, the question card, a sidebar) is `--surface-1` with
+  `--radius-lg`; a block inside a card (a term tile, an option) is
+  `--surface-2`. Depth comes from tone, never from `box-shadow`.
+- **One thing to press per view.** `--accent` (lime) is the primary action and
+  forward progress: the main button, a filled goal ring, a finished stage. A
+  view with two lime buttons has not decided what it wants. Secondary actions
+  are outlined pills.
+- `--info` (sky) is information and selection: the current step, the chosen
+  option before it is graded, the active sub-view. It is never an action.
+- `--attention` (coral) means exactly one thing: a confident miss. `--bad` is a
   wrong answer. Do not reuse either for emphasis.
-- `--accent` is a fill colour; `--accent-text` is the same idea at text
-  contrast. Accent-coloured *text* and links must use `--accent-text`, because a
-  theme is free to make `--accent` a bright fill — brutalist yellow is
-  unreadable as text on white, so it overrides `--accent-text` to blue.
+- `--accent-text` is lime at text contrast, for links and accent-coloured text.
 - The five `--band-*` colours are the shared mastery key. Any new surface that
   shows mastery must use them rather than inventing its own scale.
-- Themes are token blocks under `:root[data-theme=...]` in `src/styles.css`,
-  selected in `App.tsx` and remembered in localStorage. Adding a theme is
-  adding a block; component rules never change. Name only fonts that ship
-  with an OS; nothing is downloaded. Check every theme when touching a
-  component rule, because a hardcoded colour is a bug in all of them.
+- Today leads with one card that says where to start and how far today has
+  got (the goal ring), then smaller cards in order of value: confident misses,
+  due, a path to continue, a loop to trace, mastery, never studied.
+- Navigation is a pill bar in the header on a wide screen and a tab bar along
+  the bottom on a phone (620px and below). Anything fixed to the bottom of the
+  screen has to leave room for it.
+- Settings a learner chooses once (question types, drill length) fold away
+  behind a button, so they never sit between the learner and the question.
+- Cap prose containers at `--measure` (70ch). Touch targets are at least 40px.
 
 ## Scope
 

@@ -130,3 +130,15 @@ export function activityGrid(state: StudyState, days = 84, now = Date.now()) {
   }
   return out;
 }
+
+/**
+ * The path worth resuming: the furthest-along one that is not finished, so the
+ * Today view continues something rather than offering a fresh start every
+ * morning. With nothing started, the first path is the way in.
+ */
+export function suggestPath(paths: LearningPath[], records: Record<string, ReviewRecord>): PathProgress | null {
+  const progress = paths.map((path) => pathProgress(path, records));
+  const open = progress.filter((item) => item.currentStage !== -1);
+  if (open.length === 0) return null;
+  return open.reduce((best, item) => (item.percent > best.percent ? item : best), open[0]);
+}
