@@ -77,26 +77,25 @@ export function TodayView({
         <div className="todayHeroCopy">
           <h2>{headline}</h2>
           <p className="heroLede">{lede}</p>
+          {/* The daily deck is the review: quick, swipeable, weighted toward
+              what you are weakest on. A drill is the deeper test, one tap away. */}
           <div className="heroActions">
-            <button
-              type="button"
-              className="primary big"
-              onClick={() =>
-                shaky.length > 0
-                  ? onStartDrill(shaky, 'Confident misses')
-                  : onStartDrill(due.length > 0 ? due : null, due.length > 0 ? 'Concepts due for review' : null)
-              }
-            >
-              {shaky.length > 0 ? 'Fix confident misses' : due.length > 0 ? 'Start review' : 'Start a mixed drill'}
+            <button type="button" className="primary big" onClick={() => onOpen('deck')}>
+              Start today's deck
             </button>
-            {shaky.length > 0 && due.length > 0 && (
+            {shaky.length > 0 ? (
+              <button type="button" className="secondary big" onClick={() => onStartDrill(shaky, 'Confident misses')}>
+                Drill {shaky.length} confident {shaky.length === 1 ? 'miss' : 'misses'}
+              </button>
+            ) : due.length > 0 ? (
               <button type="button" className="secondary big" onClick={() => onStartDrill(due, 'Concepts due for review')}>
-                Review all {due.length} due
+                Drill all {due.length} due
+              </button>
+            ) : (
+              <button type="button" className="secondary big" onClick={() => onStartDrill(null, null)}>
+                Mixed drill
               </button>
             )}
-            <button type="button" className="secondary big" onClick={() => onOpen('deck')}>
-              Swipe the deck
-            </button>
           </div>
           <label className="goalField">
             Daily goal
