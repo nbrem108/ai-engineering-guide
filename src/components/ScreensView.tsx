@@ -66,6 +66,18 @@ export function ScreensView({
       </aside>
 
       <main className="screenStage">
+        {/* On a narrow screen the list moves below the puzzle, so this is how
+            you switch without scrolling past it. */}
+        <label className="stagePicker">
+          <span>Screen</span>
+          <select value={active.screen.id} onChange={(event) => setOpenId(event.target.value)}>
+            {standings.map((standing) => (
+              <option key={standing.screen.id} value={standing.screen.id}>
+                {standing.screen.title} · {standing.known}/{standing.total} known
+              </option>
+            ))}
+          </select>
+        </label>
         <Puzzle
           key={active.screen.id}
           screen={active.screen}
