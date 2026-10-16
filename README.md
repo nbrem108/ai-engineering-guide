@@ -11,19 +11,22 @@ nothing you paste or say leaves the tab.
 
 ## What it does
 
-Everything lives under four sections — **Today**, **Practice** (Deck, Drill,
-Screens), **Learn** (Browse, Paths, Map, Scan) and **Progress** (Mastery, Role
-readiness). Switching sections returns you to whichever view you last had open
-there.
+Everything lives under four sections — **Library** (Concepts, Paths, Map,
+Scan), **Today** (Overview, Daily deck), **Practice** (Drill, Screens, Loops)
+and **Progress** (Mastery, Role readiness). The app opens on the Library.
+Switching sections returns you to whichever view you last had open there.
 
-**Today** — the landing view answers "what should I do right now": what is due
-for review, which concepts you got wrong while feeling certain, and what you
-have never seen. Plus a streak and a daily goal.
+**Library** — the reference, and where the app opens. Search every concept by
+name or by the situation it describes, narrow by subject, level or track, and
+open any concept as a full page: definition, the situation it shows up in, an
+example, why it matters, how it goes wrong, a step-by-step walkthrough where one
+helps, and connected concepts you can click straight through to. Previous and
+next (or the arrow keys, or a swipe on a phone) step through the list you came
+from.
 
-**Browse** — the dictionary. Search and filter 463 concepts by category, level,
-and FDE track. Each card carries a definition, a real example, why it matters,
-how it goes wrong, a step-by-step walkthrough where one helps, and connected
-concepts you can click straight through to.
+**Today** — the daily review: a goal ring, the daily deck as the one main
+action, and cards for confident misses, what is due, a path to continue, a loop
+to trace and a mastery grid of every concept.
 
 **Drill** — twelve genuinely different question types, mixed and shuffled every
 session:
@@ -55,7 +58,7 @@ guess from real knowledge. For free recall you commit to a confidence before
 the answer is revealed. A term's own name is blanked out of any prose shown
 about it, so "Box Model" cannot be spotted as the only option mentioning a box.
 
-**Deck** — a phone-first way through the same catalog. Swipe right for "I know
+**Daily deck** — a phone-first way through the same catalog, under Today. Swipe right for "I know
 this", left for "teach me", up for "needs practice", down to skip; every gesture
 has a button doing the identical thing, because the buttons are the control and
 the gesture is only the shortcut.
@@ -175,8 +178,9 @@ Progress tells you how many are on disk with a button to delete them.
 
 ## Design
 
-Plain tool. System font, near-white background, one accent colour, and
-sections separated by rules rather than cards.
+**Night Shift**: one dark theme, defined entirely by tokens in `src/styles.css`.
+Lime is the one thing to press, sky is selection and information, and coral
+means a confident miss.
 
 - **No web fonts.** The system stack renders offline and makes no network
   request.
