@@ -53,7 +53,7 @@ loudly if it happens again.
 | `src/data/screens.ts` | Mock screen geometry for the Screens section |
 | `src/data/cards.ts` | Authored judgement cards for the swipe deck |
 | `src/data/loops.ts` | Authored causal loops for the Loops section |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck, loops |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck, loops, library |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -294,8 +294,11 @@ memorised sequence of answers.
 
 ## Navigation
 
-Four sections — Today, Practice, Learn, Progress — each holding one or more
-views, declared in `App.tsx`. Ten flat items wrapped to two rows on a phone and
+Four sections — Library, Today, Practice, Progress — each holding one or more
+views, declared in `App.tsx`. The order is the order of purpose: this is first
+a place to look things up and read them properly, so the app opens on the
+Library. Today is the daily review, which is why the swipe deck lives there
+rather than among the tests. Practice is the deeper self-testing. Ten flat items wrapped to two rows on a phone and
 spent a tenth of the screen saying where you could go; the group names also
 carry meaning the flat list did not, because practising, looking something up
 and seeing where you stand are different intentions.
@@ -304,6 +307,15 @@ Two rules worth keeping. A section with a single view renders no second row, so
 Today is not given a sub-nav of one. And switching sections returns you to
 whichever view you last had open there — `lastInSection` in `App.tsx` — because
 a section is a place, not a menu.
+
+**The Library is two states, never both.** The list is for finding (search
+first, then subject chips, with each definition's first lines showing). Opening
+a concept replaces the list with the whole concept on one page, and previous /
+next step through the list it was opened from (`positionIn` in
+`lib/library.ts`). Back returns to the list where you left it. `openTerm` in
+`App.tsx` opens that page from anywhere in the app. A split list-and-pane layout
+was tried first and failed on both sizes: on a desktop the pane scrolled
+separately, and on a phone the concept sat below the whole list.
 
 Adding a view means putting it in a section. If it does not fit one, that is
 worth a conversation before it becomes a fifth.
@@ -351,8 +363,9 @@ are adding UI:
 - The five `--band-*` colours are the shared mastery key. Any new surface that
   shows mastery must use them rather than inventing its own scale.
 - Today leads with one card that says where to start and how far today has
-  got (the goal ring), then smaller cards in order of value: confident misses,
-  due, a path to continue, a loop to trace, mastery, never studied.
+  got (the goal ring), with the daily deck as its one primary action, then
+  smaller cards in order of value: confident misses, due, a path to continue, a
+  loop to trace, mastery, never studied.
 - Navigation is a pill bar in the header on a wide screen and a tab bar along
   the bottom on a phone (620px and below). Anything fixed to the bottom of the
   screen has to leave room for it.

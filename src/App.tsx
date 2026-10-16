@@ -17,45 +17,48 @@ import { TodayView } from './components/TodayView';
 type View = 'today' | 'browse' | 'deck' | 'drill' | 'screens' | 'loops' | 'scan' | 'map' | 'paths' | 'readiness' | 'progress';
 
 /**
- * Ten views is more than a nav bar can hold — it wrapped to two rows on a
- * phone, which spent a tenth of the screen saying where you could go rather
- * than showing you anything. They group into four things the app is actually
- * for, and the group names carry meaning the flat list did not: practising,
- * looking something up, and seeing where you stand are different intentions.
+ * Four sections, each a place rather than a menu. Ten flat items wrapped to two
+ * rows on a phone; grouped, the names also carry meaning the flat list did not.
+ *
+ * The Library comes first and the app opens on it, because looking something
+ * up and reading it properly is what this is for. Today is the daily review,
+ * which is why the swipe deck lives there rather than among the tests. Practice
+ * is the deeper self-testing; Progress is where you stand.
  *
  * A section with one view shows no second row. Switching sections returns you
- * to whichever of its views you had open, because a section is a place rather
- * than a menu.
+ * to whichever of its views you had open.
  */
-type SectionId = 'today' | 'practice' | 'learn' | 'progress';
+type SectionId = 'library' | 'today' | 'practice' | 'progress';
 
 const sections: { id: SectionId; label: string; hint: string; views: { id: View; label: string; hint: string }[] }[] = [
   {
+    id: 'library',
+    label: 'Library',
+    hint: 'Look up and read every concept',
+    views: [
+      { id: 'browse', label: 'Concepts', hint: 'Search and read the full catalog' },
+      { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },
+      { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
+      { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
+    ],
+  },
+  {
     id: 'today',
     label: 'Today',
-    hint: 'What to review right now',
-    views: [{ id: 'today', label: 'Today', hint: 'What to review right now' }],
+    hint: 'Your daily review',
+    views: [
+      { id: 'today', label: 'Overview', hint: 'What is due and where you are' },
+      { id: 'deck', label: 'Daily deck', hint: 'Swipe through today\'s review' },
+    ],
   },
   {
     id: 'practice',
     label: 'Practice',
-    hint: 'Test yourself',
+    hint: 'Test yourself properly',
     views: [
-      { id: 'deck', label: 'Deck', hint: 'Swipe through decisions and concepts' },
       { id: 'drill', label: 'Drill', hint: 'Twelve ways to test yourself' },
       { id: 'screens', label: 'Screens', hint: 'Name the parts of a mock interface' },
       { id: 'loops', label: 'Loops', hint: 'Trace cause and effect round a circle' },
-    ],
-  },
-  {
-    id: 'learn',
-    label: 'Learn',
-    hint: 'Look things up and find your way around',
-    views: [
-      { id: 'browse', label: 'Browse', hint: 'The full concept catalog' },
-      { id: 'paths', label: 'Paths', hint: 'Curated routes to follow' },
-      { id: 'map', label: 'Map', hint: 'Explore concepts by connection' },
-      { id: 'scan', label: 'Scan', hint: 'Find these concepts in your own material' },
     ],
   },
   {
@@ -75,25 +78,31 @@ const sectionOf = new Map<View, SectionId>(
 
 export default function App() {
   const study = useStudy();
-  const [view, setView] = useState<View>('today');
+  const [view, setView] = useState<View>('browse');
   // Where you were in each section, so coming back is coming back.
   const [lastInSection, setLastInSection] = useState<Record<SectionId, View>>({
+    library: 'browse',
     today: 'today',
-    practice: 'deck',
-    learn: 'browse',
+    practice: 'drill',
     progress: 'progress',
   });
   const [selectedId, setSelectedId] = useState(terms[0]?.id ?? '');
+  // The concept open as a full page in the Library, or null for the list.
+  const [readingId, setReadingId] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ terms: Term[]; label: string } | null>(null);
 
   const go = (next: View) => {
+    // Asking for the Library while already in it means "back to the list".
+    if (next === 'browse' && view === 'browse') setReadingId(null);
     setView(next);
     const section = sectionOf.get(next);
     if (section) setLastInSection((current) => ({ ...current, [section]: next }));
   };
 
+  /** Open a concept as a full page in the Library, from anywhere in the app. */
   const openTerm = (id: string) => {
     setSelectedId(id);
+    setReadingId(id);
     go('browse');
   };
 
@@ -102,7 +111,7 @@ export default function App() {
     go('drill');
   };
 
-  const activeSection = sectionOf.get(view) ?? 'today';
+  const activeSection = sectionOf.get(view) ?? 'library';
   const openSection = sections.find((section) => section.id === activeSection) ?? sections[0];
 
   return (
@@ -177,9 +186,14 @@ export default function App() {
             graph={study.graph}
             records={study.records}
             bookmarks={study.state.bookmarks}
-            selectedId={selectedId}
-            onSelect={setSelectedId}
+            readingId={readingId}
+            onRead={(id) => {
+              setSelectedId(id);
+              setReadingId(id);
+            }}
+            onCloseReading={() => setReadingId(null)}
             onToggleBookmark={study.toggleBookmark}
+            onStartDrill={(focusTerms, label) => startDrill(focusTerms, label)}
           />
         )}
 
@@ -268,7 +282,7 @@ function SectionIcon({ id }: { id: SectionId }) {
   const paths: Record<SectionId, string> = {
     today: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
     practice: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 10h8M8 14h5',
-    learn: 'M4 5h7v14H4zM13 5h7v14h-7z',
+    library: 'M4 5h7v14H4zM13 5h7v14h-7z',
     progress: 'M5 19v-8M12 19V5M19 19v-6',
   };
   return (
