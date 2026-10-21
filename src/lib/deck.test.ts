@@ -77,7 +77,7 @@ describe('building a deck', () => {
   it('always mixes in cards that ask for a decision', () => {
     for (let i = 0; i < 10; i += 1) {
       const deck = buildDeck({ records: {}, count: 12, seed: `mix-${i}` });
-      expect(deck.some((entry) => entry.kind === 'judgement')).toBe(true);
+      expect(deck.some((entry) => entry.kind === 'judgment')).toBe(true);
       expect(deck.some((entry) => entry.kind === 'concept')).toBe(true);
     }
   });
@@ -85,13 +85,13 @@ describe('building a deck', () => {
   it('can be asked for decisions only', () => {
     const deck = buildDeck({ records: {}, count: 8, seed: 'judge', judgementOnly: true });
     expect(deck.length).toBeGreaterThan(0);
-    expect(deck.every((entry) => entry.kind === 'judgement')).toBe(true);
+    expect(deck.every((entry) => entry.kind === 'judgment')).toBe(true);
   });
 
   it('keeps the ship decisions in a fixed order, so the checklist is learnable', () => {
     for (let i = 0; i < 6; i += 1) {
       for (const entry of buildDeck({ records: {}, count: 16, seed: `ship-${i}`, judgementOnly: true })) {
-        if (entry.kind !== 'judgement' || entry.card.kind !== 'ship') continue;
+        if (entry.kind !== 'judgment' || entry.card.kind !== 'ship') continue;
         expect(entry.options).toEqual(entry.card.options);
       }
     }
@@ -101,7 +101,7 @@ describe('building a deck', () => {
     const orders = new Set<string>();
     for (let i = 0; i < 12; i += 1) {
       for (const entry of buildDeck({ records: {}, count: 20, seed: `opt-${i}`, judgementOnly: true })) {
-        if (entry.kind !== 'judgement' || entry.card.kind !== 'debug') continue;
+        if (entry.kind !== 'judgment' || entry.card.kind !== 'debug') continue;
         orders.add(`${entry.card.id}:${entry.options.join('|')}`);
       }
     }
@@ -140,9 +140,9 @@ describe('building a deck', () => {
     }
   });
 
-  it('resolves every judgement card to real concepts and a real answer', () => {
+  it('resolves every judgment card to real concepts and a real answer', () => {
     for (const entry of buildDeck({ records: {}, count: 20, seed: 'resolve', judgementOnly: true })) {
-      if (entry.kind !== 'judgement') continue;
+      if (entry.kind !== 'judgment') continue;
       expect(entry.terms.length).toBe(entry.card.termIds.length);
       expect(entry.options).toContain(entry.card.answer);
     }
@@ -161,10 +161,10 @@ describe('outcomes', () => {
 
   // A ship card is wrong precisely because you missed one of several things,
   // so every concept it names has to move.
-  it('moves every concept a judgement card names', () => {
+  it('moves every concept a judgment card names', () => {
     const card = deckCards.find((item) => item.termIds.length > 2)!;
     const entry = buildDeck({ records: {}, count: 20, seed: 'multi', judgementOnly: true }).find(
-      (item) => item.kind === 'judgement' && item.card.id === card.id,
+      (item) => item.kind === 'judgment' && item.card.id === card.id,
     );
     expect(entry).toBeDefined();
     const outcomes = outcomesFor(entry!, false);
@@ -223,7 +223,7 @@ describe('knowledge decay', () => {
     expect(decayedConcepts(records, 20, now).map((item) => item.term.id)).toEqual(['rag', 'eval']);
   });
 
-  it('honours the limit', () => {
+  it('honors the limit', () => {
     const now = Date.now();
     const records: Record<string, ReviewRecord> = {};
     for (const term of terms.slice(0, 60)) records[term.id] = { ...known(term.id), dueAt: now - 400 * 86_400_000 };

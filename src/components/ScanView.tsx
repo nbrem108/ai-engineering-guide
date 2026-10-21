@@ -89,7 +89,7 @@ export function ScanView({
       {text.trim().length > 0 && result.hits.length === 0 && (
         <Empty
           title="No concepts from the catalog in that text"
-          body="Either it is about something the catalog does not cover yet, or it is written in language the scan does not recognise. Both are worth knowing."
+          body="Either it is about something the catalog does not cover yet, or it is written in language the scan does not recognize. Both are worth knowing."
         />
       )}
 

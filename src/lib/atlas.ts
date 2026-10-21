@@ -61,7 +61,7 @@ export function layoutAtlas(terms: Term[], graph: ConceptGraph, seed = 'atlas'):
 
   const simulation = forceSimulation<SimNode>(nodes)
     .randomSource(rng)
-    // Links pull weakly so cross-category edges do not drag clusters into the centre;
+    // Links pull weakly so cross-category edges do not drag clusters into the center;
     // the category anchor is the dominant force.
     .force('link', forceLink<SimNode, SimulationLinkDatum<SimNode>>(links).id((node) => node.id).distance(26).strength(0.25))
     .force('charge', forceManyBody<SimNode>().strength(-55))
@@ -88,7 +88,7 @@ export function layoutAtlas(terms: Term[], graph: ConceptGraph, seed = 'atlas'):
 /**
  * Categories around the ring in a greedy chain: start with the largest, then
  * always append the unplaced category sharing the most edges with the last
- * one placed. Neighbouring clusters end up adjacent instead of alphabetical.
+ * one placed. Neighboring clusters end up adjacent instead of alphabetical.
  */
 function orderByAffinity(terms: Term[], graph: ConceptGraph): string[] {
   const categoryOf = new Map(terms.map((term) => [term.id, term.category]));

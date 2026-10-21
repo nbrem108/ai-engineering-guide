@@ -88,7 +88,7 @@ describe('the drill a code produces', () => {
     expect(mine.map((question) => question.id)).toEqual(theirs.map((question) => question.id));
   });
 
-  it('honours the category a code names', () => {
+  it('honors the category a code names', () => {
     const questions = buildChallengeDrill(sample, terms);
     for (const question of questions) expect(question.term.category).toBe('Version Control');
   });

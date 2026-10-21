@@ -148,7 +148,7 @@ export function AtlasMap({
         {routePoints && <polyline points={routePoints} className="routeLine" />}
 
         {layout.clusters.map((cluster) => {
-          // Push the label outward from the atlas centre so it sits on the
+          // Push the label outward from the atlas center so it sits on the
           // quiet edge of its cluster instead of on top of the nodes.
           const mid = layout.size / 2;
           const dx = cluster.x - mid;
@@ -174,7 +174,7 @@ export function AtlasMap({
           if (!term) return null;
           const degree = graph.degree.get(node.id) ?? 0;
           const selected = node.id === centreId;
-          const labelled = zoomedIn || selected || (hubsLabelled && degree >= 7) || routeSet.has(node.id) || hover === node.id;
+          const labeled = zoomedIn || selected || (hubsLabelled && degree >= 7) || routeSet.has(node.id) || hover === node.id;
           return (
             <g
               key={node.id}
@@ -194,7 +194,7 @@ export function AtlasMap({
             >
               <title>{`${term.title} · ${term.category}`}</title>
               <circle r={selected ? 7 : 3.5 + Math.min(degree, 10) * 0.35} />
-              {labelled && (
+              {labeled && (
                 <text y={-(6 + fontSize * 0.4)} fontSize={fontSize} textAnchor="middle">
                   {term.title}
                 </text>

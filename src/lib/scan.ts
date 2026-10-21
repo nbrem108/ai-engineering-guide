@@ -17,7 +17,7 @@ import type { Term } from '../data/types';
 export type AliasStrength = 'strong' | 'possible';
 
 export type Alias = {
-  /** Normalised, space-joined tokens. The lookup key. */
+  /** Normalized, space-joined tokens. The lookup key. */
   key: string;
   termId: string;
   words: number;

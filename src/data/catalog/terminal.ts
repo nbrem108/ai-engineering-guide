@@ -102,7 +102,7 @@ export const terminalTerms: Term[] = [
     difficulty: 'intermediate',
     definition: 'The rewriting the shell performs before running a command, substituting variables, globs and command results.',
     example: 'A glob becoming a list of matching filenames before the program ever starts.',
-    whyItMatters: 'It explains most surprising command behaviour, because the program receives something you did not type.',
+    whyItMatters: 'It explains most surprising command behavior, because the program receives something you did not type.',
     pitfall: 'Leaving a variable unquoted, so a value containing spaces expands into several arguments.',
     tags: ['terminal', 'shell'],
     related: ['glob', 'quoting', 'shell', 'environment-variable'],
@@ -311,7 +311,7 @@ export const terminalTerms: Term[] = [
       steps: ['A step fails mid-script', 'Default shell continues anyway', 'Later steps act on missing state', 'Final step succeeds', 'Script exits zero and looks fine'],
       caption: 'The default is to keep going, which is why an unguarded deploy script can report success after failing.',
     },
-    scenario: 'A deploy script\'s build step fails, the upload step ships a stale artefact, and the script exits zero. Which options would have stopped it at the failure?',
+    scenario: 'A deploy script\'s build step fails, the upload step ships a stale artifact, and the script exits zero. Which options would have stopped it at the failure?',
   },
   {
     id: 'command-injection',

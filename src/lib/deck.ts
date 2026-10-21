@@ -10,7 +10,7 @@ import type { Confidence } from './types';
  *
  * Two kinds of card, because they are answered with different honesty:
  *
- *  - A **judgement card** (myth, tradeoff, debug, ship) has a right answer.
+ *  - A **judgment card** (myth, tradeoff, debug, ship) has a right answer.
  *    Picking one is graded exactly like a drill answer.
  *  - A **concept card** has no options. The learner reports whether they know
  *    it, which is the same contract free recall already runs on — except a
@@ -32,7 +32,7 @@ export const swipeCopy: Record<SwipeAction, { label: string; hint: string; direc
 };
 
 export type ConceptCard = { kind: 'concept'; id: string; term: Term };
-export type JudgementCard = { kind: 'judgement'; id: string; card: DeckCard; options: string[]; terms: Term[] };
+export type JudgementCard = { kind: 'judgment'; id: string; card: DeckCard; options: string[]; terms: Term[] };
 export type DeckEntry = ConceptCard | JudgementCard;
 
 /**
@@ -75,7 +75,7 @@ const DEFAULT_COUNT = 12;
 /**
  * Build a deck, weighted toward what the learner is weakest on.
  *
- * Judgement cards come first in the mix because they are the point — a deck of
+ * Judgment cards come first in the mix because they are the point — a deck of
  * definitions is the shallow flashcard app the brief rules out — but there are
  * only so many of them, so concept cards drawn by urgency make up the rest and
  * give the deck the whole catalog to reach into.
@@ -91,18 +91,18 @@ export function buildDeck(options: DeckOptions): DeckEntry[] {
 
   // Weighted by the weakest concept the card touches: a card is worth drawing
   // if any part of it is shaky, not only if its average is.
-  const judgement = weightedSample(
+  const judgment = weightedSample(
     usable,
     usable.length,
     (card) => Math.max(...card.termIds.map((id) => urgencyOf(records[id], now))),
     rng,
   );
 
-  const wanted = judgementOnly ? count : Math.min(Math.ceil(count / 2), judgement.length);
-  const entries: DeckEntry[] = judgement.slice(0, wanted).map((card) => toJudgement(card, rng));
+  const wanted = judgementOnly ? count : Math.min(Math.ceil(count / 2), judgment.length);
+  const entries: DeckEntry[] = judgment.slice(0, wanted).map((card) => toJudgement(card, rng));
 
   if (!judgementOnly) {
-    const used = new Set(entries.flatMap((entry) => (entry.kind === 'judgement' ? entry.card.termIds : [])));
+    const used = new Set(entries.flatMap((entry) => (entry.kind === 'judgment' ? entry.card.termIds : [])));
     const pool = terms.filter(
       (term) => !used.has(term.id) && (!termIds || termIds.has(term.id)) && term.definition.trim().length > 0,
     );
@@ -115,7 +115,7 @@ export function buildDeck(options: DeckOptions): DeckEntry[] {
 
 function toJudgement(card: DeckCard, rng: Rng): JudgementCard {
   return {
-    kind: 'judgement',
+    kind: 'judgment',
     id: `card:${card.id}`,
     card,
     // Ship cards keep their fixed order — the decisions are a checklist people

@@ -134,7 +134,7 @@ export function DrillView({
             aria-controls="drill-settings"
             onClick={() => setSettingsOpen(!settingsOpen)}
           >
-            {settingsOpen ? 'Done' : 'Customise'}
+            {settingsOpen ? 'Done' : 'Customize'}
           </button>
           <button type="button" className="secondary" onClick={newDrill}>
             New drill

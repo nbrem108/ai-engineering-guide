@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { MockScreen } from '../data/screens';
 import { termById } from '../data/terms';
 import type { Term } from '../data/types';
-import { buildPuzzle, gradePuzzle, screenStandings, suggestScreen } from '../lib/labelling';
+import { buildPuzzle, gradePuzzle, screenStandings, suggestScreen } from '../lib/labeling';
 import { bandOf, type ReviewRecord } from '../lib/srs';
 import { confidenceLabels, confidenceOrder, type Confidence } from '../lib/types';
 import { ScreenFigure } from './ScreenFigure';
@@ -111,7 +111,7 @@ function Puzzle({
   onNext: () => void;
 }) {
   // Re-seeded per attempt, so a second run of the same screen shuffles the bank
-  // rather than handing back the arrangement already memorised.
+  // rather than handing back the arrangement already memorized.
   const [attempt, setAttempt] = useState(0);
   const puzzle = useMemo(() => buildPuzzle(screen, `${screen.id}-${attempt}`), [screen, attempt]);
   const [placed, setPlaced] = useState<(string | undefined)[]>(() => screen.regions.map(() => undefined));

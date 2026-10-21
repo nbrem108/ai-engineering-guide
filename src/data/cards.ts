@@ -1,5 +1,5 @@
 /**
- * Deck cards: the judgement half of the swipe deck.
+ * Deck cards: the judgment half of the swipe deck.
  *
  * A concept card is derived from a `Term` and needs no authoring — the title
  * on the front, the definition and example on the back. These four kinds are
@@ -81,7 +81,7 @@ export const deckCards: DeckCard[] = [
     options: TRUE_FALSE,
     answer: 'False',
     because:
-      'Fine-tuning teaches behaviour and format far more reliably than it teaches facts, and it freezes whatever it learned on the day you trained. Data that changes needs retrieval; a house style needs fine-tuning.',
+      'Fine-tuning teaches behavior and format far more reliably than it teaches facts, and it freezes whatever it learned on the day you trained. Data that changes needs retrieval; a house style needs fine-tuning.',
   },
   {
     id: 'myth-judge-beats-humans',
@@ -173,7 +173,7 @@ export const deckCards: DeckCard[] = [
     kind: 'tradeoff',
     termIds: ['batch-inference', 'throughput', 'cost-per-request'],
     prompt:
-      'A customer wants five years of archived correspondence categorised. Nobody is waiting for it; they do care about the invoice. How do you run it?',
+      'A customer wants five years of archived correspondence categorized. Nobody is waiting for it; they do care about the invoice. How do you run it?',
     options: ['Submit it as an offline batch', 'Run it through the live endpoint at a slow rate'],
     answer: 'Submit it as an offline batch',
     because:
@@ -207,7 +207,7 @@ export const deckCards: DeckCard[] = [
     answer: 'The tool returns a bare status code with no explanation',
     because:
       'The model cannot correct an argument it was never told was wrong. "400" gives it nothing to change, so it does the only thing it can and tries again. A message naming the invalid field turns eleven attempts into two.',
-    alsoTrue: ['A step limit would have bounded the damage, but it would not have fixed the behaviour.'],
+    alsoTrue: ['A step limit would have bounded the damage, but it would not have fixed the behavior.'],
   },
   {
     id: 'debug-stale-citation',

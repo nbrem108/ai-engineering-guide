@@ -46,7 +46,7 @@ export type Position = { index: number; total: number; previous: Term | null; ne
 
 /**
  * Where a concept sits in the list it was opened from, so the reading page can
- * step to its neighbours. A concept opened from elsewhere that the list does
+ * step to its neighbors. A concept opened from elsewhere that the list does
  * not contain is placed in `fallback` instead (normally the whole catalog).
  */
 export function positionIn(list: Term[], id: string, fallback: Term[]): Position {

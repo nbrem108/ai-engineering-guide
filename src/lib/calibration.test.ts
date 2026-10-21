@@ -94,7 +94,7 @@ describe('verdict', () => {
   });
 });
 
-describe('normalising untrusted input', () => {
+describe('normalizing untrusted input', () => {
   it('survives junk from a hand-edited export', () => {
     expect(normaliseCalibration(undefined)).toEqual(emptyCalibration());
     expect(normaliseCalibration('nope')).toEqual(emptyCalibration());

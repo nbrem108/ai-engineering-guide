@@ -15,7 +15,7 @@ describe('the run of right answers', () => {
 
 describe('the verdict after answering', () => {
   // Confidence is part of the grade: only wrong-while-certain earns the
-  // confident-miss colour.
+  // confident-miss color.
   it('reserves the attention tone for a confident miss', () => {
     expect(answerVerdict(false, 'high').tone).toBe('attention');
     expect(answerVerdict(false, 'medium').tone).toBe('bad');
