@@ -322,4 +322,37 @@ export const learningPaths: LearningPath[] = [
       },
     ],
   },
+  {
+    id: 'structure-an-application',
+    title: 'Structure an application',
+    blurb: 'Where code goes, how it reaches the database, and the handful of patterns worth knowing by name.',
+    outcome: 'Read an unfamiliar codebase and say where a change belongs, and why it is there.',
+    stages: [
+      {
+        title: 'Separate the parts',
+        goal: 'Give every piece of code one job and an obvious home.',
+        termIds: ['separation-of-concerns', 'single-responsibility', 'coupling-and-cohesion', 'layered-architecture', 'mvc'],
+      },
+      {
+        title: 'Reach the database',
+        goal: 'Know the ways code talks to storage, and what each one hides or exposes.',
+        termIds: ['data-access-object', 'repository-pattern', 'orm', 'active-record', 'data-mapper', 'lazy-loading'],
+      },
+      {
+        title: 'Keep operations whole',
+        goal: 'Write each use case once, save it as one, and control what crosses the boundary.',
+        termIds: ['service-layer', 'unit-of-work', 'transaction', 'dto', 'connection-pool'],
+      },
+      {
+        title: 'Keep the core independent',
+        goal: 'Make business logic testable and free of the frameworks around it.',
+        termIds: ['dependency-inversion', 'dependency-injection', 'hexagonal-architecture', 'adapter-pattern', 'facade-pattern'],
+      },
+      {
+        title: 'Use patterns deliberately',
+        goal: 'Recognise the classic patterns, and know when each one is overkill.',
+        termIds: ['factory-pattern', 'strategy-pattern', 'observer-pattern', 'decorator-pattern', 'builder-pattern', 'singleton-pattern', 'composition-over-inheritance'],
+      },
+    ],
+  },
 ];
