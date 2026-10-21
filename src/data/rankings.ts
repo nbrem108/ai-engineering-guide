@@ -1,7 +1,7 @@
 /**
- * Ordered sets: intuition you cannot memorise your way out of.
+ * Ordered sets: intuition you cannot memorize your way out of.
  *
- * Every other drill can, in principle, be beaten by recognising a sentence you
+ * Every other drill can, in principle, be beaten by recognizing a sentence you
  * have seen before. These cannot. Ordering four things by latency, cost or
  * blast radius requires a working model of how big things actually are, which
  * is the difference between someone who can define a concept and someone who
@@ -221,8 +221,8 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: 'A div with a click handler', note: 'Invisible to a screen reader and unreachable by keyboard.' },
       { label: 'A div with role="button"', note: 'Announced correctly, still not focusable or operable by keyboard.' },
-      { label: 'A div with role="button", tabindex and key handlers', note: 'Works, and you now own every behaviour the platform would have given you.' },
-      { label: 'A real button element', note: 'Focus, keyboard, announcement, and form behaviour, for free and forever.' },
+      { label: 'A div with role="button", tabindex and key handlers', note: 'Works, and you now own every behavior the platform would have given you.' },
+      { label: 'A real button element', note: 'Focus, keyboard, announcement, and form behavior, for free and forever.' },
     ],
   },
   {
@@ -266,7 +266,7 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: 'An instruction in the prompt saying not to do it', note: 'Advisory. Anything written in text can be argued with in text.' },
       { label: 'A filter scanning the output before it is shown', note: 'Catches the obvious shapes and misses the paraphrase.' },
-      { label: 'A schema the output must parse into', note: 'Structurally enforced, so a refusal is a parse failure rather than a judgement call.' },
+      { label: 'A schema the output must parse into', note: 'Structurally enforced, so a refusal is a parse failure rather than a judgment call.' },
       { label: 'A credential that cannot perform the action at all', note: 'Nothing to talk past. The service refuses regardless of what the model was convinced of.' },
     ],
   },
@@ -321,7 +321,7 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: 'Instruction text your own team wrote and reviewed', note: 'Trusted because somebody is accountable for every line of it.' },
       { label: 'Internal documents from an approved system', note: 'Trusted in practice, and still a path in if anyone can edit that wiki.' },
-      { label: 'A file uploaded by the customer', note: 'Chosen by someone outside your organisation, and read with your permissions.' },
+      { label: 'A file uploaded by the customer', note: 'Chosen by someone outside your organization, and read with your permissions.' },
       { label: 'A web page the model decided to fetch', note: 'Content chosen by the model from a source chosen by nobody. Assume it is hostile.' },
     ],
   },
@@ -367,7 +367,7 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: 'Separate deployables sharing one database schema', note: 'Worse than a monolith: a coordinated release, plus the network in between.' },
       { label: 'A single deployable with one release train', note: 'Everyone ships together, but at least the coupling is visible and the calls are local.' },
-      { label: 'Services owning their own stores, calling each other synchronously', note: 'Deployable alone, but a slow neighbour is still your outage.' },
+      { label: 'Services owning their own stores, calling each other synchronously', note: 'Deployable alone, but a slow neighbor is still your outage.' },
       { label: 'Services owning their own stores, reacting to published facts', note: 'A consumer can be added, changed, or removed without touching the producer.' },
     ],
   },
@@ -389,7 +389,7 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: 'A tenant column filtered by application code', note: 'One forgotten clause in one query is a cross-customer leak.' },
       { label: 'A separate schema per customer in one database', note: 'The connection decides what is reachable, so a missing clause returns nothing rather than somebody else’s rows.' },
-      { label: 'Separate namespaces with network rules between them', note: 'A compromised workload cannot open a connection to the neighbour at all.' },
+      { label: 'Separate namespaces with network rules between them', note: 'A compromised workload cannot open a connection to the neighbor at all.' },
       { label: 'A separate cluster per customer', note: 'Nothing is shared, and you now operate one estate per customer.' },
     ],
   },
@@ -432,9 +432,9 @@ export const rankingSets: RankingSet[] = [
     prompt: 'Order these splits by how precisely one clause can be located, worst first.',
     items: [
       { label: 'The whole eighty-page contract as one piece', note: 'Retrieval either returns everything or nothing, and the window cannot hold it.' },
-      { label: 'One chapter per piece', note: 'Better, and the model still has to find the clause inside ten pages of neighbours.' },
+      { label: 'One chapter per piece', note: 'Better, and the model still has to find the clause inside ten pages of neighbors.' },
       { label: 'One section per piece, with its heading attached', note: 'The heading is what makes the piece make sense on its own once it is out of context.' },
-      { label: 'One paragraph per piece, carrying its heading and source', note: 'Precise, at the cost of pieces that need their neighbours — which is what the overlap is for.' },
+      { label: 'One paragraph per piece, carrying its heading and source', note: 'Precise, at the cost of pieces that need their neighbors — which is what the overlap is for.' },
     ],
   },
   // --- Closing the last four categories, so a single-category drill can
@@ -479,7 +479,7 @@ export const rankingSets: RankingSet[] = [
     items: [
       { label: '“Make the approvals flow better”', note: 'Two people will read this as two different projects and both will be right.' },
       { label: 'A list of the features it should have', note: 'Names the parts, says nothing about when any of them is finished.' },
-      { label: 'Checkable statements about observable behaviour', note: 'Each one is true or false when you look at the running system.' },
+      { label: 'Checkable statements about observable behavior', note: 'Each one is true or false when you look at the running system.' },
       { label: 'The same statements, plus what happens when each fails', note: 'Covers the half of the work that only ever surfaces during the demo.' },
     ],
   },
@@ -494,15 +494,15 @@ export const rankingSets: RankingSet[] = [
       { label: 'A hardware key bound to the site’s origin', note: 'The key refuses to answer the fake page at all, so there is nothing to phish.' },
     ],
   },
-  // --- Interface design: judgements you cannot memorise -------------------
+  // --- Interface design: judgments you cannot memorize -------------------
   {
     id: 'clickability',
     termId: 'affordance',
     prompt: 'Order these by how clearly they say "this does something", least first.',
     items: [
-      { label: 'Text in the same colour and weight as everything around it', note: 'Nothing marks it out. People find it by accident or never.' },
-      { label: 'Text that changes colour only when the pointer is over it', note: 'Discoverable by sweeping the mouse around, and completely invisible on a touch screen.' },
-      { label: 'Underlined text in the link colour', note: 'Two signals at rest, one of which survives being colour-blind.' },
+      { label: 'Text in the same color and weight as everything around it', note: 'Nothing marks it out. People find it by accident or never.' },
+      { label: 'Text that changes color only when the pointer is over it', note: 'Discoverable by sweeping the mouse around, and completely invisible on a touch screen.' },
+      { label: 'Underlined text in the link color', note: 'Two signals at rest, one of which survives being colour-blind.' },
       { label: 'A filled button with a raised edge and a label', note: 'Shape, fill and words all say the same thing before anybody touches it.' },
     ],
   },
@@ -580,7 +580,7 @@ export const rankingSets: RankingSet[] = [
       { label: 'The summary says the bug is fixed', note: 'A claim generated by the same process that wrote the change.' },
       { label: 'The model reread its own diff and found no problems', note: 'Catches typos, but shares every blind spot that produced the bug.' },
       { label: 'The typechecker and unit tests are green', note: 'Objective, but only over what the tests happen to cover.' },
-      { label: 'The full suite is green and the app was run to show the fixed behaviour', note: 'Evidence about the behaviour somebody actually asked for, not only the code around it.' },
+      { label: 'The full suite is green and the app was run to show the fixed behavior', note: 'Evidence about the behavior somebody actually asked for, not only the code around it.' },
     ],
   },
   {
@@ -619,13 +619,13 @@ export const rankingSets: RankingSet[] = [
   {
     id: 'leverage-ladder',
     termId: 'leverage-point',
-    prompt: 'Order these interventions by how much they tend to change a system\'s behaviour, least first.',
+    prompt: 'Order these interventions by how much they tend to change a system\'s behavior, least first.',
     items: [
-      { label: 'Changing a number, such as a timeout, a threshold or a headcount', note: 'The easiest lever to pull and the weakest: the structure producing the behaviour is untouched.' },
+      { label: 'Changing a number, such as a timeout, a threshold or a headcount', note: 'The easiest lever to pull and the weakest: the structure producing the behavior is untouched.' },
       { label: 'Adding a buffer, such as a bigger queue or more stock', note: 'Buys time against variation, but the same pressures fill it eventually.' },
       { label: 'Changing who sees what, such as showing each team its own costs', note: 'Information that reaches the people who can act on it closes a loop that was open.' },
       { label: 'Changing the rules, such as who carries the pager for a service', note: 'Rules decide incentives, and incentives decide what everyone does next.' },
-      { label: 'Changing the goal the system is pursuing', note: 'Every loop inside the system reorganises around a new target.' },
+      { label: 'Changing the goal the system is pursuing', note: 'Every loop inside the system reorganizes around a new target.' },
     ],
   },
   {
@@ -702,7 +702,7 @@ export const rankingSets: RankingSet[] = [
       { label: 'Calling each other only through a small published interface', note: 'Anything behind the interface can change freely.' },
       { label: 'Sharing a library of common types', note: 'A change to a shared type reaches every user of it, but the compiler finds them.' },
       { label: 'Reading and writing each other\'s database tables', note: 'A column rename breaks the other module at run time, and nothing warns you.' },
-      { label: 'Sharing global mutable state', note: 'Any change anywhere can alter behaviour anywhere, depending on what ran first.' },
+      { label: 'Sharing global mutable state', note: 'Any change anywhere can alter behavior anywhere, depending on what ran first.' },
     ],
   },
   {

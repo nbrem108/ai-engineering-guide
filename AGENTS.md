@@ -51,9 +51,9 @@ loudly if it happens again.
 | `src/data/relations.ts` | Typed edges: what one concept does to another |
 | `src/data/rankings.ts` | Authored ordered sets for the `ranking` drill |
 | `src/data/screens.ts` | Mock screen geometry for the Screens section |
-| `src/data/cards.ts` | Authored judgement cards for the swipe deck |
+| `src/data/cards.ts` | Authored judgment cards for the swipe deck |
 | `src/data/loops.ts` | Authored causal loops for the Loops section |
-| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labelling, deck, loops, library |
+| `src/lib/*` | Pure engine: rng, quiz, srs, graph, atlas, progress, calibration, scan, gaps, challenge, readiness, labeling, deck, loops, library |
 | `src/lib/storage.ts` | localStorage persistence — one of two I/O modules |
 | `src/lib/recordings.ts` | IndexedDB for teach-back audio — the other |
 | `src/hooks/useStudy.ts` | Sole owner of persisted state |
@@ -145,7 +145,7 @@ can actually build a drill: an area that cannot produce questions is a score
 nobody could ever move.
 
 A profile's `basis` says whether it was transcribed from a supplied role
-document or assembled from how those documents describe a neighbouring role.
+document or assembled from how those documents describe a neighboring role.
 The UI shows the difference. Do not quietly promote an inferred profile.
 
 ## Scanning pasted text
@@ -199,14 +199,14 @@ transform in `AtlasMap.tsx`.
    an argument, not a place to put a mode that is merely short of content.
 
 **A drill question grades exactly one concept.** That is what lets `isCorrect`,
-the score, the verdict and the schedule all agree. Screen labelling was briefly
+the score, the verdict and the schedule all agree. Screen labeling was briefly
 a thirteenth mode and had to grade six at once; that is why it is a section
 instead. If a new idea needs to move several records per answer, it probably
 wants its own view too.
 
 ## The swipe deck
 
-`data/cards.ts` holds the authored judgement cards; `lib/deck.ts` builds and
+`data/cards.ts` holds the authored judgment cards; `lib/deck.ts` builds and
 grades a deck; `DeckView.tsx` owns the gestures. Concept cards are derived from
 `Term` and need no authoring, which is what gives the deck the whole catalog to
 draw on.
@@ -219,12 +219,12 @@ Three rules, each with a test:
 - **A self-report is not a demonstration.** "I know this" grades at medium
   confidence, never high, and the answer is revealed the instant it is claimed
   so an over-confident swipe can be taken back — the same contract free recall
-  runs on. A judgement card is picked from options, so that one grades at full
+  runs on. A judgment card is picked from options, so that one grades at full
   confidence in both directions.
 - **Admitting ignorance is not a confident miss.** "Teach me" grades low, so it
   does not attract the punishment the scheduler reserves for wrong-while-certain.
 
-A judgement card moves every concept it names. That is why the deck is a
+A judgment card moves every concept it names. That is why the deck is a
 section and not a drill mode — see the note under "Adding a drill type".
 
 **The buttons are the control; the gesture is the shortcut.** Every swipe has a
@@ -236,7 +236,7 @@ only on the draggable card, or a taller card cannot be scrolled on a phone.
 
 ## Mock screens
 
-The Screens section, not a drill mode. `lib/labelling.ts` builds and grades a
+The Screens section, not a drill mode. `lib/labeling.ts` builds and grades a
 puzzle; `ScreensView.tsx` owns the interaction. A screen grades every one of its
 parts separately — naming a popover as a dropdown has to move both records — and
 the standing shown against each screen is read back out of those same records
@@ -252,7 +252,7 @@ help line printed inside it.
 
 A numbered marker on the figure and the numbered slot beside it are one thing
 in two places, so they are drawn to match: `.slotMarker` deliberately mirrors
-the SVG marker's shape and state colours, and pointing at either end highlights
+the SVG marker's shape and state colors, and pointing at either end highlights
 the other. Without that a placed name is a number with nothing to attach it to
 — which is exactly how the first version read.
 
@@ -263,12 +263,12 @@ companies and addresses in any authored content have to be obviously fictional,
 and addresses use the `example.com` domain reserved for exactly this.
 `content.test.ts` scans every authored string in the catalog, cards, screens,
 loops, rankings, paths and profiles for an address or link outside those reserved
-domains. The fictional-name half is a judgement no test can make — make it
+domains. The fictional-name half is a judgment no test can make — make it
 anyway.
 
 Two content rules have tests. A region's drawn text never contains its own
 concept's name — the `hideTitle` rule applied to pixels, since a dropdown
-labelled "Dropdown" is an answer key. And no concept appears twice on one
+labeled "Dropdown" is an answer key. And no concept appears twice on one
 screen, or the puzzle cannot be graded.
 
 ## Causal loops
@@ -295,7 +295,7 @@ two links is right only if both are. Four rules, each with a test:
   concepts joined by `amplifies` or `dampens`, the link's direction must match.
 
 Where tracing starts on the circle is seeded per attempt, so a retry is not a
-memorised sequence of answers.
+memorized sequence of answers.
 
 ## Navigation
 
@@ -305,7 +305,7 @@ a place to look things up and read them properly, so the app opens on the
 Library. Today is the daily review, which is why the swipe deck lives there
 rather than among the tests. Practice is the deeper self-testing. Ten flat items wrapped to two rows on a phone and
 spent a tenth of the screen saying where you could go; the group names also
-carry meaning the flat list did not, because practising, looking something up
+carry meaning the flat list did not, because practicing, looking something up
 and seeing where you stand are different intentions.
 
 Two rules worth keeping. A section with a single view renders no second row, so
@@ -340,10 +340,10 @@ that, the fix is usually pagination rather than smaller type.
 ## Design conventions
 
 The look is **Night Shift**: dark, focused, and built to make momentum visible.
-It replaced a plain light tool with four colour themes, which tested as
+It replaced a plain light tool with four color themes, which tested as
 "boring enough that I don't want to be on this page", even though the learning
 underneath was good. The whole look is defined by tokens at the top of
-`src/styles.css`; component rules read tokens and never name a colour. If you
+`src/styles.css`; component rules read tokens and never name a color. If you
 are adding UI:
 
 - **One theme, no picker.** The four earlier themes and the theme selector were
@@ -365,7 +365,7 @@ are adding UI:
 - `--attention` (coral) means exactly one thing: a confident miss. `--bad` is a
   wrong answer. Do not reuse either for emphasis.
 - `--accent-text` is lime at text contrast, for links and accent-coloured text.
-- The five `--band-*` colours are the shared mastery key. Any new surface that
+- The five `--band-*` colors are the shared mastery key. Any new surface that
   shows mastery must use them rather than inventing its own scale.
 - Today leads with one card that says where to start and how far today has
   got (the goal ring), with the daily deck as its one primary action, then

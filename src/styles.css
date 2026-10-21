@@ -1,5 +1,5 @@
 /* Night Shift. One dark theme, defined entirely here: component rules below
-   read these tokens and never name a colour. Depth comes from tone (the three
+   read these tokens and never name a color. Depth comes from tone (the three
    surface planes), never from shadows. Fonts are system stacks only, so the
    app keeps working offline. */
 
@@ -151,7 +151,7 @@ small { font-size: 0.8rem; color: var(--muted); }
 .tone-good .drillVerdict { color: var(--good); }
 .tone-bad .drillVerdict { color: var(--bad); }
 .tone-attention .drillVerdict { color: var(--attention); }
-/* A run of right answers is forward progress, so it wears the progress colour. */
+/* A run of right answers is forward progress, so it wears the progress color. */
 .runChip {
   display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
   font-family: var(--mono); font-size: 0.8rem; font-weight: 700; color: var(--on-accent); background: var(--accent);
@@ -628,7 +628,7 @@ input[type='checkbox'], input[type='range'] { accent-color: var(--accent); }
   background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: var(--radius);
   padding: 20px; display: flex; flex-direction: column; gap: 12px;
 }
-/* Only the draggable card opts out of touch scrolling. A judgement card is
+/* Only the draggable card opts out of touch scrolling. A judgment card is
    taller than a phone and has to stay scrollable. */
 .deckCard.kind-concept { cursor: grab; touch-action: none; }
 .deckCard.kind-concept:active { cursor: grabbing; }

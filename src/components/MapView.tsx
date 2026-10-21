@@ -11,8 +11,8 @@ import { EgoMap, egoLayout } from './EgoMap';
 /**
  * Two ways to see the catalog as territory.
  *
- * Around: one concept and its neighbourhood, for following connections.
- * Atlas: everything at once, clustered by category and coloured by mastery,
+ * Around: one concept and its neighborhood, for following connections.
+ * Atlas: everything at once, clustered by category and colored by mastery,
  * for seeing where you have been and where the gaps are.
  */
 
@@ -38,16 +38,16 @@ export function MapView({
   const [pathId, setPathId] = useState('');
   const [trail, setTrail] = useState<string[]>([]);
 
-  const centre = getTerm(centreId) ?? terms[0];
+  const center = getTerm(centreId) ?? terms[0];
   const layout = useMemo(() => layoutAtlas(terms, graph), [graph]);
-  const ego = useMemo(() => egoLayout(graph, centre.id), [graph, centre.id]);
+  const ego = useMemo(() => egoLayout(graph, center.id), [graph, center.id]);
   const topHubs = useMemo(() => hubs(graph, 8), [graph]);
 
   const route = useMemo(() => {
     if (!routeTarget) return [];
     const match = terms.find((term) => term.title.toLowerCase() === routeTarget.trim().toLowerCase());
-    return match ? shortestPath(graph, centre.id, match.id) : [];
-  }, [graph, centre.id, routeTarget]);
+    return match ? shortestPath(graph, center.id, match.id) : [];
+  }, [graph, center.id, routeTarget]);
 
   const pathRoute = useMemo(() => {
     const path = learningPaths.find((item) => item.id === pathId);
@@ -58,19 +58,19 @@ export function MapView({
   const highlighted = mode === 'atlas' && pathRoute.length > 0 ? pathRoute : route;
 
   const select = (id: string) => {
-    if (id === centre.id) return;
-    setTrail((current) => [...current.filter((item) => item !== centre.id).slice(-5), centre.id]);
+    if (id === center.id) return;
+    setTrail((current) => [...current.filter((item) => item !== center.id).slice(-5), center.id]);
     onSelect(id);
   };
 
-  const neighbourhood = [centre.id, ...ego.inner, ...ego.outer].map(getTerm).filter((term): term is Term => Boolean(term));
+  const neighborhood = [center.id, ...ego.inner, ...ego.outer].map(getTerm).filter((term): term is Term => Boolean(term));
   const byCategory = new Map<string, Term[]>();
   for (const id of ego.inner) {
     const term = getTerm(id);
     if (!term) continue;
     byCategory.set(term.category, [...(byCategory.get(term.category) ?? []), term]);
   }
-  const categoryTerms = terms.filter((term) => term.category === centre.category);
+  const categoryTerms = terms.filter((term) => term.category === center.category);
 
   return (
     <div className="mapView">
@@ -85,11 +85,11 @@ export function MapView({
         </div>
 
         <div>
-          <small>{centre.category}</small>
-          <h2>{centre.title}</h2>
-          <p className="mapBlurb">{centre.definition}</p>
+          <small>{center.category}</small>
+          <h2>{center.title}</h2>
+          <p className="mapBlurb">{center.definition}</p>
           <div className="mapActions">
-            <button type="button" className="linkButton" onClick={() => onOpenTerm(centre.id)}>
+            <button type="button" className="linkButton" onClick={() => onOpenTerm(center.id)}>
               Open in Browse
             </button>
             {mode === 'atlas' && (
@@ -101,12 +101,12 @@ export function MapView({
         </div>
 
         {mode === 'around' ? (
-          <button type="button" className="secondary" onClick={() => onStartDrill(neighbourhood, `Around ${centre.title}`)}>
-            Drill these {neighbourhood.length} concepts
+          <button type="button" className="secondary" onClick={() => onStartDrill(neighborhood, `Around ${center.title}`)}>
+            Drill these {neighborhood.length} concepts
           </button>
         ) : (
-          <button type="button" className="secondary" onClick={() => onStartDrill(categoryTerms, centre.category)}>
-            Drill {centre.category} ({categoryTerms.length})
+          <button type="button" className="secondary" onClick={() => onStartDrill(categoryTerms, center.category)}>
+            Drill {center.category} ({categoryTerms.length})
           </button>
         )}
 
@@ -196,9 +196,9 @@ export function MapView({
 
       <div className="mapCanvas">
         {mode === 'around' ? (
-          <EgoMap graph={graph} records={records} centreId={centre.id} routeIds={route} onSelect={select} />
+          <EgoMap graph={graph} records={records} centreId={center.id} routeIds={route} onSelect={select} />
         ) : (
-          <AtlasMap layout={layout} graph={graph} records={records} centreId={centre.id} routeIds={highlighted} onSelect={select} />
+          <AtlasMap layout={layout} graph={graph} records={records} centreId={center.id} routeIds={highlighted} onSelect={select} />
         )}
       </div>
     </div>

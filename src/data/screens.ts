@@ -2,15 +2,15 @@
  * Mock screens, authored as geometry rather than drawn as pictures.
  *
  * The interface vocabulary is the one part of the catalog you cannot honestly
- * test with prose alone: knowing the definition of a popover and recognising
+ * test with prose alone: knowing the definition of a popover and recognizing
  * one on a screen next to a dropdown are different abilities, and only the
- * second one is any use in a design review. So a screen is a labelling puzzle
+ * second one is any use in a design review. So a screen is a labeling puzzle
  * — here is a plausible product surface, name its parts.
  *
  * Three rules make this work, and each has a test in `screens.test.ts`:
  *
  *  1. **A region's drawn text never contains its own concept's name.** A
- *     dropdown labelled "Daily digest" is a question; one labelled "Dropdown"
+ *     dropdown labeled "Daily digest" is a question; one labeled "Dropdown"
  *     is an answer key. This is the same rule `hideTitle` enforces for prose,
  *     applied to pixels.
  *  2. **No concept appears twice on one screen.** Two regions with the same
@@ -36,7 +36,7 @@ export type RegionStyle =
   | 'chip' // a small rounded marker
   | 'text' // a line of interface text
   | 'rows' // repeated horizontal lines, for tabular content
-  | 'bars'; // grey placeholder blocks, for content that has not arrived
+  | 'bars'; // gray placeholder blocks, for content that has not arrived
 
 export type ScreenBox = { x: number; y: number; w: number; h: number };
 
@@ -54,7 +54,7 @@ export type ScreenRegion = ScreenBox & {
   note: string;
 };
 
-/** Drawn for realism, never labelled. Gives the puzzle somewhere to hide. */
+/** Drawn for realism, never labeled. Gives the puzzle somewhere to hide. */
 export type ScreenChrome = ScreenBox & { style: RegionStyle; label?: string };
 
 export type MockScreen = {
@@ -122,7 +122,7 @@ export const mockScreens: MockScreen[] = [
     regions: [
       {
         termId: 'form-field', x: 20, y: 42, w: 110, h: 20, style: 'field', label: '12 March 2026',
-        note: 'A labelled input holding a value the learner typed or picked. It is not floating at all.',
+        note: 'A labeled input holding a value the learner typed or picked. It is not floating at all.',
       },
       {
         termId: 'popover', x: 20, y: 66, w: 110, h: 66, style: 'float', label: 'M T W T F S S',
@@ -181,7 +181,7 @@ export const mockScreens: MockScreen[] = [
   {
     id: 'delete-organisation',
     title: 'The last thing before something irreversible',
-    caption: 'An administrator is about to remove an organisation and everything in it.',
+    caption: 'An administrator is about to remove an organization and everything in it.',
     chrome: [
       { x: 0, y: 0, w: 320, h: 200, style: 'text' },
       { x: 84, y: 62, w: 150, h: 8, style: 'text', label: 'This cannot be undone.' },
@@ -199,7 +199,7 @@ export const mockScreens: MockScreen[] = [
       },
       {
         termId: 'destructive-action', x: 156, y: 130, w: 80, h: 18, style: 'danger', label: 'Remove',
-        note: 'A different colour from every other control, because it is the only one nobody can take back.',
+        note: 'A different color from every other control, because it is the only one nobody can take back.',
       },
       {
         termId: 'tooltip', x: 144, y: 108, w: 92, h: 16, style: 'float', label: 'Name must match',
@@ -256,7 +256,7 @@ export const mockScreens: MockScreen[] = [
       },
       {
         termId: 'skeleton-screen', x: 12, y: 70, w: 296, h: 116, style: 'bars',
-        note: 'Grey shapes in the layout the content will occupy, so nothing moves when it lands.',
+        note: 'Gray shapes in the layout the content will occupy, so nothing moves when it lands.',
       },
       {
         termId: 'badge', x: 258, y: 20, w: 44, h: 12, style: 'chip', label: '3 new',
@@ -282,7 +282,7 @@ export const mockScreens: MockScreen[] = [
       },
       {
         termId: 'form-field', x: 30, y: 58, w: 180, h: 22, style: 'field', label: 'Sam Okonjo',
-        note: 'Label, control and message space travelling together as one unit.',
+        note: 'Label, control and message space traveling together as one unit.',
       },
       {
         termId: 'inline-validation', x: 30, y: 130, w: 180, h: 12, style: 'text', label: 'That address is missing an @',
@@ -343,7 +343,7 @@ const screensByTerm = (() => {
   return index;
 })();
 
-/** Screens containing this concept, the only source for a labelling drill. */
+/** Screens containing this concept, the only source for a labeling drill. */
 export function screensFor(termId: string): MockScreen[] {
   return screensByTerm.get(termId) ?? [];
 }

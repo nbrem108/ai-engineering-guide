@@ -477,7 +477,7 @@ export function trueStatements(term: Term): string[] {
  * The false claim is genuine prose about a *different* concept, drawn from
  * another category and never from a term this one links to. That is what makes
  * it honestly false rather than merely reworded: it describes something else.
- * Related terms are excluded because a neighbour's claim is too often true of
+ * Related terms are excluded because a neighbor's claim is too often true of
  * both, which would make the question unanswerable rather than hard.
  */
 function buildFalseClaim(term: Term, pool: Term[], rng: Rng): ChoiceQuestion | null {
@@ -706,7 +706,7 @@ export type AnswerVerdict = { tone: 'good' | 'bad' | 'attention'; text: string }
 /**
  * The one-line verdict shown once an answer is locked in. Confidence is part
  * of the grade, so it is part of the sentence: wrong-while-certain is the one
- * case that earns the confident-miss colour.
+ * case that earns the confident-miss color.
  */
 export function answerVerdict(correct: boolean, confidence: Confidence | undefined): AnswerVerdict {
   if (correct) {

@@ -32,7 +32,7 @@ export type LoopPuzzle = {
  * Build the puzzle for one loop.
  *
  * A circle has no first node, so where tracing starts is chosen by the seed.
- * That keeps a second attempt from being a memorised sequence of answers while
+ * That keeps a second attempt from being a memorized sequence of answers while
  * leaving every link meaning exactly what it did.
  */
 export function buildLoopPuzzle(loop: CausalLoop, seed: string | number = loop.id): LoopPuzzle | null {

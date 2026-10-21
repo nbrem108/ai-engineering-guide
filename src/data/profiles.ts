@@ -22,7 +22,7 @@ import type { SuccessProfile } from './types';
  *
  * `basis` records where a profile came from. Two are transcribed from supplied
  * role documents; four are assembled from how those documents describe the
- * neighbouring roles, and say so rather than implying an authority they do not
+ * neighboring roles, and say so rather than implying an authority they do not
  * have.
  */
 export const successProfiles: SuccessProfile[] = [
@@ -125,7 +125,7 @@ export const successProfiles: SuccessProfile[] = [
       {
         id: 'retire-risk-with-evidence',
         title: 'Retire risk with evidence',
-        expectation: 'Convert unknowns into tested, observable, reversible behaviour that reaches successful production use.',
+        expectation: 'Convert unknowns into tested, observable, reversible behavior that reaches successful production use.',
         termIds: ['contract-test', 'canary-release', 'shadow-mode', 'rollback', 'feature-flag', 'observability', 'distributed-tracing'],
       },
       {
@@ -332,8 +332,8 @@ export const successProfiles: SuccessProfile[] = [
     successLooksLike:
       'Design reviews where the second-order effects were named in advance, capacity was sized with arithmetic, and the fix went to the constraint rather than the most visible symptom.',
     notSuccess: [
-      'Hunting for the one broken component behind behaviour that only exists between components.',
-      'Optimising whatever is easiest to change while the real constraint sets the pace.',
+      'Hunting for the one broken component behind behavior that only exists between components.',
+      'Optimizing whatever is easiest to change while the real constraint sets the pace.',
       'Judging a system by its averages while users live in its slowest requests.',
     ],
     areas: [
@@ -352,7 +352,7 @@ export const successProfiles: SuccessProfile[] = [
       {
         id: 'intervene-where-it-counts',
         title: 'Intervene where it counts',
-        expectation: 'Find the constraint and the lever, and know when the organisation is part of the architecture.',
+        expectation: 'Find the constraint and the lever, and know when the organization is part of the architecture.',
         termIds: ['bottleneck', 'leverage-point', 'conways-law', 'hyrums-law', 'galls-law', 'blast-radius'],
       },
       {

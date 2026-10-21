@@ -236,7 +236,7 @@ function GoalRing({ done, goal }: { done: number; goal: number }) {
 }
 
 /**
- * Every concept in the catalog as one square, coloured by mastery and grouped
+ * Every concept in the catalog as one square, colored by mastery and grouped
  * by category, so the whole of what there is to learn is visible at a glance.
  */
 function MasteryGrid({ records }: { records: Record<string, ReviewRecord> }) {
@@ -250,7 +250,7 @@ function MasteryGrid({ records }: { records: Record<string, ReviewRecord> }) {
       className="masteryGrid"
       viewBox={`0 0 ${columns * (cell + gap)} ${rows * (cell + gap)}`}
       role="img"
-      aria-label="Every concept as one square, coloured by mastery"
+      aria-label="Every concept as one square, colored by mastery"
     >
       {ordered.map((term, index) => (
         <rect

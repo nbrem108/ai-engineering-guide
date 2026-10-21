@@ -3,7 +3,7 @@ import { terms } from '../data/terms';
 import { filterTerms, noFilters, positionIn } from './library';
 
 describe('filtering the library', () => {
-  it('returns the whole catalog, alphabetised, with no filters', () => {
+  it('returns the whole catalog, alphabetized, with no filters', () => {
     const all = filterTerms(terms, noFilters);
     expect(all).toHaveLength(terms.length);
     const titles = all.map((term) => term.title);
@@ -33,7 +33,7 @@ describe('filtering the library', () => {
 describe('stepping through the list', () => {
   const list = filterTerms(terms, { ...noFilters, category: 'Systems Thinking' });
 
-  it('knows the neighbours of a concept in the list', () => {
+  it('knows the neighbors of a concept in the list', () => {
     const position = positionIn(list, list[1].id, terms);
     expect(position.index).toBe(1);
     expect(position.previous?.id).toBe(list[0].id);

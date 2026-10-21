@@ -14,7 +14,7 @@ export const learningPaths: LearningPath[] = [
     outcome: 'Follow a technical design discussion without needing a translation afterwards.',
     stages: [
       {
-        title: 'How code is organised',
+        title: 'How code is organized',
         goal: 'Read a diff and know what you are looking at.',
         termIds: ['variable', 'constant', 'variable-scope', 'function', 'control-flow', 'edge-case', 'error-handling'],
       },
@@ -198,7 +198,7 @@ export const learningPaths: LearningPath[] = [
       },
       {
         title: 'Survive a bad afternoon',
-        goal: 'Recognise the failures your own callers cause.',
+        goal: 'Recognize the failures your own callers cause.',
         termIds: ['timeout-budget', 'bulkhead', 'retry-storm', 'backpressure', 'load-shedding', 'circuit-breaker'],
       },
       {
@@ -235,7 +235,7 @@ export const learningPaths: LearningPath[] = [
         termIds: ['empty-state', 'skeleton-screen', 'interaction-state', 'inline-validation', 'confirmation-dialog', 'destructive-action'],
       },
       {
-        title: 'Judgement, not components',
+        title: 'Judgment, not components',
         goal: 'Say why a screen is hard to use, not just what is on it.',
         termIds: ['affordance', 'visual-hierarchy', 'progressive-disclosure', 'density', 'data-table', 'infinite-scroll'],
       },
@@ -297,12 +297,12 @@ export const learningPaths: LearningPath[] = [
     stages: [
       {
         title: 'See the loops',
-        goal: 'Draw the circular chains of cause and effect that drive behaviour over time.',
+        goal: 'Draw the circular chains of cause and effect that drive behavior over time.',
         termIds: ['feedback-loop', 'reinforcing-loop', 'balancing-loop', 'feedback-delay', 'stock-and-flow'],
       },
       {
         title: 'Expect the consequences',
-        goal: 'Ask "and then what?" before shipping, and recognise the patterns behind surprises.',
+        goal: 'Ask "and then what?" before shipping, and recognize the patterns behind surprises.',
         termIds: ['second-order-effect', 'emergent-behaviour', 'goodharts-law', 'chestertons-fence', 'retry-storm', 'cascading-failure'],
       },
       {
@@ -350,7 +350,7 @@ export const learningPaths: LearningPath[] = [
       },
       {
         title: 'Use patterns deliberately',
-        goal: 'Recognise the classic patterns, and know when each one is overkill.',
+        goal: 'Recognize the classic patterns, and know when each one is overkill.',
         termIds: ['factory-pattern', 'strategy-pattern', 'observer-pattern', 'decorator-pattern', 'builder-pattern', 'singleton-pattern', 'composition-over-inheritance'],
       },
     ],

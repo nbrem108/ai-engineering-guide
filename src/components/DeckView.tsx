@@ -21,7 +21,7 @@ import { BandPill, Empty } from './primitives';
  * gesture is the shortcut, never the only route — the buttons are the control.
  *
  * A concept card is self-reported and reveals its answer the moment you commit,
- * so an over-confident swipe can be taken back. A judgement card is graded like
+ * so an over-confident swipe can be taken back. A judgment card is graded like
  * any other answer. Both write to the same review records.
  */
 
@@ -34,7 +34,7 @@ const sourceCopy: Record<Source, { label: string; blurb: string }> = {
   },
   decisions: {
     label: 'Decisions only',
-    blurb: 'Myths, tradeoffs, debugging and shipping calls. No definitions to recognise.',
+    blurb: 'Myths, tradeoffs, debugging and shipping calls. No definitions to recognize.',
   },
   review: {
     label: 'Rescue deck',
@@ -224,10 +224,10 @@ function Card({
   };
 
   const answer = (option: string) => {
-    if (picked || entry.kind !== 'judgement') return;
+    if (picked || entry.kind !== 'judgment') return;
     const correct = option === entry.card.answer;
     setPicked(option);
-    // A judgement card is demonstrated rather than asserted, so it grades at
+    // A judgment card is demonstrated rather than asserted, so it grades at
     // full confidence in both directions.
     record(correct, 'high');
   };
@@ -393,7 +393,7 @@ function JudgementBody({
   onSkip,
   onNext,
 }: {
-  entry: Extract<DeckEntry, { kind: 'judgement' }>;
+  entry: Extract<DeckEntry, { kind: 'judgment' }>;
   picked: string | null;
   records: Record<string, ReviewRecord>;
   onSelectTerm: (id: string) => void;

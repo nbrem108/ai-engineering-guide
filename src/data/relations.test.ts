@@ -99,14 +99,14 @@ describe('sentences', () => {
 });
 
 // Regression: both branches were rendered inverted, so the Browse card said
-// "this enables it" on a neighbour that enables the concept being read.
+// "this enables it" on a neighbor that enables the concept being read.
 describe('chip labels', () => {
   it('phrases an outbound edge from the concept being read', () => {
     // queue -> enables -> background-job
     expect(relationLabelFor('queue', 'background-job')).toBe('this enables it');
   });
 
-  it('phrases an inbound edge from the neighbour', () => {
+  it('phrases an inbound edge from the neighbor', () => {
     expect(relationLabelFor('background-job', 'queue')).toBe('enables this');
   });
 

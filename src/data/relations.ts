@@ -610,7 +610,7 @@ export function relationSentence(item: TypedEdge, rel: RelationKind = item.rel):
 
 /**
  * How a connected concept relates to the one being read, phrased for a chip
- * sitting on the *neighbour*.
+ * sitting on the *neighbor*.
  *
  * Direction is the whole content of a typed edge and it is easy to render
  * backwards, so it lives here with a test rather than inline in a component.

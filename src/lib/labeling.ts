@@ -5,7 +5,7 @@ import { createRng, hashSeed, sample, shuffle } from './rng';
 import { masteryOf, type ReviewRecord } from './srs';
 
 /**
- * Screen labelling, which is its own thing rather than a drill mode.
+ * Screen labeling, which is its own thing rather than a drill mode.
  *
  * It started life as a thirteenth question type and did not fit: a wireframe
  * wants the width of the page, the parts want naming one at a time, and
@@ -58,18 +58,18 @@ export function buildPuzzle(screen: MockScreen, seed: string | number = screen.i
 
   const onScreen = new Set(targets.map((target) => target.termId));
   const category = termById.get(targets[0].termId)?.category;
-  const neighbours = [...termById.values()].filter(
+  const neighbors = [...termById.values()].filter(
     (term) => term.category === category && !onScreen.has(term.id),
   );
 
   // Decoys are preferred from concepts that appear on *some* screen, because
   // those are things you could actually point at. Drawing purely from the
-  // category offers names like "Colour Theme" against a dialog — same subject,
+  // category offers names like "Color Theme" against a dialog — same subject,
   // but nothing on any screen is one, so the option eliminates itself and the
   // puzzle gets easier rather than harder. The category is the fallback for a
   // screen that has used up the drawable ones.
-  const drawable = neighbours.filter((term) => screenTermIds.has(term.id));
-  const rest = neighbours.filter((term) => !screenTermIds.has(term.id));
+  const drawable = neighbors.filter((term) => screenTermIds.has(term.id));
+  const rest = neighbors.filter((term) => !screenTermIds.has(term.id));
   const chosen = [...sample(drawable, DECOYS, rng), ...sample(rest, DECOYS, rng)].slice(0, DECOYS);
   const decoys = chosen.map((term) => term.title);
   if (decoys.length < 2) return null;

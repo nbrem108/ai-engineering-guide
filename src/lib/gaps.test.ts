@@ -46,7 +46,7 @@ describe('gap routes', () => {
       for (let i = 1; i < route.steps.length; i += 1) {
         const previous = route.steps[i - 1].term.id;
         const current = route.steps[i].term.id;
-        expect(graph.neighbours.get(previous), `${previous} -> ${current}`).toContain(current);
+        expect(graph.neighbors.get(previous), `${previous} -> ${current}`).toContain(current);
       }
     }
   });
