@@ -151,6 +151,12 @@ export const CURATED: Record<string, string> = {
   'blue green': 'blue-green-deployment',
   'canary': 'canary-release',
   'shadow traffic': 'shadow-mode',
+  orms: 'orm',
+  daos: 'data-access-object',
+  dtos: 'dto',
+  'ports and adapters': 'hexagonal-architecture',
+  'dependency inversion': 'dependency-inversion',
+  'single responsibility': 'single-responsibility',
 };
 
 /** Lowercase and split into comparable tokens. `n+1` and `p95` survive intact. */
