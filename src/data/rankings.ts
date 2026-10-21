@@ -672,6 +672,50 @@ export const rankingSets: RankingSet[] = [
       { label: 'One hundredth of the job must run on one machine', note: 'At most a hundred times as fast, and only with a great many machines.' },
     ],
   },
+  {
+    id: 'database-knowledge',
+    termId: 'repository-pattern',
+    prompt: 'Order these designs by how much the business code knows about the database, most first.',
+    items: [
+      { label: 'SQL strings written inside request handlers', note: 'The business code is the database code. Every schema change touches it.' },
+      { label: 'Domain classes with their own save() and find() methods', note: 'The rules and the persistence share one class, so neither can change alone.' },
+      { label: 'A service calling a query class with table-shaped methods', note: 'The SQL is hidden, but the method names still follow the tables.' },
+      { label: 'Domain code using a collection interface it defines itself', note: 'The rules know only what they asked for; storage plugs in from outside.' },
+    ],
+  },
+  {
+    id: 'connection-wait',
+    termId: 'connection-pool',
+    prompt: 'Order these by how long a query waits before the database starts on it, shortest first.',
+    items: [
+      { label: 'Borrowing a free session from a warm set of open ones', note: 'Microseconds. The handshake was paid long ago.' },
+      { label: 'Opening a new session to a database in the same datacenter', note: 'A few milliseconds of network handshake and authentication, on every request.' },
+      { label: 'Opening a new encrypted session to a database on another continent', note: 'Several round trips at 100 milliseconds or more each, before any SQL is sent.' },
+      { label: 'Waiting behind 50 requests for a set of 10 sessions each held for 200 ms', note: 'About a second: five rounds of 200 ms before your turn. Exhaustion is the slowest case of all.' },
+    ],
+  },
+  {
+    id: 'change-spread',
+    termId: 'coupling-and-cohesion',
+    prompt: 'Order these ways two modules can depend on each other by how far a change spreads, least first.',
+    items: [
+      { label: 'Calling each other only through a small published interface', note: 'Anything behind the interface can change freely.' },
+      { label: 'Sharing a library of common types', note: 'A change to a shared type reaches every user of it, but the compiler finds them.' },
+      { label: 'Reading and writing each other\'s database tables', note: 'A column rename breaks the other module at run time, and nothing warns you.' },
+      { label: 'Sharing global mutable state', note: 'Any change anywhere can alter behaviour anywhere, depending on what ran first.' },
+    ],
+  },
+  {
+    id: 'testability-ladder',
+    termId: 'dependency-inversion',
+    prompt: 'Order these versions of order logic by how hard they are to test without real infrastructure, hardest first.',
+    items: [
+      { label: 'It creates its own email client inside the function', note: 'There is no way to test it without sending email, or patching the module.' },
+      { label: 'It receives a concrete EmailClient in its constructor', note: 'A fake can be passed in, but it has to look exactly like the email library.' },
+      { label: 'It receives a Notifier interface that the order module defines', note: 'Any small fake that implements the interface will do.' },
+      { label: 'It returns the notifications to send and does no sending itself', note: 'Nothing to fake at all: call it and inspect the result.' },
+    ],
+  },
 ];
 
 export const rankingsByTerm = (() => {

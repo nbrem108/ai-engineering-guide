@@ -35,6 +35,8 @@ export type Category =
   | 'Agent Evaluation'
   | 'Systems Thinking'
   | 'Capacity & Performance'
+  | 'Application Architecture'
+  | 'Design Patterns'
   | 'Evaluation & Reliability'
   | 'MLOps & Deployment';
 

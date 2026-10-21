@@ -92,6 +92,11 @@ panel, menu, badge and drawer are correctly demoted to `possible` by the length
 rule, but an unmistakable one under eight characters (`tooltip`, `popover`)
 needs adding to `DISTINCTIVE` or it matches weakly forever.
 
+The classic design patterns are named after ordinary words (strategy, factory,
+builder, adapter, observer), and a bare title would make Scan flag every
+sentence that uses them. Their titles carry "Pattern" for that reason, so the
+alias is the phrase people write when they mean the pattern.
+
 **A curated alias can be invalidated by a new term.** `blast radius` was
 curated onto `partial-failure`; the day a `blast-radius` term was added, two
 concepts claimed the key, the ambiguity rule dropped it, and the phrase

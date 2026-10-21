@@ -554,6 +554,29 @@ export const typedEdges: TypedEdge[] = [
   edge('back-of-envelope', 'precedes', 'capacity-planning'),
   edge('load-test', 'precedes', 'capacity-planning'),
   edge('headroom', 'part-of', 'capacity-planning'),
+  // --- Application architecture -------------------------------------------
+  edge('orm', 'enables', 'lazy-loading'),
+  edge('active-record', 'kind-of', 'orm'),
+  edge('data-mapper', 'kind-of', 'orm'),
+  edge('active-record', 'trades-off', 'data-mapper'),
+  edge('transaction', 'part-of', 'unit-of-work'),
+  edge('data-access-object', 'part-of', 'layered-architecture'),
+  edge('service-layer', 'part-of', 'layered-architecture'),
+  edge('repository-pattern', 'enables', 'unit-test'),
+  edge('dto', 'enables', 'backward-compatibility'),
+  edge('littles-law', 'measures', 'connection-pool'),
+  edge('mvc', 'kind-of', 'separation-of-concerns'),
+  edge('dependency-inversion', 'enables', 'hexagonal-architecture'),
+
+  // --- Design patterns ----------------------------------------------------
+  edge('single-responsibility', 'kind-of', 'separation-of-concerns'),
+  edge('coupling-and-cohesion', 'measures', 'separation-of-concerns'),
+  edge('factory-pattern', 'precedes', 'strategy-pattern'),
+  edge('composition-over-inheritance', 'enables', 'decorator-pattern'),
+  edge('adapter-pattern', 'part-of', 'anti-corruption-layer'),
+  edge('middleware', 'kind-of', 'decorator-pattern'),
+  edge('dependency-injection', 'enables', 'dependency-inversion'),
+  edge('builder-pattern', 'enables', 'immutability'),
 ];
 
 /** Every typed edge touching a term, in either direction. */
