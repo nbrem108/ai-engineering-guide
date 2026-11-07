@@ -240,6 +240,12 @@ export const successProfiles: SuccessProfile[] = [
         termIds: ['eval', 'golden-dataset', 'failure-taxonomy', 'model-evaluation-rubric', 'llm-as-judge', 'inter-rater-agreement', 'precision-and-recall', 'ab-test', 'quality-drift'],
       },
       {
+        id: 'how-inference-runs',
+        title: 'Know how inference runs',
+        expectation: 'Say where the time and the GPU memory go in a request, and which serving choices change them.',
+        termIds: ['prefill-and-decode', 'kv-cache', 'tokens-per-second', 'vram', 'quantization', 'continuous-batching'],
+      },
+      {
         id: 'cost-latency-capacity',
         title: 'Answer for cost and latency',
         expectation: 'Say what one answer costs and how long the user waits, including everything around the generation.',

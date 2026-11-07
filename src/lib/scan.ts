@@ -89,6 +89,8 @@ const DISTINCTIVE = new Set([
   'keyof',
   'tmux',
   'ssh',
+  'vram',
+  'logits',
 ]);
 
 /**
@@ -154,6 +156,9 @@ export const CURATED: Record<string, string> = {
   orms: 'orm',
   daos: 'data-access-object',
   dtos: 'dto',
+  prefill: 'prefill-and-decode',
+  vllm: 'inference-server',
+  'attention mechanism': 'self-attention',
   'ports and adapters': 'hexagonal-architecture',
   'dependency inversion': 'dependency-inversion',
   'single responsibility': 'single-responsibility',

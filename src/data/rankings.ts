@@ -716,6 +716,28 @@ export const rankingSets: RankingSet[] = [
       { label: 'It returns the notifications to send and does no sending itself', note: 'Nothing to fake at all: call it and inspect the result.' },
     ],
   },
+  {
+    id: 'weights-memory',
+    termId: 'vram',
+    prompt: 'Order these by the GPU memory their weights need, least first.',
+    items: [
+      { label: 'A 7B model at 4 bits per weight', note: 'About 3.5 GB. Fits on a laptop GPU.' },
+      { label: 'A 7B model at 16 bits per weight', note: 'About 14 GB. One consumer graphics card, just.' },
+      { label: 'A 70B model at 4 bits per weight', note: 'About 35 GB. One large data-center GPU.' },
+      { label: 'A 70B model at 16 bits per weight', note: 'About 140 GB. More than any single GPU, so it must be split across several.' },
+    ],
+  },
+  {
+    id: 'serving-memory',
+    termId: 'kv-cache',
+    prompt: 'Order these by how much GPU memory they occupy, smallest first.',
+    items: [
+      { label: 'The stored attention state for a 1,000-token chat on an older 7B model', note: 'Roughly half a gigabyte. Small for one chat, large across hundreds of them.' },
+      { label: 'The weights of a 7B model at 4 bits', note: 'About 3.5 GB, loaded once and shared by every request.' },
+      { label: 'The stored attention state for one 100,000-token conversation on a 70B model', note: 'Tens of gigabytes, for a single conversation. This is what long context really costs.' },
+      { label: 'The weights of a 70B model at 16 bits', note: 'About 140 GB. The fixed cost before anyone sends a request.' },
+    ],
+  },
 ];
 
 export const rankingsByTerm = (() => {
