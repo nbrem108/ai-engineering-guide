@@ -37,6 +37,7 @@ export type Category =
   | 'Capacity & Performance'
   | 'Application Architecture'
   | 'Design Patterns'
+  | 'LLM Inference'
   | 'Evaluation & Reliability'
   | 'MLOps & Deployment';
 
