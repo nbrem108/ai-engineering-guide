@@ -577,6 +577,19 @@ export const typedEdges: TypedEdge[] = [
   edge('middleware', 'kind-of', 'decorator-pattern'),
   edge('dependency-injection', 'enables', 'dependency-inversion'),
   edge('builder-pattern', 'enables', 'immutability'),
+  // --- LLM inference ------------------------------------------------------
+  edge('self-attention', 'part-of', 'transformer'),
+  edge('transformer', 'enables', 'llm'),
+  edge('parameter-count', 'amplifies', 'vram'),
+  edge('kv-cache', 'trades-off', 'vram'),
+  edge('mixture-of-experts', 'trades-off', 'vram'),
+  edge('kv-cache', 'enables', 'prompt-caching'),
+  edge('autoregressive-generation', 'enables', 'streaming'),
+  edge('autoregressive-generation', 'part-of', 'inference'),
+  edge('logits', 'precedes', 'greedy-decoding'),
+  edge('tokens-per-second', 'measures', 'prefill-and-decode'),
+  edge('continuous-batching', 'part-of', 'inference-server'),
+  edge('tensor-parallelism', 'part-of', 'inference-server'),
 ];
 
 /** Every typed edge touching a term, in either direction. */

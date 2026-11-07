@@ -355,4 +355,37 @@ export const learningPaths: LearningPath[] = [
       },
     ],
   },
+  {
+    id: 'how-models-run',
+    title: 'How models run',
+    blurb: 'What happens between sending a prompt and the last token arriving, and what it costs in time and hardware.',
+    outcome: 'Explain why a reply is slow or expensive, and which lever (prompt, model, hardware or serving stack) would fix it.',
+    stages: [
+      {
+        title: 'What happens in a call',
+        goal: 'Know what a model is and what running one involves.',
+        termIds: ['inference', 'transformer', 'self-attention', 'parameter-count', 'autoregressive-generation'],
+      },
+      {
+        title: 'Choosing the next token',
+        goal: 'See how scores become words, and why output varies.',
+        termIds: ['logits', 'greedy-decoding', 'temperature', 'sampling-parameters', 'non-determinism'],
+      },
+      {
+        title: 'Where the time goes',
+        goal: 'Separate the wait for the first word from the wait for the last.',
+        termIds: ['prefill-and-decode', 'kv-cache', 'time-to-first-token', 'tokens-per-second', 'prompt-caching'],
+      },
+      {
+        title: 'Fitting it on hardware',
+        goal: 'Size the GPUs a model needs, and the ways to need fewer.',
+        termIds: ['vram', 'quantization', 'mixture-of-experts', 'tensor-parallelism'],
+      },
+      {
+        title: 'Serving it at scale',
+        goal: 'Know what a serving stack does to turn one GPU into many users.',
+        termIds: ['inference-server', 'continuous-batching', 'speculative-decoding', 'throughput', 'batch-inference', 'cost-per-request'],
+      },
+    ],
+  },
 ];
