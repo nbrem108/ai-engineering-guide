@@ -5,14 +5,14 @@ import type { Term } from '../data/types';
  * The catalog as a navigable graph.
  *
  * `related` is authored one-way per term; the graph treats it as undirected so
- * exploring from either end finds the same neighbours.
+ * exploring from either end finds the same neighbors.
  *
  * Typed edges are merged in on top when supplied. They are authored separately
  * and a good number of them state a link `related` never did, so leaving them
  * out would mean the map showed a sparser catalog than the one being drilled.
  */
 export type ConceptGraph = {
-  neighbours: Map<string, string[]>;
+  neighbors: Map<string, string[]>;
   degree: Map<string, number>;
 };
 
@@ -32,24 +32,24 @@ export function buildGraph(terms: Term[], typed: readonly TypedEdge[] = []): Con
   }
   for (const item of typed) link(item.from, item.to);
 
-  const neighbours = new Map<string, string[]>();
+  const neighbors = new Map<string, string[]>();
   const degree = new Map<string, number>();
   for (const [id, set] of adjacency) {
     const list = [...set].sort();
-    neighbours.set(id, list);
+    neighbors.set(id, list);
     degree.set(id, list.length);
   }
-  return { neighbours, degree };
+  return { neighbors, degree };
 }
 
 export function neighboursOf(graph: ConceptGraph, id: string): string[] {
-  return graph.neighbours.get(id) ?? [];
+  return graph.neighbors.get(id) ?? [];
 }
 
 /** Shortest connection between two concepts, inclusive of both ends. */
 export function shortestPath(graph: ConceptGraph, from: string, to: string): string[] {
   if (from === to) return [from];
-  if (!graph.neighbours.has(from) || !graph.neighbours.has(to)) return [];
+  if (!graph.neighbors.has(from) || !graph.neighbors.has(to)) return [];
 
   const previous = new Map<string, string>();
   const seen = new Set([from]);
@@ -83,10 +83,10 @@ export function exploreFrom(graph: ConceptGraph, id: string, depth = 2): Map<str
   for (let hop = 1; hop <= depth; hop += 1) {
     const next: string[] = [];
     for (const current of frontier) {
-      for (const neighbour of neighboursOf(graph, current)) {
-        if (distances.has(neighbour)) continue;
-        distances.set(neighbour, hop);
-        next.push(neighbour);
+      for (const neighbor of neighboursOf(graph, current)) {
+        if (distances.has(neighbor)) continue;
+        distances.set(neighbor, hop);
+        next.push(neighbor);
       }
     }
     frontier = next;

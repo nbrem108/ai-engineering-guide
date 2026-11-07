@@ -15,7 +15,7 @@ import { terms } from './terms';
  * the details were simply in front of whoever was writing the card, and got
  * typed in because they were the first plausible values to hand.
  *
- * Illustrative data has to be obviously invented. Some of that is a judgement
+ * Illustrative data has to be obviously invented. Some of that is a judgment
  * a test cannot make; the parts it can are checked here.
  */
 

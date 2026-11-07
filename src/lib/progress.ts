@@ -13,7 +13,7 @@ export type GroupProgress<T extends string> = {
 
 const emptyBands = (): Record<MasteryBand, number> => ({ unseen: 0, shaky: 0, learning: 0, solid: 0, mastered: 0 });
 
-function summarise<T extends string>(key: T, group: Term[], records: Record<string, ReviewRecord>): GroupProgress<T> {
+function summarize<T extends string>(key: T, group: Term[], records: Record<string, ReviewRecord>): GroupProgress<T> {
   const bands = emptyBands();
   let masterySum = 0;
   let studied = 0;
@@ -40,7 +40,7 @@ export function progressByCategory(terms: Term[], records: Record<string, Review
     groups.set(term.category, list);
   }
   return [...groups.entries()]
-    .map(([category, group]) => summarise(category, group, records))
+    .map(([category, group]) => summarize(category, group, records))
     .sort((a, b) => a.mastery - b.mastery || a.key.localeCompare(b.key));
 }
 
@@ -53,7 +53,7 @@ export function progressByTrack(terms: Term[], records: Record<string, ReviewRec
     groups.set(term.fdeTrack, list);
   }
   return [...groups.entries()]
-    .map(([track, group]) => summarise(track, group, records))
+    .map(([track, group]) => summarize(track, group, records))
     .sort((a, b) => a.mastery - b.mastery || a.key.localeCompare(b.key));
 }
 

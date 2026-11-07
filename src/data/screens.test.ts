@@ -28,8 +28,8 @@ describe('mock screens', () => {
     }
   });
 
-  // The prose rule (`hideTitle`) applied to pixels: a dropdown labelled
-  // "Daily digest" is a question, one labelled "Dropdown" is the answer key.
+  // The prose rule (`hideTitle`) applied to pixels: a dropdown labeled
+  // "Daily digest" is a question, one labeled "Dropdown" is the answer key.
   it('never draws a concept its own name', () => {
     const leaks: string[] = [];
     for (const screen of mockScreens) {
@@ -42,9 +42,9 @@ describe('mock screens', () => {
     expect(leaks).toEqual([]);
   });
 
-  // Chrome is drawn but never labelled, so it must not name any concept the
+  // Chrome is drawn but never labeled, so it must not name any concept the
   // same screen is asking about either.
-  it('never lets the unlabelled scenery give an answer away', () => {
+  it('never lets the unlabeled scenery give an answer away', () => {
     const leaks: string[] = [];
     for (const screen of mockScreens) {
       for (const chrome of screen.chrome) {

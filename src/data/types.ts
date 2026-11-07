@@ -90,7 +90,7 @@ export type PathStage = {
  * A role's success profile, expressed as competency areas over catalog terms.
  *
  * `basis` distinguishes a profile transcribed from a supplied role document
- * from one assembled out of how the supplied documents describe a neighbouring
+ * from one assembled out of how the supplied documents describe a neighboring
  * role. The UI shows the difference rather than implying an authority the
  * second kind does not have.
  */

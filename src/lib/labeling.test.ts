@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mockScreens, screenById, screenTermIds } from '../data/screens';
 import { termById } from '../data/terms';
-import { buildPuzzle, gradePuzzle, screenStandings, suggestScreen } from './labelling';
+import { buildPuzzle, gradePuzzle, screenStandings, suggestScreen } from './labeling';
 import { createRecord, review, type ReviewRecord } from './srs';
 
 const floating = screenById.get('floating-surfaces')!;

@@ -59,7 +59,7 @@ export function ScreenFigure({
       className="screenFigure"
       viewBox={`0 0 ${SCREEN_WIDTH} ${SCREEN_HEIGHT}`}
       role="img"
-      aria-label={`${screen.title}. ${screen.caption} ${screen.regions.length} parts are numbered for labelling.`}
+      aria-label={`${screen.title}. ${screen.caption} ${screen.regions.length} parts are numbered for labeling.`}
     >
       <rect x={0} y={0} width={SCREEN_WIDTH} height={SCREEN_HEIGHT} className="screenGround" />
 
@@ -149,15 +149,15 @@ function BoxLabel({
   style: RegionStyle;
   label: string;
   muted: boolean;
-  /** True for a labelled region: leaves room for the marker at its corner. */
+  /** True for a labeled region: leaves room for the marker at its corner. */
   inset: boolean;
 }) {
   const lines = label.split('\n');
-  const centred = isCentred(style);
+  const centered = isCentred(style);
   // A marker sits at the top-left of every region, so a region's own text has
   // to start clear of it: nudged right when left-aligned, and re-centred in
-  // whatever space is left when centred.
-  const textX = box.x + (centred ? (inset ? (box.w + 14) / 2 : box.w / 2) : inset ? 19 : 6);
+  // whatever space is left when centered.
+  const textX = box.x + (centered ? (inset ? (box.w + 14) / 2 : box.w / 2) : inset ? 19 : 6);
   // A tall container's label is its heading, and headings sit at the top.
   // Centring one drops a dialog's title into the middle of its own contents.
   const heading = (style === 'surface' || style === 'float') && box.h > 40;
@@ -171,7 +171,7 @@ function BoxLabel({
           x={textX}
           y={baseY + index * 11}
           className="boxLabel"
-          textAnchor={centred ? 'middle' : 'start'}
+          textAnchor={centered ? 'middle' : 'start'}
           dominantBaseline="central"
         >
           {line}

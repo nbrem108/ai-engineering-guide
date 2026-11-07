@@ -44,7 +44,7 @@ export function TermDetail({
   onStartDrill: (focus: Term[], label: string) => void;
 }) {
   const record = records[term.id];
-  const neighbours = neighboursOf(graph, term.id)
+  const neighbors = neighboursOf(graph, term.id)
     .map((id) => getTerm(id))
     .filter((item): item is Term => Boolean(item));
   const { previous, next } = position;
@@ -121,9 +121,9 @@ export function TermDetail({
           <button
             type="button"
             className="primary"
-            onClick={() => onStartDrill([term, ...neighbours], `${term.title} and its connections`)}
+            onClick={() => onStartDrill([term, ...neighbors], `${term.title} and its connections`)}
           >
-            Practise this
+            Practice this
           </button>
           <button
             type="button"
@@ -184,20 +184,20 @@ export function TermDetail({
             </section>
           )}
 
-          {neighbours.length > 0 && (
+          {neighbors.length > 0 && (
             <section className="conceptSection">
               <h3>Connected concepts</h3>
               <ul className="conceptLinks">
-                {neighbours.map((neighbour) => {
+                {neighbors.map((neighbor) => {
                   // Where the link has been typed, say what it does rather than
                   // just that it exists. Direction is easy to render backwards,
                   // so the phrasing lives in `relations.ts` with a test on it.
-                  const verb = relationLabelFor(term.id, neighbour.id);
+                  const verb = relationLabelFor(term.id, neighbor.id);
                   return (
-                    <li key={neighbour.id}>
-                      <button type="button" onClick={() => onNavigate(neighbour.id)}>
-                        <strong>{neighbour.title}</strong>
-                        <span>{verb ?? neighbour.category}</span>
+                    <li key={neighbor.id}>
+                      <button type="button" onClick={() => onNavigate(neighbor.id)}>
+                        <strong>{neighbor.title}</strong>
+                        <span>{verb ?? neighbor.category}</span>
                       </button>
                     </li>
                   );

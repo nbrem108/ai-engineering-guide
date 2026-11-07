@@ -169,7 +169,7 @@ describe('buildDrill', () => {
 
   // Free recall can be built from any term while sequence needs a visual, so a
   // per-term mode pick used to skew heavily toward the permissive modes.
-  it('spreads question types evenly rather than favouring permissive modes', () => {
+  it('spreads question types evenly rather than favoring permissive modes', () => {
     const counts = new Map<string, number>();
     for (let i = 0; i < 25; i += 1) {
       for (const question of buildDrill({ terms, count: 16, seed: `mix-${i}` })) {
@@ -284,7 +284,7 @@ describe('spot the false claim', () => {
     }
   });
 
-  it('draws the false claim from a distant concept, never a neighbour', () => {
+  it('draws the false claim from a distant concept, never a neighbor', () => {
     for (let i = 0; i < 12; i += 1) {
       for (const question of build(`fcd-${i}`)) {
         const truths = trueStatements(question.term);
@@ -475,7 +475,7 @@ describe('scoring', () => {
     expect(isCorrect(question, false)).toBe(false);
   });
 
-  it('summarises a partially answered drill', () => {
+  it('summarizes a partially answered drill', () => {
     const questions = choices(buildDrill({ terms, count: 4, seed: 'sum', modes: ['definition'] }));
     const responses: Record<string, unknown> = {
       [questions[0].id]: questions[0].answer,

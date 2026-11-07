@@ -3,9 +3,9 @@ import { edgesAmong, neighboursOf, type ConceptGraph } from '../lib/graph';
 import { bandOf, type ReviewRecord } from '../lib/srs';
 
 /**
- * One concept at the centre, direct connections on the inner ring, two-hop
+ * One concept at the center, direct connections on the inner ring, two-hop
  * concepts on the outer ring. Every drawn edge is a real `related` link:
- * centre to inner, inner to inner, and outer to whichever inner nodes it
+ * center to inner, inner to inner, and outer to whichever inner nodes it
  * actually touches.
  */
 
@@ -58,8 +58,8 @@ export function EgoMap({
   routeIds: string[];
   onSelect: (id: string) => void;
 }) {
-  const centre = getTerm(centreId);
-  if (!centre) return null;
+  const center = getTerm(centreId);
+  if (!center) return null;
 
   const { inner, outer, innerTotal, outerTotal } = egoLayout(graph, centreId);
   const position = new Map<string, { x: number; y: number; angle: number }>();
@@ -84,7 +84,7 @@ export function EgoMap({
 
   return (
     <div>
-      <svg viewBox="70 55 760 790" role="img" aria-label={`Concepts connected to ${centre.title}`} className="egoSvg">
+      <svg viewBox="70 55 760 790" role="img" aria-label={`Concepts connected to ${center.title}`} className="egoSvg">
         <circle cx={MID} cy={MID} r={OUTER_R} className="mapRing" />
         <circle cx={MID} cy={MID} r={INNER_R} className="mapRing" />
 
@@ -138,7 +138,7 @@ export function EgoMap({
         <g className="mapCentre">
           <circle cx={MID} cy={MID} r={40} />
           <text x={MID} y={MID} textAnchor="middle">
-            {wrap(centre.title, 12).map((line, index, all) => (
+            {wrap(center.title, 12).map((line, index, all) => (
               <tspan key={line} x={MID} dy={index === 0 ? `${-(all.length - 1) * 0.6}em` : '1.2em'}>
                 {line}
               </tspan>
@@ -148,7 +148,7 @@ export function EgoMap({
       </svg>
       <p className="mapLegend">
         {inner.length} of {innerTotal} direct connections shown, {outer.length} of {outerTotal} two hops away.
-        {capped ? ' Click a node to see what was cut.' : ''} Colour is how well you know each one.
+        {capped ? ' Click a node to see what was cut.' : ''} Color is how well you know each one.
       </p>
     </div>
   );

@@ -21,7 +21,7 @@ const kinds: LoopKind[] = ['reinforcing', 'balancing'];
  *
  * The method is the point. Each link is asked on its own — if the first one
  * rises, does the next rise or fall? — and only then is the circle classified,
- * so the learner practises counting inversions rather than recognising a
+ * so the learner practices counting inversions rather than recognizing a
  * situation they have seen before.
  */
 export function LoopsView({

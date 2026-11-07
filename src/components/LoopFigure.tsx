@@ -32,7 +32,7 @@ const pointAt = (deg: number) => ({ x: CX + RADIUS * Math.cos(toRad(deg)), y: CY
 /**
  * A causal loop drawn as a circle of quantities, from the design tokens.
  *
- * Plain SVG for the same reason as the map and the screens: every colour is a
+ * Plain SVG for the same reason as the map and the screens: every color is a
  * variable, so it follows the theme tokens. Nodes sit on one circle and each
  * arrow follows that circle to the next node. The arc is trimmed by how far
  * the label box extends *along the direction of travel*, which is why a wide
@@ -40,7 +40,7 @@ const pointAt = (deg: number) => ({ x: CX + RADIUS * Math.cos(toRad(deg)), y: CY
  * fixed trim either collides with wide labels or leaves gaps at narrow ones.
  *
  * Each arc carries a numbered badge matching the row beside the figure. Once
- * committed, the number becomes the link's real sign, coloured by whether the
+ * committed, the number becomes the link's real sign, colored by whether the
  * learner traced it right.
  */
 export function LoopFigure({

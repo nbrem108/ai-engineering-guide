@@ -58,16 +58,16 @@ function routeTo(
   for (let hop = 1; hop <= MAX_HOPS; hop += 1) {
     const next: string[] = [];
     for (const current of frontier) {
-      for (const neighbour of neighboursOf(graph, current)) {
-        if (seen.has(neighbour)) continue;
-        seen.add(neighbour);
-        previous.set(neighbour, current);
-        const term = byId.get(neighbour);
-        if (term && masteryOf(records[neighbour], now) >= KNOWN) {
+      for (const neighbor of neighboursOf(graph, current)) {
+        if (seen.has(neighbor)) continue;
+        seen.add(neighbor);
+        previous.set(neighbor, current);
+        const term = byId.get(neighbor);
+        if (term && masteryOf(records[neighbor], now) >= KNOWN) {
           // `previous` points each node at the one nearer the target, so
           // unwinding from the anchor already yields anchor-first, target-last.
           const path: Term[] = [];
-          let step: string | undefined = neighbour;
+          let step: string | undefined = neighbor;
           while (step) {
             const stepTerm = byId.get(step);
             if (stepTerm) path.push(stepTerm);
@@ -75,7 +75,7 @@ function routeTo(
           }
           return { path, anchor: term };
         }
-        next.push(neighbour);
+        next.push(neighbor);
       }
     }
     frontier = next;

@@ -51,7 +51,7 @@ its title. The last four do not, which is the point of them. Spot the false
 claim trains catching a plausible-but-wrong statement. Relationship questions
 test the edges rather than the nodes, because "idempotency is what makes
 retrying safe" is where understanding actually lives. Order of magnitude cannot
-be memorised at all: it asks whether you know how big things are.
+be memorized at all: it asks whether you know how big things are.
 
 Every question also asks how sure you were, which is what separates a lucky
 guess from real knowledge. For free recall you commit to a confidence before
@@ -63,7 +63,7 @@ this", left for "teach me", up for "needs practice", down to skip; every gesture
 has a button doing the identical thing, because the buttons are the control and
 the gesture is only the shortcut.
 
-Half the deck asks for a judgement rather than a definition, which is the point
+Half the deck asks for a judgment rather than a definition, which is the point
 of it: a myth to call true or false, two defensible approaches to choose
 between, a production symptom to diagnose, or an implementation to accept or
 refuse. Those grade like any other answer and move every concept they touch. A
@@ -98,12 +98,12 @@ Words that are both concept names and ordinary engineering prose land in a
 separate list you opt into: the scan proposes, you decide.
 
 **Map** — the catalog as territory, two ways. *Around one concept* puts a
-concept at the centre with its direct connections on the inner ring and
+concept at the center with its direct connections on the inner ring and
 two-hop concepts on the outer ring; every line drawn is a real link. *Whole
-atlas* lays out all 463 concepts at once, clustered by category and coloured
+atlas* lays out all 463 concepts at once, clustered by category and colored
 by how well you know each one, so gaps are visible at a glance. Pan and zoom,
 route between any two concepts, overlay a learning path, and drill whatever
-neighbourhood you are looking at.
+neighborhood you are looking at.
 
 **Paths** — eight curated routes for when you don't know what to learn next:
 Product to engineering, Ship your first AI feature, Debug alongside engineers,
@@ -184,8 +184,8 @@ means a confident miss.
 
 - **No web fonts.** The system stack renders offline and makes no network
   request.
-- **Colour means something.** Red is reserved for a wrong answer and, in
-  particular, a confident miss. The five mastery colours are the same
+- **Color means something.** Red is reserved for a wrong answer and, in
+  particular, a confident miss. The five mastery colors are the same
   everywhere mastery appears: list markers, path chips, and map nodes.
 - **Prose is capped at 70 characters** so long definitions stay readable.
 - Large screens gain a second column of answer options and a wider reading
